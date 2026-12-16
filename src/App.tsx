@@ -20,6 +20,8 @@ function huidigeRoute() {
 async function opstarten() {
   await startOpslag();
   if (modus() === 'test' && (await db().spelers.count()) === 0) await maakTestgegevens(db());
+  // v.1.02.002: testspeler Test Tim heet voortaan Test Din.
+  if (modus() === 'test') await db().spelers.where('naam').equals('Test Tim').modify({ naam: 'Test Din' });
   // Vraag Chrome de gegevens blijvend te bewaren (tab 8).
   await navigator.storage?.persist?.();
   startActielog();

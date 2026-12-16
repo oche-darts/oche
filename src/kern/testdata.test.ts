@@ -4,11 +4,11 @@ import { OcheDb } from './db';
 import { MOGELIJKE_TOTALEN, TEST_LEGS, maakTestgegevens } from './testdata';
 
 describe('testgegevens', () => {
-  it('maakt precies 500 kloppende legs voor Test Bas en Test Tim', async () => {
+  it('maakt precies 500 kloppende legs voor Test Bas en Test Din', async () => {
     const db = new OcheDb('test-' + Math.random());
     const uitkomst = await maakTestgegevens(db, new Date('2026-12-16T20:00:00Z'));
     expect(uitkomst.legs).toBe(TEST_LEGS);
-    expect((await db.spelers.toArray()).map((s) => s.naam).sort()).toEqual(['Test Bas', 'Test Tim']);
+    expect((await db.spelers.toArray()).map((s) => s.naam).sort()).toEqual(['Test Bas', 'Test Din']);
 
     const beurten = await db.beurten.toArray();
     for (const b of beurten) {

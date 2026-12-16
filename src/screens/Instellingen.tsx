@@ -210,8 +210,8 @@ export function Instellingen() {
         </h2>
         <p>
           {modus() === 'test'
-            ? 'De testmodus staat aan. Je werkt in een aparte testdatabase met Test Bas en Test Tim.'
-            : 'In de testmodus werk je in een aparte database met Test Bas, Test Tim en 500 kant-en-klare legs. Je echte gegevens blijven onaangeroerd.'}
+            ? 'De testmodus staat aan. Je werkt in een aparte testdatabase met Test Bas en Test Din.'
+            : 'In de testmodus werk je in een aparte database met Test Bas, Test Din en 500 kant-en-klare legs. Je echte gegevens blijven onaangeroerd.'}
         </p>
         <div className="rij">
           <button type="button" className="knop" onClick={wissel}>

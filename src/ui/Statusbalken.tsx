@@ -12,7 +12,7 @@ export function Statusbalken() {
       {modus() === 'test' && (
         <div className="balk balk-blauw">
           <p>
-            <strong>Testmodus.</strong> Je werkt met Test Bas en Test Tim. Je echte gegevens blijven onaangeroerd.
+            <strong>Testmodus.</strong> Je werkt met Test Bas en Test Din. Je echte gegevens blijven onaangeroerd.
           </p>
           <a className="knop" href="#/instellingen">
             Naar instellingen

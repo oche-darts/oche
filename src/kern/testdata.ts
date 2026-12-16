@@ -23,7 +23,7 @@ function generator(zaad: number) {
 
 const SPELERS: { id: string; naam: string; gemiddelde: number; kleur: string }[] = [
   { id: 'test-bas', naam: 'Test Bas', gemiddelde: 46, kleur: '#b57bff' },
-  { id: 'test-tim', naam: 'Test Tim', gemiddelde: 39, kleur: '#2ec4b6' },
+  { id: 'test-din', naam: 'Test Din', gemiddelde: 39, kleur: '#2ec4b6' },
 ];
 
 function kansOpUitgooi(rest: number) {
@@ -72,16 +72,16 @@ export async function maakTestgegevens(db: OcheDb, nu = new Date()) {
     let tijd = new Date(nu.getTime() - dagenTerug * 86400000);
     tijd.setHours(19 + Math.floor(r() * 3), Math.floor(r() * 60), 0, 0);
     const wedstrijdId = `test-w${++w}`;
-    const gewonnen: Record<string, number> = { 'test-bas': 0, 'test-tim': 0 };
+    const gewonnen: Record<string, number> = { 'test-bas': 0, 'test-din': 0 };
     const start = tijd.toISOString();
     let legNr = 0;
-    while (gewonnen['test-bas'] < 3 && gewonnen['test-tim'] < 3 && legTeller < TEST_LEGS) {
+    while (gewonnen['test-bas'] < 3 && gewonnen['test-din'] < 3 && legTeller < TEST_LEGS) {
       legNr++;
       legTeller++;
       const beginner = SPELERS[(w + legNr) % 2];
       const legId = `${wedstrijdId}-l${legNr}`;
       const legStart = tijd.toISOString();
-      const rest: Record<string, number> = { 'test-bas': 501, 'test-tim': 501 };
+      const rest: Record<string, number> = { 'test-bas': 501, 'test-din': 501 };
       let volgnummer = 0;
       let winnaar: string | undefined;
       let beurt = 0;
@@ -128,7 +128,7 @@ export async function maakTestgegevens(db: OcheDb, nu = new Date()) {
       legs.push({ id: legId, wedstrijd: wedstrijdId, set: 1, leg: legNr, beginner: beginner.id, winnaar, start: legStart, einde: tijd.toISOString() });
       tijd = new Date(tijd.getTime() + 60000);
     }
-    const wedstrijdWinnaar = gewonnen['test-bas'] > gewonnen['test-tim'] ? 'test-bas' : 'test-tim';
+    const wedstrijdWinnaar = gewonnen['test-bas'] > gewonnen['test-din'] ? 'test-bas' : 'test-din';
     wedstrijden.push({
       id: wedstrijdId,
       spelvorm: 'x01',

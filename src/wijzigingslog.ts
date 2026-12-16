@@ -10,6 +10,13 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.02.002',
+    datum: '2026-12-16',
+    nieuw: [],
+    verbeterd: ['De testspeler Test Tim heet nu Test Din.'],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.02.001',
     datum: '2026-12-16',
     nieuw: [
