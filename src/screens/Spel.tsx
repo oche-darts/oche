@@ -16,17 +16,46 @@ function rest(beurten: Beurt[], speler: 0 | 1) {
   return beurten.filter((b) => b.speler === speler).reduce((r, b) => r - b.score, START);
 }
 
-function gemiddelde(beurten: Beurt[], speler: 0 | 1) {
-  const eigen = beurten.filter((b) => b.speler === speler);
-  if (eigen.length === 0) return '–';
-  return (eigen.reduce((s, b) => s + b.score, 0) / eigen.length).toFixed(1).replace('.', ',');
+function gem(scores: number[]) {
+  if (scores.length === 0) return '–';
+  return (scores.reduce((t, x) => t + x, 0) / scores.length).toFixed(1).replace('.', ',');
 }
+
+function statistieken(beurten: Beurt[], speler: 0 | 1) {
+  const eigen = beurten.filter((b) => b.speler === speler).map((b) => b.score);
+  return [
+    { naam: 'Gem.', waarde: gem(eigen) },
+    { naam: 'First-9', waarde: gem(eigen.slice(0, 3)) },
+    // Checkout vraagt echte spelregels (stap 2 en 6); in het prototype nog leeg.
+    { naam: 'Checkout', waarde: '–' },
+    { naam: 'Hoogste', waarde: eigen.length ? String(Math.max(...eigen)) : '–' },
+  ];
+}
+
+const EENHEDEN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven',
+  'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TIENTALLEN = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+// Score in Engelse woorden, zoals de caller hem omroept (0 t/m 180).
+function inWoorden(n: number): string {
+  if (n === 0) return 'No score';
+  const honderd = Math.floor(n / 100);
+  const rest = n % 100;
+  const restWoorden =
+    rest < 20 ? EENHEDEN[rest] : TIENTALLEN[Math.floor(rest / 10)] + (rest % 10 ? '-' + EENHEDEN[rest % 10] : '');
+  if (!honderd) return restWoorden;
+  return rest ? `One hundred and ${restWoorden}` : 'One hundred';
+}
+
+const WISSEL_MS = 900;
 
 export function Spel() {
   const [beurten, setBeurten] = useState<Beurt[]>([]);
   const [invoer, setInvoer] = useState('');
   const [melding, setMelding] = useState('');
+  const [omroep, setOmroep] = useState<string | null>(null);
   const veld = useRef<HTMLInputElement>(null);
+  const omroepTimer = useRef<number | undefined>(undefined);
 
   const winnaar = ([0, 1] as const).find((s) => rest(beurten, s) === 0);
   const aanBeurt: 0 | 1 = beurten.length % 2 === 0 ? 0 : 1;
@@ -49,6 +78,11 @@ export function Spel() {
     setBeurten([...beurten, { speler: aanBeurt, score }]);
     setInvoer('');
     setMelding('');
+    // Beurtwissel: even beide kaarten gelijk en Oche roept de score om.
+    const woorden = inWoorden(score);
+    setOmroep(woorden.charAt(0).toUpperCase() + woorden.slice(1) + '!');
+    window.clearTimeout(omroepTimer.current);
+    omroepTimer.current = window.setTimeout(() => setOmroep(null), WISSEL_MS);
   }
 
   function herstel() {
@@ -58,6 +92,7 @@ export function Spel() {
     }
     setBeurten(beurten.slice(0, -1));
     setMelding('');
+    setOmroep(null);
   }
 
   function typ(cijfer: string) {
@@ -77,8 +112,13 @@ export function Spel() {
   }
 
   const restAan = rest(beurten, aanBeurt);
+  // Breedte links en rechts volgt wie er gooit; de invoerregel lijnt daarop uit.
+  const groeiLinks = omroep ? 50 : aanBeurt === 0 || winnaar !== undefined ? 62 : 38;
+  const groeiRechts = 100 - groeiLinks;
   const zin =
-    winnaar !== undefined
+    omroep && winnaar === undefined
+      ? omroep
+      : winnaar !== undefined
       ? `Game shot! ${SPELERS[winnaar].naam} wint de leg.`
       : restAan <= 170
         ? `${SPELERS[aanBeurt].naam}, you require ${restAan}`
@@ -102,8 +142,12 @@ export function Spel() {
           return (
             <section
               key={s}
-              className={`kaart ${actief ? 'kaart-actief' : 'kaart-wacht'}`}
-              style={{ ['--kleur' as string]: SPELERS[s].kleur, order: s === 0 ? 0 : 2 }}
+              className={`kaart ${actief ? 'kaart-actief' : 'kaart-wacht'} ${omroep ? 'kaart-wissel' : ''}`}
+              style={{
+                ['--kleur' as string]: SPELERS[s].kleur,
+                order: s === 0 ? 0 : 2,
+                flexGrow: s === 0 ? groeiLinks : groeiRechts,
+              }}
               aria-label={`${SPELERS[s].naam}, rest ${rest(beurten, s)}`}
             >
               <span className="kaart-balk" />
@@ -111,8 +155,12 @@ export function Spel() {
               <span className="kop kaart-naam">{SPELERS[s].naam}</span>
               <span className="cijfer kaart-rest">{rest(beurten, s)}</span>
               <span className="kaart-cijfers">
-                <span>Gem. {gemiddelde(beurten, s)}</span>
-                <span>Laatste {beurten.filter((b) => b.speler === s).at(-1)?.score ?? '–'}</span>
+                {statistieken(beurten, s).map((st) => (
+                  <span key={st.naam} className="tegel">
+                    <span className="tegel-naam">{st.naam}</span>
+                    <span className="cijfer tegel-waarde">{st.waarde}</span>
+                  </span>
+                ))}
               </span>
             </section>
           );
@@ -120,12 +168,6 @@ export function Spel() {
 
         <aside className="midden" style={{ order: 1 }}>
           <Strook klasse="strook-midden" />
-          <div className="midden-oche">
-            <span className="oche-plek" aria-hidden="true" />
-            <span className="oche-zin" aria-live="polite">
-              {zin}
-            </span>
-          </div>
           <span className="kop midden-kop">Beurten</span>
           <table className="beurten">
             <thead>
@@ -143,7 +185,7 @@ export function Spel() {
                 <td />
                 <td>{START}</td>
               </tr>
-              {rijen.slice(-12).map((r, i) => (
+              {rijen.slice(-8).map((r, i) => (
                 <tr key={i}>
                   <td className="cijfer">{r.bas?.score}</td>
                   <td className="cijfer">{r.restBas}</td>
@@ -153,29 +195,41 @@ export function Spel() {
               ))}
             </tbody>
           </table>
+          <span className="midden-vul" />
+          <span className="oche-plek kop" aria-hidden="true">
+            Oche
+          </span>
         </aside>
       </div>
 
       <div className="invoer">
-        <label className="verborgen" htmlFor="score">
-          Score van {SPELERS[aanBeurt].naam}
-        </label>
-        <input
-          id="score"
-          ref={veld}
-          className="cijfer invoer-veld"
-          inputMode="none"
-          autoComplete="off"
-          value={invoer}
-          onChange={(e) => setInvoer(e.target.value.replace(/\D/g, '').slice(0, 3))}
-          onKeyDown={opToets}
-        />
-        <p className="invoer-hulp">
+        <div className="invoer-links" style={{ flexGrow: groeiLinks }}>
+          <label className="verborgen" htmlFor="score">
+            Score van {SPELERS[aanBeurt].naam}
+          </label>
+          <input
+            id="score"
+            ref={veld}
+            className="cijfer invoer-veld"
+            inputMode="none"
+            autoComplete="off"
+            value={invoer}
+            onChange={(e) => setInvoer(e.target.value.replace(/\D/g, '').slice(0, 3))}
+            onKeyDown={opToets}
+          />
+        </div>
+        <div className="ballon-plek">
+          <span className="ballon" aria-live="polite">
+            {zin}
+          </span>
+        </div>
+        <p className="invoer-hulp" style={{ flexGrow: groeiRechts }}>
           {melding ||
             (winnaar !== undefined
               ? 'Backspace = laatste beurt terug · Esc = terug naar start'
-              : 'Typ de score met het numpad en druk op Enter · Backspace op een leeg veld = herstel · Esc = terug')}
+              : 'Numpad + Enter · Backspace op leeg veld = herstel · Esc = terug')}
         </p>
+        {melding && <p className="invoer-melding">{melding}</p>}
         <div className="toetsen" aria-label="Cijfertoetsen">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((c) => (
             <button key={c} type="button" className="toets cijfer" onClick={() => typ(c)}>
