@@ -1,0 +1,8 @@
+.bugmelder {
+  width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  border: 1px solid var(--rand); border-radius: 12px; background: var(--kaart); color: var(--tekst); padding: 0;
+}
+.bugmelder::backdrop { background: rgba(0, 0, 0, 0.6); }
+.bugmelder-form { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+.bugmelder h2 { margin: 0; font-size: 28px; }
+.bugmelder-klein { margin: 0; font-size: 14px; }

@@ -1,0 +1,31 @@
+.pagina { max-width: 860px; margin: 0 auto; padding: 24px 18px 56px; display: flex; flex-direction: column; gap: 18px; }
+.pagina-terug { color: var(--gedempt); text-decoration: none; padding: 8px 0; align-self: flex-start; }
+.pagina-titel { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1; }
+.pagina-uitleg { margin: 0; color: var(--gedempt); line-height: 1.5; }
+.blok { background: var(--kaart); border: 1px solid var(--rand); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.blok h2 { margin: 0; font-size: 22px; }
+.blok p { margin: 0; line-height: 1.45; }
+.gedempt { color: var(--gedempt); }
+.rij { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.knop { color: var(--tekst); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.knop:disabled { opacity: 0.5; cursor: default; }
+.knop-gevaar { border-color: var(--rood); color: var(--rood); }
+.balk { border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border: 2px solid; }
+.balk p { margin: 0; }
+.balk-amber { border-color: var(--amber); background: rgba(255, 176, 32, 0.08); }
+.balk-rood { border-color: var(--rood); background: rgba(255, 107, 107, 0.08); }
+.balk-blauw { border-color: var(--blauw); background: rgba(76, 141, 255, 0.08); }
+.tabel { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tabel th { text-align: left; color: var(--gedempt); font-weight: 400; font-size: 13px; padding: 4px 8px 6px 0; border-bottom: 1px solid var(--rand); }
+.tabel td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rand); vertical-align: top; }
+.schuif { overflow-x: auto; }
+.label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--gedempt); }
+.veld { min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--rand); background: var(--achtergrond); color: var(--tekst); font: inherit; }
+.keuzes { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; }
+.keuzes legend { font-size: 14px; color: var(--gedempt); margin-bottom: 6px; }
+.keuze { position: relative; }
+.keuze input { position: absolute; opacity: 0; inset: 0; }
+.keuze span { display: inline-flex; min-height: 40px; align-items: center; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--rand); background: var(--achtergrond); cursor: pointer; }
+.keuze input:checked + span { border-color: var(--blauw); background: rgba(76, 141, 255, 0.18); }
+.keuze input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 2px; }
+.lijst { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; line-height: 1.4; }

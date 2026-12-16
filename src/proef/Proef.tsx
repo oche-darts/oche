@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { VERSIE } from '../version';
-import { bewaar, lees } from './opslag';
+import { bewaarSysteem as bewaar, leesSysteem as lees } from '../kern/systeem';
 import { NeuraleStem } from './NeuraleStem';
 import './proef.css';
 
@@ -340,7 +340,7 @@ export function Proef() {
 
   async function kopieer() {
     const regels = [
-      `Oche techniektest · ${VERSIE} · ${new Date().toLocaleString('nl-NL')}`,
+      `Oche apparaatcontrole · ${VERSIE} · ${new Date().toLocaleString('nl-NL')}`,
       `Apparaat: ${navigator.userAgent}`,
       ...punten.map((p, i) => `${i + 1}. ${p.titel} ${STATUS_TEKST[p.uitslag.status]}. ${p.uitslag.tekst}`),
     ];
@@ -350,10 +350,10 @@ export function Proef() {
 
   return (
     <main className="proef">
-      <a className="proef-terug" href="#/">
-        ← Terug naar start
+      <a className="proef-terug" href="#/instellingen">
+        ← Terug naar instellingen
       </a>
-      <h1 className="kop proef-titel">Techniek testen</h1>
+      <h1 className="kop proef-titel">Apparaat controleren</h1>
       <p className="proef-uitleg">
         Loop de punten langs op de laptop waarmee je aan het bord speelt. Sommige punten test je pas nadat Oche
         geïnstalleerd is. Klik onderaan op Kopieer resultaat en plak dat in de chat met Claude.

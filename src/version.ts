@@ -1,2 +1,2 @@
-// Stap 0 is een proef en heeft nog geen versienummer (zie tab 10 van het ontwerpdocument).
-export const VERSIE = 'Stap 0 · proef';
+// Versienummer in de vorm v.1.xx.yyy (tab 9): xx = bouwstap, yyy = aanpassing binnen die stap.
+export const VERSIE = "v.1.01.001";
