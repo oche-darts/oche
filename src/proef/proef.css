@@ -16,3 +16,6 @@
 .proef-rij { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .proef select.knop { max-width: 100%; }
 .proef-versie { color: var(--gedempt); font-size: 14px; }
+.stem-proef { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.stem-invoer { flex: 1; min-width: 14em; color: var(--tekst); }
+.proef .knop:disabled { opacity: 0.5; cursor: wait; }

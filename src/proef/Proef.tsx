@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { VERSIE } from '../version';
 import { bewaar, lees } from './opslag';
+import { NeuraleStem } from './NeuraleStem';
 import './proef.css';
 
 // De zeven testpunten uit tab 9 van het ontwerpdocument.
@@ -19,6 +20,10 @@ export function Proef() {
   const [backup, setBackup] = useState<Uitslag>({ status: 'open', tekst: '' });
   const [scherm, setScherm] = useState<Uitslag>({ status: 'open', tekst: '' });
   const [offline, setOffline] = useState<Uitslag>({ status: 'open', tekst: '' });
+  const [neuraal, setNeuraal] = useState<Uitslag>({
+    status: 'open',
+    tekst: 'Een natuurlijkere stem voor Oche. Na de eenmalige download werkt hij ook zonder internet.',
+  });
 
   const [installVraag, setInstallVraag] = useState<BeforeInstallPromptEvent | null>(null);
   const [stemmen, setStemmen] = useState<SpeechSynthesisVoice[]>([]);
@@ -326,6 +331,11 @@ export function Proef() {
       ),
     },
     { titel: 'Opent de geïnstalleerde app ook zonder internet?', uitslag: offline },
+    {
+      titel: 'Extra: klinkt de neurale stem goed, en snel genoeg?',
+      uitslag: neuraal,
+      actie: <NeuraleStem onUitslag={(tekst, gelukt) => setNeuraal({ status: gelukt ? 'ok' : 'fout', tekst })} />,
+    },
   ];
 
   async function kopieer() {
@@ -345,7 +355,7 @@ export function Proef() {
       </a>
       <h1 className="kop proef-titel">Techniek testen</h1>
       <p className="proef-uitleg">
-        Loop de zeven punten langs op de laptop waarmee je aan het bord speelt. Sommige punten test je pas nadat Oche
+        Loop de punten langs op de laptop waarmee je aan het bord speelt. Sommige punten test je pas nadat Oche
         geïnstalleerd is. Klik onderaan op Kopieer resultaat en plak dat in de chat met Claude.
       </p>
       <ol className="proef-lijst">

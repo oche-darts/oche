@@ -28,6 +28,21 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2}'],
+        // De stem-proef is groot: die wordt pas bewaard als je hem voor het eerst gebruikt.
+        globIgnores: ['**/kokoro-*.js'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => /\/assets\/(kokoro-.*\.js|.*\.wasm)$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'oche-stem-bestanden' },
+          },
+          {
+            // Rekenmotor van de neurale stem, eenmalig van jsDelivr gehaald.
+            urlPattern: ({ url }) => url.hostname === 'cdn.jsdelivr.net',
+            handler: 'CacheFirst',
+            options: { cacheName: 'oche-stem-motor', cacheableResponse: { statuses: [0, 200] } },
+          },
+        ],
       },
     }),
   ],
