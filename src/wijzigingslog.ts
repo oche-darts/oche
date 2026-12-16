@@ -10,6 +10,17 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.02.003',
+    datum: '2026-12-16',
+    nieuw: [],
+    verbeterd: [
+      'Na een uitgooi verschijnt een pop-up met de knoppen Bust, 1, 2 en 3. Je ziet alleen de aantallen pijlen die met de rest mogelijk zijn.',
+      'Ook de vraag hoeveel pijlen op een double gingen staat in een pop-up met knoppen.',
+      'Bij één speler staat de hulpregel naast het invoerveld en loopt hij niet meer buiten beeld.',
+    ],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.02.002',
     datum: '2026-12-16',
     nieuw: [],

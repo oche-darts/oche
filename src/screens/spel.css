@@ -194,3 +194,24 @@
   .midden .beurten-schuif { flex: 1; }
   .midden-vul { display: none; }
 }
+
+/* Pop-up na een uitgooi: Bust, 1, 2, 3 (alleen wat met de rest kan). */
+.vraag-achter { z-index: 15; }
+.vraag-venster { align-items: center; text-align: center; border: 2px solid var(--amber); }
+.vraag-venster h2 { font-size: max(24px, 4vh); }
+.vraag-knoppen { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+.vraag-knop { min-width: 64px; height: 72px; font-size: 40px; border-radius: 12px; }
+.vraag-bust { font-size: 26px; color: var(--rood); border-color: var(--rood); padding: 0 18px; }
+.vraag-hulp { font-size: 14px; }
+
+/* Eén speler: hulpregel naast het invoerveld, ballon blijft onder de middenkolom. */
+@media (min-width: 760px) and (orientation: landscape) {
+  .spel-solo .invoer-links { order: 0; }
+  .spel-solo .invoer-rechts { order: 1; }
+  .spel-solo .ballon-plek { order: 2; }
+}
+@media (min-width: 760px) and (orientation: landscape) {
+  .vraag-knoppen { gap: 12px; }
+  .vraag-knop { min-width: 84px; height: 84px; }
+}
+.vraag-annuleer { background: none; border: 0; color: var(--gedempt); text-decoration: underline; padding: 6px; }

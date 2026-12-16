@@ -331,8 +331,8 @@ export function Spel({ id }: { id: string }) {
 
   let hulp: string;
   if (vraag?.stap === 'pijlen')
-    hulp = `Toets ${vraag.min === 3 ? '3' : `${vraag.min} tot 3`}${huidig.inst.uit !== 'straight' ? ' · 0 = niet op een double (bust)' : ''} · Esc = terug`;
-  else if (vraag?.stap === 'double') hulp = `Toets 1${vraag.pijlen > 1 ? ` tot ${vraag.pijlen}` : ''} · Esc = terug`;
+    hulp = `Toets ${vraag.min === 3 ? '3' : `${vraag.min} tot 3`}${huidig.inst.uit !== 'straight' ? ' · 0 = bust' : ''} · Esc = score opnieuw typen`;
+  else if (vraag?.stap === 'double') hulp = `Toets 1${vraag.pijlen > 1 ? ` tot ${vraag.pijlen}` : ''} · Esc = score opnieuw typen`;
   else if (bewerk !== null) hulp = 'Typ de nieuwe score · Enter = opslaan · Esc = annuleren';
   else if (klaar) hulp = 'Enter = nieuwe leg · Backspace = leg weer openen · Esc = menu';
   else hulp = 'Numpad + Enter · Backspace op leeg veld = herstel · ? = sneltoetsen';
@@ -481,7 +481,7 @@ export function Spel({ id }: { id: string }) {
       )}
 
       <div className="invoer">
-        <div className="invoer-links" style={{ flexGrow: groei(0) }}>
+        <div className="invoer-links" style={{ flexGrow: n === 1 ? 0 : groei(0) }}>
           <label className="verborgen" htmlFor="score">
             {bewerk !== null ? `Nieuwe score voor beurt ${bewerk + 1}` : `Score van ${naam(aanBeurt)}`}
           </label>
@@ -502,7 +502,7 @@ export function Spel({ id }: { id: string }) {
             {ballon}
           </span>
         </div>
-        <div className="invoer-rechts" style={{ flexGrow: n === 1 ? 0 : groei(1) }}>
+        <div className="invoer-rechts" style={{ flexGrow: n === 1 ? 1 : groei(1) }}>
           <p className="invoer-hulp" id="invoer-hulp">
             {melding ? <span className="invoer-melding-tekst">{melding}</span> : hulp}
           </p>
@@ -511,15 +511,43 @@ export function Spel({ id }: { id: string }) {
           </button>
         </div>
         {melding && <p className="invoer-melding">{melding}</p>}
-        {vraag ? (
-          <div className="antwoorden" role="group" aria-label={ballon}>
-            {antwoorden.map((a) => (
-              <button key={a} type="button" className="toets cijfer" onClick={() => beantwoord(a)}>
-                {a === 0 ? '0 · bust' : a}
+        {vraag && (
+          <div className="venster-achter vraag-achter">
+            <div className="venster vraag-venster" role="dialog" aria-modal="true" aria-labelledby="vraag-titel">
+              <h2 className="kop" id="vraag-titel">
+                {vraag.stap === 'pijlen' ? 'Uitgegooid! Met hoeveel pijlen?' : 'Hoeveel pijlen gingen op een double?'}
+              </h2>
+              <p className="gedempt">
+                {vraag.stap === 'pijlen'
+                  ? `${naam(vraag.index === undefined ? aanBeurt : huidigeStand.beurten[vraag.index].speler)} gooide ${vraag.totaal} uit.`
+                  : `Van de ${vraag.pijlen} pijlen.`}
+              </p>
+              <div className="vraag-knoppen">
+                {antwoorden.map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    className={`toets vraag-knop ${a === 0 ? 'vraag-bust kop' : 'cijfer'}`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => beantwoord(a)}
+                  >
+                    {a === 0 ? 'Bust' : a}
+                  </button>
+                ))}
+              </div>
+              <p className="gedempt vraag-hulp">{hulp}</p>
+              <button
+                type="button"
+                className="vraag-annuleer"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setVraag(null)}
+              >
+                Score opnieuw typen
               </button>
-            ))}
+            </div>
           </div>
-        ) : (
+        )}
+        {!vraag && (
           <div className="toetsen" aria-label="Cijfertoetsen">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((c) => (
               <button key={c} type="button" className="toets cijfer" onClick={() => typ(c)}>
