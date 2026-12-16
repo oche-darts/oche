@@ -1,5 +1,8 @@
 import { BACKUP_TABELLEN, type OcheDb } from './db';
 import type { Beurt, Leg, Speler, Wedstrijd } from './typen';
+import { MOGELIJKE_TOTALEN } from './x01';
+
+export { MOGELIJKE_TOTALEN };
 
 // Vaste testspelers met een kant-en-klare geschiedenis van 500 legs (tab 10, stap 1).
 // Alleen voor de testdatabase; de echte gegevens worden nooit aangeraakt.
@@ -17,16 +20,6 @@ function generator(zaad: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-
-/** Alle totalen die met drie pijlen te gooien zijn (179, 178, 176, 175, 173, 172, 169, 166, 163 niet). */
-export const MOGELIJKE_TOTALEN = (() => {
-  const pijl = new Set<number>([0, 25, 50]);
-  for (let i = 1; i <= 20; i++) [i, 2 * i, 3 * i].forEach((x) => pijl.add(x));
-  const waarden = [...pijl];
-  const totalen = new Set<number>();
-  for (const a of waarden) for (const b of waarden) for (const c of waarden) totalen.add(a + b + c);
-  return totalen;
-})();
 
 const SPELERS: { id: string; naam: string; gemiddelde: number; kleur: string }[] = [
   { id: 'test-bas', naam: 'Test Bas', gemiddelde: 46, kleur: '#b57bff' },
@@ -139,7 +132,7 @@ export async function maakTestgegevens(db: OcheDb, nu = new Date()) {
     wedstrijden.push({
       id: wedstrijdId,
       spelvorm: 'x01',
-      instellingen: { startscore: 501, in: 'single', uit: 'double', format: 'first-to', legs: 3 },
+      instellingen: { start: 501, in: 'straight', uit: 'double', format: 'first-to', legs: 3 },
       deelnemers: SPELERS.map((s) => ({ soort: 'speler' as const, spelerId: s.id })),
       deelnemerIds: SPELERS.map((s) => s.id),
       start,

@@ -1,0 +1,196 @@
+.verborgen {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- Basis: telefoon (staand) ---------- */
+.spel {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: max(14px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.strook { display: flex; align-items: stretch; height: 30px; transform: skewX(-8deg); margin: 0 4px; flex-shrink: 0; }
+.strook-kleur { width: 6px; }
+.strook-vak { flex: 1; display: flex; align-items: center; gap: 6px; padding: 0 6px; background: var(--kaart); }
+.strook-rechts { justify-content: flex-end; }
+.strook-naam { font-size: 15px; }
+.strook-naam-uit { color: var(--gedempt); }
+.strook-leg { display: flex; align-items: center; padding: 0 8px; background: var(--amber); color: #1a1200; font-size: 14px; white-space: nowrap; }
+.strook-midden { display: none; }
+.bolletjes { display: inline-flex; gap: 5px; }
+.bolletjes span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--amber); }
+
+.spel-kaarten { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.kaart {
+  position: relative; overflow: hidden;
+  border-radius: 16px; background: var(--kaart); border: 3px solid var(--rand);
+  padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch;
+  min-height: 0;
+}
+.kaart-actief {
+  flex: 1.6;
+  border-color: var(--kleur);
+  box-shadow: 0 0 0 1px var(--kleur), 0 0 28px color-mix(in srgb, var(--kleur) 35%, transparent);
+}
+.kaart-wacht { flex: 1; }
+.kaart-balk { position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--kleur); }
+.kaart-wacht .kaart-balk { opacity: 0.8; }
+.kaart-label {
+  position: absolute; right: 0; top: 0; height: 26px; padding: 0 12px 0 22px;
+  display: flex; align-items: center; background: var(--kleur); color: var(--achtergrond);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 12px 100%); font-size: 13px; letter-spacing: 1px;
+}
+.kaart-naam { margin-top: 6px; font-size: 22px; }
+.kaart-wacht .kaart-naam { color: var(--gedempt); }
+.kaart-rest { text-align: center; line-height: 0.88; font-size: min(22dvh, 44vw); }
+.kaart-wacht .kaart-rest { color: var(--tegenstander); font-size: min(11dvh, 24vw); }
+.kaart, .invoer-links, .invoer-hulp { transition: flex-grow 0.35s ease; }
+.kaart-cijfers { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tegel { display: flex; flex-direction: column; padding: 4px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); min-width: 0; }
+.tegel-naam { font-size: 11px; color: var(--gedempt); }
+.tegel-waarde { font-size: 16px; white-space: nowrap; }
+.kaart-wacht .tegel-waarde { color: var(--gedempt); }
+
+.midden { display: none; }
+
+.invoer { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.invoer-veld {
+  width: 100%; padding: 6px 12px; border-radius: 16px; border: 2px solid var(--blauw);
+  background: transparent; color: var(--tekst); font-size: 26px; text-align: right;
+}
+.invoer-links { display: flex; }
+.ballon-plek { display: block; text-align: center; font-size: 15px; font-weight: 600; }
+.invoer-hulp { display: none; margin: 0; font-size: 14px; color: var(--gedempt); }
+.invoer-melding { margin: 0; font-size: 14px; color: var(--amber); text-align: center; }
+.toetsen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.toets {
+  height: 52px; border-radius: 26px; background: var(--kaart); border: 1px solid var(--rand);
+  font-size: 24px; touch-action: manipulation;
+}
+.toets:active { background: var(--rand); }
+.toets-herstel { font-size: 15px; color: var(--gedempt); }
+.toets-enter { background: var(--blauw); border-color: var(--blauw); font-size: 18px; }
+.terug { align-self: center; font-size: 14px; color: var(--gedempt); padding: 4px 8px; }
+
+/* ---------- Laptop / liggend scherm: D2 ---------- */
+@media (min-width: 760px) and (orientation: landscape) {
+  .spel { padding: 2.2vh 1.6vw; gap: 1.6vh; }
+  .strook-boven { display: none; }
+
+  .spel-kaarten { flex-direction: row; gap: 1.4vh; }
+  .kaart { border-radius: 6px; padding: 2.2vh 1.6vw; }
+  .kaart { flex-basis: 0; flex-shrink: 1; }
+  .kaart-balk { height: 1.4vh; }
+  .kaart-label { height: 4.6vh; font-size: 2.4vh; padding: 0 1.4vw 0 2.4vw; clip-path: polygon(0 0, 100% 0, 100% 100%, 1.4vw 100%); }
+  .kaart-naam { font-size: 4.4vh; margin-top: 1.4vh; }
+  .kaart-wacht .kaart-naam { font-size: 3.8vh; }
+  .kaart-rest { font-size: min(54vh, 28vw); }
+  .kaart-wacht .kaart-rest { font-size: min(32vh, 16vw); }
+  .kaart-cijfers { display: grid; gap: 0.8vh; }
+  .kaart-wacht .kaart-cijfers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tegel { padding: 1vh 1vw; }
+  .tegel-naam { font-size: max(13px, 2.4vh); }
+  .tegel-waarde { font-size: max(24px, 5.6vh); line-height: 1.05; }
+
+  .midden {
+    display: flex; flex-direction: column; gap: 1vh;
+    width: clamp(160px, 13vw, 240px); flex-shrink: 0;
+    border-radius: 6px; background: rgba(11, 15, 26, 0.72); border: 1px solid var(--rand);
+    padding: 1.4vh 6px; overflow: hidden;
+  }
+  .strook-midden { display: flex; height: 4.4vh; }
+  .strook-midden .strook-leg { font-size: 2vh; }
+  .strook-midden .bolletjes span { width: 1.2vh; height: 1.2vh; }
+  .midden-vul { flex: 1; }
+  .oche-plek {
+    align-self: center; width: min(17vh, 100%); aspect-ratio: 1; flex-shrink: 0; border-radius: 50%;
+    border: 2px dashed var(--blauw); background: rgba(76, 141, 255, 0.12);
+    display: flex; align-items: center; justify-content: center; color: #9dbeff; font-size: 3.4vh;
+  }
+  .midden-kop { text-align: center; font-size: max(13px, 2.1vh); color: var(--gedempt); }
+  .beurten { width: 100%; border-collapse: collapse; font-size: max(12px, 2.1vh); }
+  .beurten th { font-size: max(10px, 1.6vh); letter-spacing: 1px; color: var(--gedempt); font-weight: 400; text-transform: uppercase; text-align: right; padding: 0 4px 0.6vh; border-bottom: 1px solid var(--rand); }
+  .beurten td { text-align: right; padding: 0.3vh 4px; }
+  .beurten td:nth-child(even) { color: var(--gedempt); font-size: 0.85em; }
+  .beurten tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
+  .beurten-start td { font-family: var(--kop); font-weight: 700; }
+
+  .invoer { flex-direction: row; align-items: center; gap: 1.4vh; }
+  .invoer-links { flex-basis: 0; }
+  .invoer-veld { width: clamp(160px, 14vw, 260px); border-radius: 6px; font-size: max(22px, 3.6vh); text-align: left; }
+  .ballon-plek { display: flex; justify-content: center; width: clamp(160px, 13vw, 240px); flex-shrink: 0; }
+  .ballon {
+    position: relative; background: var(--kaart); border: 1px solid var(--blauw); border-radius: 12px;
+    padding: 0.9vh 10px; font-size: max(13px, 2vh); font-weight: 600; text-align: center;
+  }
+  .ballon::before {
+    content: ''; position: absolute; left: 50%; top: -7px; width: 12px; height: 12px; margin-left: -6px;
+    background: var(--kaart); border-left: 1px solid var(--blauw); border-top: 1px solid var(--blauw); transform: rotate(45deg);
+  }
+  .invoer-hulp { display: block; flex-basis: 0; font-size: max(12px, 1.8vh); line-height: 1.35; }
+  .invoer-melding { display: none; }
+  .toetsen { display: none; }
+  .terug { display: none; }
+}
+
+/* Telefoon: vaste verhouding, geen breedtewissel. */
+@media (max-width: 759px), (orientation: portrait) {
+  .kaart-actief { flex-grow: 1.6 !important; }
+  .kaart-wacht { flex-grow: 1 !important; }
+}
+
+/* ---------- Stap 2: echte spelregels ---------- */
+.spel { position: relative; }
+.kaart-nog-niet { font-family: var(--tekstletter); font-style: normal; text-transform: none; font-weight: 400; font-size: 0.55em; color: var(--gedempt); }
+.kaart-bust .kaart-rest { color: var(--rood); animation: schud 0.3s ease; }
+@keyframes schud { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+@media (prefers-reduced-motion: reduce) { .kaart-bust .kaart-rest { animation: none; } .kaart, .invoer-links, .invoer-rechts { transition: none; } }
+
+.invoer-rechts { display: none; }
+.terug-knop { display: none; }
+.invoer-bewerk { border-color: var(--amber); }
+.invoer-melding-tekst { color: var(--amber); }
+.antwoorden { display: flex; gap: 6px; }
+.antwoorden .toets { flex: 1; }
+.menu-knop { background: none; border: 0; }
+
+.beurten-schuif { overflow-y: auto; min-height: 0; }
+.beurt-knop { background: none; border: 0; padding: 0 2px; font: inherit; color: inherit; border-radius: 3px; }
+.beurt-knop:hover { background: rgba(255, 255, 255, 0.08); }
+.beurt-bust { text-decoration: line-through; color: var(--rood); }
+.beurt-bewerk { outline: 2px solid var(--amber); }
+.beurten-naam { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 6em; }
+
+.leg-klaar {
+  position: absolute; left: 50%; bottom: 16vh; transform: translateX(-50%); z-index: 5;
+  background: var(--kaart); border: 2px solid var(--amber); border-radius: 12px; padding: 18px 22px;
+  display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); max-width: 92vw;
+}
+.leg-klaar p { margin: 0; }
+.leg-klaar-titel { font-size: 28px; color: var(--amber); }
+.leg-klaar-cijfers { color: var(--gedempt); }
+
+.venster-achter { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.7); display: flex; align-items: center; justify-content: center; z-index: 20; }
+.venster { background: var(--kaart); border: 1px solid var(--rand); border-radius: 12px; padding: 20px; width: min(480px, 92vw); display: flex; flex-direction: column; gap: 10px; }
+.venster h2 { margin: 0 0 4px; }
+.venster p { margin: 0; }
+
+.spel-solo .kaart { flex-grow: 1 !important; }
+
+@media (min-width: 760px) and (orientation: landscape) {
+  .invoer-hulp { flex-basis: auto; flex: 1; }
+  .invoer-rechts { display: flex; align-items: center; gap: 1vw; flex-basis: 0; min-width: 0; }
+  .terug-knop { display: inline-flex; flex-shrink: 0; min-height: 0; padding: 0.8vh 1vw; font-size: max(13px, 1.8vh); background: var(--kaart); border: 1px solid var(--rand); border-radius: 6px; }
+  .antwoorden { display: none; }
+  .menu-knop { display: none; }
+  .leg-klaar-titel { font-size: max(28px, 5vh); }
+  .leg-klaar-cijfers { font-size: max(15px, 2.2vh); }
+  .midden .beurten-schuif { flex: 1; }
+  .midden-vul { display: none; }
+}

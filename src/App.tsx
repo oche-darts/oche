@@ -6,6 +6,9 @@ import { maakTestgegevens } from './kern/testdata';
 import { Proef } from './proef/Proef';
 import { Instellingen } from './screens/Instellingen';
 import { Meldingen } from './screens/Meldingen';
+import { NieuwSpel } from './screens/NieuwSpel';
+import { Spel } from './screens/Spel';
+import { Spelers } from './screens/Spelers';
 import { Start } from './screens/Start';
 import { BugMelder } from './ui/BugMelder';
 import { UpdateMelding } from './ui/UpdateMelding';
@@ -76,6 +79,12 @@ export function App() {
         <Meldingen meldBug={meldBug} />
       ) : route === 'apparaat' ? (
         <Proef />
+      ) : route === 'spelers' ? (
+        <Spelers />
+      ) : route === 'nieuw' ? (
+        <NieuwSpel />
+      ) : route.startsWith('spel/') ? (
+        <Spel key={route} id={route.slice(5)} />
       ) : (
         <Start meldBug={meldBug} />
       )}

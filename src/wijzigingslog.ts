@@ -10,6 +10,22 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.02.001',
+    datum: '2026-12-16',
+    nieuw: [
+      'X01 spelen: 301, 501, 701 of een eigen startscore, met straight, double of master in en uit, en bust.',
+      'Spelers: profielen aanmaken, hernoemen en archiveren, plus gasten die niet worden bewaard.',
+      'Invoer per beurt met numpad en muis, met een hulpregel. Na een uitgooi vraagt Oche het aantal pijlen en de pijlen op een double.',
+      'Terug (knop, Backspace op een leeg veld of – op het numpad) maakt ook de beurt van de vorige speler ongedaan.',
+      'Klik op een beurt in de geschiedenis om hem te bewerken; alles daarna wordt opnieuw berekend.',
+      'Onmogelijke totalen, zoals 179, worden geweigerd.',
+      'Wedstrijdscherm D3 met beurtwissel, volledig scherm (F) en het scherm blijft aan.',
+      'Knop Apparaat controleren op het startscherm.',
+    ],
+    verbeterd: [],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.01.001',
     datum: '2026-12-16',
     nieuw: [
