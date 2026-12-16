@@ -1,0 +1,73 @@
+/* Kleuren en letters uit het wedstrijdscherm D2 (Oche ontwerpsysteem). */
+:root {
+  --achtergrond: #0b0f1a;
+  --kaart: #151b2b;
+  --rand: #26304a;
+  --tekst: #ffffff;
+  --gedempt: #a7b0c2;
+  --tegenstander: #7c8598;
+  --speler1: #b57bff;
+  --speler2: #2ec4b6;
+  --amber: #ffb020;
+  --groen: #3ddc84;
+  --blauw: #4c8dff;
+  --rood: #ff6b6b;
+  --kop: 'Saira Condensed', sans-serif;
+  --tekstletter: 'Barlow', sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, #17284d 0%, var(--achtergrond) 75%) fixed, var(--achtergrond);
+  color: var(--tekst);
+  font-family: var(--tekstletter);
+  font-size: 16px;
+}
+
+.kop {
+  font-family: var(--kop);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cijfer {
+  font-family: var(--kop);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+a { color: var(--blauw); }
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.knop {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--rand);
+  background: var(--kaart);
+}
+
+.knop-hoofd {
+  background: var(--blauw);
+  border-color: var(--blauw);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

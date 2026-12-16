@@ -1,0 +1,18 @@
+.start {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 32px 20px;
+  text-align: center;
+}
+.start-titel { margin: 0; font-size: clamp(56px, 12vw, 120px); line-height: 0.9; }
+.start-uitleg { margin: 0; max-width: 36em; color: var(--gedempt); line-height: 1.5; }
+.start-knoppen { display: flex; flex-direction: column; gap: 14px; width: min(420px, 100%); margin-top: 12px; }
+.start-knop {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 64px; font-size: 24px; color: var(--tekst); text-decoration: none;
+}
+.start-versie { color: var(--gedempt); font-size: 14px; margin-top: 24px; }

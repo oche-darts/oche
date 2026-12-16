@@ -1,0 +1,33 @@
+# Oche
+
+Oche is een darts-scorebord met een eigen coach. Deze repository bevat de code; de app zelf staat op
+**https://oche-darts.github.io/oche/**.
+
+## Installeren
+
+1. Open https://oche-darts.github.io/oche/ in Chrome.
+2. Klik rechts in de adresbalk op het installeericoon, of in Oche op **Techniek testen → Installeer Oche**.
+3. Oche krijgt een eigen icoon en opent voortaan in een eigen venster, ook zonder internet.
+
+## Je gegevens
+
+Je gegevens staan niet op GitHub, maar in Chrome op je eigen apparaat. Back-ups komen in een map die je zelf kiest.
+
+## Bijwerken
+
+Een nieuwe versie haalt Oche vanzelf op bij de volgende start met internet. Je gegevens blijven staan.
+
+## Huidige stand
+
+Stap 0 (proef): een startscherm, een klikbaar prototype van het wedstrijdscherm en een pagina om de techniek te testen.
+Er wordt nog niets bewaard.
+
+## Voor ontwikkelaars
+
+```
+npm ci
+npm run dev      # lokaal starten
+npm run build    # bouwen naar dist/
+```
+
+Elke push naar `main` wordt via GitHub Actions automatisch op GitHub Pages gezet.
