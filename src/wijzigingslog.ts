@@ -10,6 +10,15 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.02.004',
+    datum: '2026-12-16',
+    nieuw: [],
+    verbeterd: [
+      'Na een bust of ongeldige invoer kleurt de restscore ruim 2 seconden rood en wordt hij daarna langzaam weer gewoon van kleur.',
+    ],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.02.003',
     datum: '2026-12-16',
     nieuw: [],

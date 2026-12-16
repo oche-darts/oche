@@ -41,6 +41,8 @@ export function Spel({ id }: { id: string }) {
   const [invoer, setInvoer] = useState<IngevoerdeBeurt[]>([]);
   const [veldWaarde, setVeldWaarde] = useState('');
   const [melding, setMelding] = useState('');
+  /** Restscore die even rood kleurt na een bust of ongeldige invoer; teller herstart de animatie. */
+  const [rood, setRood] = useState<{ speler: number; teller: number } | null>(null);
   const [omroep, setOmroep] = useState<string | null>(null);
   const [vraag, setVraag] = useState<Vraag | null>(null);
   const [bewerk, setBewerk] = useState<number | null>(null);
@@ -122,6 +124,7 @@ export function Spel({ id }: { id: string }) {
       const nieuw = { ...beurt, id: nieuwId(), tijdstip: new Date().toISOString() };
       const s = speelLeg(huidig.inst, n, [...invoer, nieuw], huidig.beginner);
       const laatste = s.beurten[s.beurten.length - 1];
+      if (laatste.bust) setRood((r) => ({ speler: laatste.speler, teller: (r?.teller ?? 0) + 1 }));
       noteerActie(`beurt ${naam(laatste.speler)}: ${beurt.totaal}`);
       const zin = laatste.uit ? 'Game shot!' : laatste.bust ? 'Bust!' : `${inWoorden(beurt.totaal)}!`;
       void bewaar([...invoer, nieuw], zin, tekst);
@@ -149,6 +152,7 @@ export function Spel({ id }: { id: string }) {
     const oordeel = beoordeel(huidig.inst, voor.rest[speler], voor.binnen[speler], totaal);
     if (oordeel.soort === 'fout') {
       setMelding(oordeel.melding);
+      setRood((r) => ({ speler, teller: (r?.teller ?? 0) + 1 }));
       setVeldWaarde('');
       return;
     }
@@ -372,11 +376,10 @@ export function Spel({ id }: { id: string }) {
             { naam: 'Checkout', waarde: c.kansen ? `${c.uitgooien}/${c.kansen}` : '–' },
             { naam: 'Hoogste', waarde: c.hoogste === undefined ? '–' : String(c.hoogste) },
           ];
-          const laatste = [...huidigeStand.beurten].reverse().find((b) => b.speler === s);
           return (
             <section
               key={d.id}
-              className={`kaart ${actief || (klaar && s === winnaar) ? 'kaart-actief' : 'kaart-wacht'} ${omroep ? 'kaart-wissel' : ''} ${laatste?.bust && laatste === huidigeStand.beurten.at(-1) ? 'kaart-bust' : ''}`}
+              className={`kaart ${actief || (klaar && s === winnaar) ? 'kaart-actief' : 'kaart-wacht'} ${omroep ? 'kaart-wissel' : ''}`}
               style={{ ['--kleur' as string]: KLEUREN[s], order: s === 0 ? 0 : 2, flexGrow: groei(s) }}
               aria-label={`${d.naam}, rest ${huidigeStand.rest[s]}`}
             >
@@ -387,7 +390,12 @@ export function Spel({ id }: { id: string }) {
                 {d.naam}
                 {!huidigeStand.binnen[s] && <span className="kaart-nog-niet"> · nog niet ingegooid</span>}
               </span>
-              <span className="cijfer kaart-rest">{huidigeStand.rest[s]}</span>
+              <span
+                key={rood?.speler === s ? `rood-${rood.teller}` : 'rest'}
+                className={`cijfer kaart-rest ${rood?.speler === s ? 'kaart-rest-rood' : ''}`}
+              >
+                {huidigeStand.rest[s]}
+              </span>
               <span className="kaart-cijfers">
                 {tegels.map((t) => (
                   <span key={t.naam} className="tegel">

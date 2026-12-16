@@ -147,9 +147,11 @@
 /* ---------- Stap 2: echte spelregels ---------- */
 .spel { position: relative; }
 .kaart-nog-niet { font-family: var(--tekstletter); font-style: normal; text-transform: none; font-weight: 400; font-size: 0.55em; color: var(--gedempt); }
-.kaart-bust .kaart-rest { color: var(--rood); animation: schud 0.3s ease; }
+/* Bust of ongeldige invoer: schudden, ruim 2 seconden rood, dan in 1,5 seconde terug naar de gewone kleur. */
+.kaart-rest-rood { animation: schud 0.3s ease, rood-weg 3.8s ease-in forwards; }
+@keyframes rood-weg { 0%, 60% { color: var(--rood); } }
 @keyframes schud { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
-@media (prefers-reduced-motion: reduce) { .kaart-bust .kaart-rest { animation: none; } .kaart, .invoer-links, .invoer-rechts { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .kaart-rest-rood { animation: rood-weg 3.8s ease-in forwards; } .kaart, .invoer-links, .invoer-rechts { transition: none; } }
 
 .invoer-rechts { display: none; }
 .terug-knop { display: none; }
