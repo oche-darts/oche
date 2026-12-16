@@ -82,7 +82,7 @@ export async function laadSpel(wedstrijdId: string): Promise<Spel | undefined> {
       totaal: b.totaal,
       uitgegooid: b.bust && b.restVoor === b.totaal ? false : undefined,
       pijlen: b.restNa === 0 ? b.pijlen : undefined,
-      pijlenOpDouble: b.restNa === 0 ? b.pijlenOpDouble : undefined,
+      pijlenOpDouble: b.pijlenOpDouble,
     })),
   };
 }

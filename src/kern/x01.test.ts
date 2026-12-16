@@ -104,3 +104,20 @@ describe('een hele leg', () => {
     expect(s.overbodig).toBe(1);
   });
 });
+
+describe('checkout: pijlen op een double', () => {
+  it('telt gemiste pogingen bij rest 50 of lager mee in het percentage', () => {
+    const inst = { ...DO, start: 40 };
+    const s = speelLeg(inst, 1, [{ totaal: 0, pijlenOpDouble: 3 }, { totaal: 40, pijlen: 1, pijlenOpDouble: 1 }]);
+    const c = cijfers(s, 0);
+    expect(c.dubbelPijlen).toBe(4);
+    expect(c.uitgooien).toBe(1);
+    expect(s.beurten[0].pijlenOpDouble).toBe(3);
+  });
+
+  it('bij straight-out wordt niets op een double geteld', () => {
+    const s = speelLeg({ ...DO, uit: 'straight', start: 40 }, 1, [{ totaal: 0, pijlenOpDouble: 3 }]);
+    expect(cijfers(s, 0).dubbelPijlen).toBe(0);
+  });
+});
+

@@ -49,7 +49,7 @@
 .kaart-wacht .kaart-naam { color: var(--gedempt); }
 .kaart-rest { text-align: center; line-height: 0.88; font-size: min(22dvh, 44vw); }
 .kaart-wacht .kaart-rest { color: var(--tegenstander); font-size: min(11dvh, 24vw); }
-.kaart, .invoer-links, .invoer-hulp { transition: flex-grow 0.35s ease; }
+.kaart { transition: flex-grow 0.35s ease; }
 .kaart-cijfers { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .tegel { display: flex; flex-direction: column; padding: 4px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); min-width: 0; }
 .tegel-naam { font-size: 11px; color: var(--gedempt); }
@@ -59,13 +59,6 @@
 .midden { display: none; }
 
 .invoer { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
-.invoer-veld {
-  width: 100%; padding: 6px 12px; border-radius: 16px; border: 2px solid var(--blauw);
-  background: transparent; color: var(--tekst); font-size: 26px; text-align: right;
-}
-.invoer-links { display: flex; }
-.ballon-plek { display: block; text-align: center; font-size: 15px; font-weight: 600; }
-.invoer-hulp { display: none; margin: 0; font-size: 14px; color: var(--gedempt); }
 .invoer-melding { margin: 0; font-size: 14px; color: var(--amber); text-align: center; }
 .toetsen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .toets {
@@ -89,7 +82,7 @@
   .kaart-label { height: 4.6vh; font-size: 2.4vh; padding: 0 1.4vw 0 2.4vw; clip-path: polygon(0 0, 100% 0, 100% 100%, 1.4vw 100%); }
   .kaart-naam { font-size: 4.4vh; margin-top: 1.4vh; }
   .kaart-wacht .kaart-naam { font-size: 3.8vh; }
-  .kaart-rest { font-size: min(54vh, 28vw); }
+  .kaart-rest { font-size: min(50vh, 26vw); }
   .kaart-wacht .kaart-rest { font-size: min(32vh, 16vw); }
   .kaart-cijfers { display: grid; gap: 0.8vh; }
   .kaart-wacht .kaart-cijfers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -120,19 +113,7 @@
   .beurten tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
   .beurten-start td { font-family: var(--kop); font-weight: 700; }
 
-  .invoer { flex-direction: row; align-items: center; gap: 1.4vh; }
-  .invoer-links { flex-basis: 0; }
-  .invoer-veld { width: clamp(160px, 14vw, 260px); border-radius: 6px; font-size: max(22px, 3.6vh); text-align: left; }
-  .ballon-plek { display: flex; justify-content: center; width: clamp(160px, 13vw, 240px); flex-shrink: 0; }
-  .ballon {
-    position: relative; background: var(--kaart); border: 1px solid var(--blauw); border-radius: 12px;
-    padding: 0.9vh 10px; font-size: max(13px, 2vh); font-weight: 600; text-align: center;
-  }
-  .ballon::before {
-    content: ''; position: absolute; left: 50%; top: -7px; width: 12px; height: 12px; margin-left: -6px;
-    background: var(--kaart); border-left: 1px solid var(--blauw); border-top: 1px solid var(--blauw); transform: rotate(45deg);
-  }
-  .invoer-hulp { display: block; flex-basis: 0; font-size: max(12px, 1.8vh); line-height: 1.35; }
+  .invoer { flex-direction: row; align-items: flex-end; gap: 1.4vh; }
   .invoer-melding { display: none; }
   .toetsen { display: none; }
   .terug { display: none; }
@@ -151,11 +132,8 @@
 .kaart-rest-rood { animation: schud 0.3s ease, rood-weg 3.8s ease-in forwards; }
 @keyframes rood-weg { 0%, 60% { color: var(--rood); } }
 @keyframes schud { 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
-@media (prefers-reduced-motion: reduce) { .kaart-rest-rood { animation: rood-weg 3.8s ease-in forwards; } .kaart, .invoer-links, .invoer-rechts { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .kaart-rest-rood { animation: rood-weg 3.8s ease-in forwards; } .kaart { transition: none; } .oche-zin { transition: none; } }
 
-.invoer-rechts { display: none; }
-.terug-knop { display: none; }
-.invoer-bewerk { border-color: var(--amber); }
 .invoer-melding-tekst { color: var(--amber); }
 .antwoorden { display: flex; gap: 6px; }
 .antwoorden .toets { flex: 1; }
@@ -186,9 +164,24 @@
 .spel-solo .kaart { flex-grow: 1 !important; }
 
 @media (min-width: 760px) and (orientation: landscape) {
-  .invoer-hulp { flex-basis: auto; flex: 1; }
-  .invoer-rechts { display: flex; align-items: center; gap: 1vw; flex-basis: 0; min-width: 0; }
-  .terug-knop { display: inline-flex; flex-shrink: 0; min-height: 0; padding: 0.8vh 1vw; font-size: max(13px, 1.8vh); background: var(--kaart); border: 1px solid var(--rand); border-radius: 6px; }
+  .antwoorden { display: none; }
+  .menu-knop { display: none; }
+  .leg-klaar-titel { font-size: max(28px, 5vh); }
+  .leg-klaar-cijfers { font-size: max(15px, 2.2vh); }
+  .midden .beurten-schuif { flex: 1; }
+  .midden-vul { display: none; }
+}
+
+/* Pop-up na een uitgooi: Bust, 1, 2, 3 (alleen wat met de rest kan). */
+.vraag-achter { z-index: 15; }
+.vraag-venster { align-items: center; text-align: center; border: 2px solid var(--amber); }
+.vraag-venster h2 { font-size: max(24px, 4vh); }
+.vraag-knoppen { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
+.vraag-knop { min-width: 64px; height: 72px; font-size: 40px; border-radius: 12px; }
+.vraag-bust { font-size: 26px; color: var(--rood); border-color: var(--rood); padding: 0 18px; }
+.vraag-hulp { font-size: 14px; }
+
+@media (min-width: 760px) and (orientation: landscape) {
   .antwoorden { display: none; }
   .menu-knop { display: none; }
   .leg-klaar-titel { font-size: max(28px, 5vh); }
@@ -217,3 +210,94 @@
   .vraag-knop { min-width: 84px; height: 84px; }
 }
 .vraag-annuleer { background: none; border: 0; color: var(--gedempt); text-decoration: underline; padding: 6px; }
+
+/* ---------- Wedstrijdscherm D3, aangepast: invoervak en tekst van Oche ---------- */
+.kaart-bord { position: absolute; right: -16%; bottom: -22%; width: 70%; max-width: 460px; opacity: 0.07; pointer-events: none; }
+.kaart-label, .kaart-naam, .kaart-rest, .kaart-cijfers { position: relative; }
+.kaart-label { position: absolute; }
+
+/* Voorbeeld van de restscore terwijl je typt. */
+.kaart-voorbeeld { font-family: var(--tekstletter); font-style: normal; text-transform: none; font-weight: 600; font-size: 0.6em; color: var(--amber); }
+.kaart-voorbeeld-uit { color: var(--groen); }
+.kaart-voorbeeld-bust, .kaart-voorbeeld-fout { color: var(--rood); }
+.kaart-rest-voorbeeld { color: var(--amber) !important; }
+.kaart-rest-uit { color: var(--groen) !important; }
+.kaart-rest-bust, .kaart-rest-fout { color: var(--rood) !important; }
+
+.invoer-vak {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px;
+  border-radius: 12px; border: 3px solid var(--kleur, var(--blauw)); background: #1b2440;
+  box-shadow: 0 0 0 1px var(--kleur, var(--blauw)), 0 0 22px color-mix(in srgb, var(--kleur, var(--blauw)) 35%, transparent);
+  padding: 0 14px; transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.invoer-vak-bewerk { border-style: dashed; }
+.invoer-tekst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 0; }
+.invoer-label { font-size: 20px; color: var(--kleur, var(--blauw)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.invoer-hulp { font-size: 12px; line-height: 1.3; color: var(--gedempt); }
+.invoer-melding-tekst { color: var(--amber); font-size: 14px; font-weight: 600; }
+.invoer-veld {
+  width: 5ch; flex: none; align-self: stretch; border: 0; background: transparent; color: var(--tekst);
+  font-size: 44px; text-align: right; padding: 0; outline: none; caret-color: var(--amber);
+}
+.terug-knop {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rand);
+  background: var(--kaart); color: var(--gedempt); font-size: 22px; padding: 0; line-height: 1;
+}
+.terug-knop:hover { color: var(--tekst); border-color: var(--gedempt); }
+
+/* Tekst van Oche: geen ballon, maar zinnen die van onder naar boven binnenschuiven en feller worden;
+   oudere zinnen schuiven omhoog en vervagen. */
+.oche-tekst {
+  position: relative; height: 72px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  align-items: center; text-align: center; gap: 1px; line-height: 1.15; padding: 0 8px;
+}
+.oche-zin { white-space: nowrap; font-weight: 600; color: var(--gedempt); animation: zin-binnen 0.4s ease-out; transition: opacity 0.6s ease, transform 0.6s ease; }
+.oche-zin-nu { color: #fff; font-size: 24px; text-shadow: 0 0 16px rgba(76, 141, 255, 0.6); display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+.oche-zin-nu .kop { font-size: 24px; }
+.oche-zin-vorig { font-size: 15px; opacity: 0.7; }
+.oche-zin-oud { font-size: 12px; opacity: 0.4; }
+.oche-zin-weg { font-size: 12px; opacity: 0; transform: translateY(-14px); position: absolute; pointer-events: none; }
+.oche-getal { font-size: 36px; }
+@keyframes zin-binnen { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .oche-zin { animation: none; } }
+
+@media (min-width: 760px) and (orientation: landscape) {
+  .invoer-vak { min-height: 66px; border-radius: 6px; }
+  .invoer-hulp { font-size: max(12px, 1.6vh); }
+}
+@media (max-width: 759px), (orientation: portrait) {
+  .invoer-vak { min-height: 56px; }
+  .invoer-veld { font-size: 36px; }
+  .invoer-hulp { display: none; }
+  .oche-tekst { height: 56px; }
+  .oche-zin-nu, .oche-zin-nu .kop { font-size: 20px; }
+  .oche-getal { font-size: 28px; }
+}
+
+/* Onderste balk: dezelfde indeling als de kaarten (links, midden, rechts), zodat het vak mee naar de actieve speler schuift. */
+.invoer { flex-direction: column; }
+.invoer-balk { display: flex; flex-direction: column; gap: 6px; }
+.invoer-midden { display: none; }
+.invoer-slot { min-width: 0; }
+.invoer-slot-tekst { order: 2; }
+.invoer-slot-vak { order: 1; }
+.oche-tekst-links { align-items: flex-start; text-align: left; }
+.oche-tekst-links .oche-zin-nu { justify-content: flex-start; }
+.oche-tekst-rechts { align-items: flex-end; text-align: right; }
+.oche-tekst-rechts .oche-zin-nu { justify-content: flex-end; }
+@media (min-width: 760px) and (orientation: landscape) {
+  .invoer { align-items: stretch; }
+  .invoer-balk { flex-direction: row; align-items: flex-end; gap: 1.4vh; }
+  .invoer-midden { display: block; width: clamp(160px, 13vw, 240px); flex-shrink: 0; }
+  /* De kaarten hebben padding en rand; de slots krijgen dezelfde, zodat de breedtes op de pixel gelijk lopen. */
+  .invoer-slot { flex-basis: 0; flex-shrink: 1; padding: 0 calc(1.6vw + 3px); transition: flex-grow 0.35s ease; }
+  .invoer-vak { flex: none; margin: 0 calc(-1.6vw - 3px); width: calc(100% + 3.2vw + 6px); }
+  .oche-tekst { margin: 0 calc(-1.6vw - 3px); width: calc(100% + 3.2vw + 6px); padding: 0 8px; }
+}
+@media (max-width: 759px), (orientation: portrait) {
+  .invoer-slot-vak { order: 0 !important; }
+  .invoer-slot-tekst { order: 1 !important; }
+  .oche-tekst-links, .oche-tekst-rechts { align-items: center; text-align: center; }
+  .oche-tekst-links .oche-zin-nu, .oche-tekst-rechts .oche-zin-nu { justify-content: center; }
+}
+.kaart { min-width: 0; }

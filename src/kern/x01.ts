@@ -142,9 +142,12 @@ export function speelLeg(inst: X01Instellingen, aantalSpelers: number, invoer: I
     let pijlenOpDouble = 0;
     let uit = false;
     if (oordeel.soort === 'fout') bust = true; // kan alleen na een bewerking; telt dan als bust
+    if (bust) pijlenOpDouble = inst.uit === 'straight' ? 0 : Math.min(3, Math.max(0, inv.pijlenOpDouble ?? 0));
     if (!bust) {
       if (!binnen[speler] && inv.totaal > 0) binnen[speler] = true;
       telt = binnen[speler] ? inv.totaal : 0;
+      // Pijlen op een double: bij een gemiste poging vraagt Oche dat bij een rest van 50 of lager (tab 5, Checkout).
+      pijlenOpDouble = inst.uit === 'straight' ? 0 : Math.min(3, Math.max(0, inv.pijlenOpDouble ?? 0));
       if (oordeel.soort === 'uitgooi') {
         uit = true;
         pijlen = Math.min(3, Math.max(oordeel.minPijlen, inv.pijlen ?? oordeel.minPijlen));
@@ -175,6 +178,8 @@ export interface Cijfers {
   uitgooien: number;
   kansen: number;
   pijlen: number;
+  /** Pijlen die op een double gingen, geteld bij een rest van 50 of lager en bij elke uitgooi. */
+  dubbelPijlen: number;
 }
 
 export function cijfers(stand: Stand, speler: number): Cijfers {
@@ -190,5 +195,6 @@ export function cijfers(stand: Stand, speler: number): Cijfers {
     uitgooien: eigen.filter((b) => b.uit).length,
     kansen: eigen.filter((b) => b.kans).length,
     pijlen,
+    dubbelPijlen: eigen.reduce((t, b) => t + b.pijlenOpDouble, 0),
   };
 }

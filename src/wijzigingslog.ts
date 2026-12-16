@@ -10,6 +10,22 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.02.005',
+    datum: '2026-12-16',
+    nieuw: [
+      'Restscore als voorbeeld: terwijl je een score typt, laat de kaart van wie gooit meteen zien wat je overhoudt. Pas bij Enter wordt de beurt opgeslagen.',
+      'Het dartbordsilhouet staat nu in de kaart van wie gooit.',
+    ],
+    verbeterd: [
+      'Nieuw invoervak onderaan: groot, met de kleur van wie gooit, en het schuift mee naar de kant van de actieve speler.',
+      'Wat Oche zegt staat aan de kant van de andere speler, zonder tekstballon: nieuwe zinnen schuiven van onder naar boven binnen en worden feller, oude vervagen.',
+      'De hulpregel is ingekort tot Numpad + Enter · ? = sneltoetsen. Backspace en de pijl-knop naast het vak maken de laatste beurt ongedaan.',
+    ],
+    opgelost: [
+      'Checkout-statistiek: Oche vraagt bij een rest van 50 of lager hoeveel pijlen er op een double gingen, ook als je niet uitgooit. De checkout toont nu uitgegooid / pijlen op een double, met het percentage.',
+    ],
+  },
+  {
     versie: 'v.1.02.004',
     datum: '2026-12-16',
     nieuw: [],
