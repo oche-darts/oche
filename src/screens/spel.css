@@ -146,15 +146,6 @@
 .beurt-bewerk { outline: 2px solid var(--amber); }
 .beurten-naam { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 6em; }
 
-.leg-klaar {
-  position: absolute; left: 50%; bottom: 16vh; transform: translateX(-50%); z-index: 5;
-  background: var(--kaart); border: 2px solid var(--amber); border-radius: 12px; padding: 18px 22px;
-  display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); max-width: 92vw;
-}
-.leg-klaar p { margin: 0; }
-.leg-klaar-titel { font-size: 28px; color: var(--amber); }
-.leg-klaar-cijfers { color: var(--gedempt); }
 
 .venster-achter { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.7); display: flex; align-items: center; justify-content: center; z-index: 20; }
 .venster { background: var(--kaart); border: 1px solid var(--rand); border-radius: 12px; padding: 20px; width: min(480px, 92vw); display: flex; flex-direction: column; gap: 10px; }
@@ -166,8 +157,6 @@
 @media (min-width: 760px) and (orientation: landscape) {
   .antwoorden { display: none; }
   .menu-knop { display: none; }
-  .leg-klaar-titel { font-size: max(28px, 5vh); }
-  .leg-klaar-cijfers { font-size: max(15px, 2.2vh); }
   .midden .beurten-schuif { flex: 1; }
   .midden-vul { display: none; }
 }
@@ -184,8 +173,6 @@
 @media (min-width: 760px) and (orientation: landscape) {
   .antwoorden { display: none; }
   .menu-knop { display: none; }
-  .leg-klaar-titel { font-size: max(28px, 5vh); }
-  .leg-klaar-cijfers { font-size: max(15px, 2.2vh); }
   .midden .beurten-schuif { flex: 1; }
   .midden-vul { display: none; }
 }
@@ -306,3 +293,61 @@
 .invoer-vak-terug { border-color: var(--rood) !important; box-shadow: 0 0 0 1px var(--rood), 0 0 22px rgba(255, 107, 107, 0.4) !important; }
 .invoer-vak-terug .invoer-label { color: var(--rood); }
 .terug-knop:disabled { opacity: 0.35; cursor: default; }
+
+/* ---------- Stap 3: Oche, omroepmoment en teams ---------- */
+.kaart-leden { display: block; font-family: var(--tekstletter); font-style: normal; text-transform: none; font-weight: 500; font-size: 0.5em; color: var(--gedempt); letter-spacing: 0; margin-top: 2px; }
+.kaart-lid-aan { color: var(--tekst); font-weight: 700; }
+.kaart-lid-aan::before { content: '▸ '; color: var(--kleur); }
+
+/* Oche in het midden, in rust. */
+.oche-plek { border: 0 !important; background: none !important; width: min(19vh, 100%); }
+
+/* Omroepmoment: Oche groot in beeld, met een tekstballon ernaast. Het raakt de invoer niet (pointer-events: none)
+   en blijft onder de restscores: hij staat op de plek van de statistiekentegels. */
+/* Podium: Oche groot over het wedstrijdscherm bij een 180, een mijlpaal-ton en de winst (ontwerp "Omroepmoment · Podium afgewerkt"). */
+.podium {
+  position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 8, 15, 0.78);
+}
+.podium-kort { cursor: pointer; animation: podium-in 0.22s ease-out; }
+.podium-winst { background: rgba(5, 8, 15, 0.86); }
+.podium-kader {
+  display: flex; align-items: center; gap: 3vh; max-width: 94vw; max-height: 94dvh; overflow: auto;
+  padding: 3vh 4vh; background: var(--kaart); border: 3px solid var(--amber); border-radius: 2.4vh;
+  box-shadow: 0 2vh 6vh rgba(0, 0, 0, 0.6);
+}
+.podium-oche { flex-shrink: 0; width: min(46vh, 34vw); height: min(46vh, 34vw); filter: drop-shadow(0 1.2vh 2vh rgba(0, 0, 0, 0.55)); }
+.podium-tekst { display: flex; flex-direction: column; align-items: flex-start; gap: 1vh; min-width: 0; }
+.podium-tekst p { margin: 0; }
+.podium-kop { font-size: max(26px, 6vh); line-height: 1.05; color: var(--amber); }
+.podium-getal { font-size: max(64px, 18vh); line-height: 0.95; }
+.podium-badge { background: var(--amber); color: #0b0f1a; font-weight: 700; border-radius: 999px; padding: 0.4vh 1.6vh; font-size: max(15px, 2.6vh); }
+.podium-sub { font-size: max(17px, 3vh); }
+.podium-cijfers, .podium-hint { color: var(--gedempt); font-size: max(14px, 2.2vh); }
+.podium-knoppen { flex-wrap: wrap; margin-top: 1vh; }
+.podium-stats { border-collapse: collapse; font-size: max(14px, 2.2vh); }
+.podium-stats th, .podium-stats td { padding: 0.4vh 1.4vh; text-align: right; }
+.podium-stats tbody th { text-align: left; }
+@keyframes podium-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.minder-beweging .podium-kort { animation: none; }
+@media (max-width: 759px), (orientation: portrait) {
+  .podium-kader { flex-direction: column; text-align: center; padding: 2.4dvh 3vw; }
+  .podium-tekst { align-items: center; }
+  .podium-oche { width: 22dvh; height: 22dvh; }
+  .podium-kop { font-size: 24px; }
+  .podium-getal { font-size: 64px; }
+}
+
+/* Drie of vier teams: kleinere cijfers, zodat alles past. */
+.spel-veel .kaart-rest { font-size: min(14dvh, 28vw); }
+.spel-veel .kaart-wacht .kaart-rest { font-size: min(9dvh, 20vw); }
+.spel-veel .kaart-naam { font-size: 17px; }
+@media (min-width: 760px) and (orientation: landscape) {
+  .spel-veel .kaart-rest { font-size: min(34vh, 13vw); }
+  .spel-veel .kaart-wacht .kaart-rest { font-size: min(26vh, 11vw); }
+  .spel-veel .kaart-naam, .spel-veel .kaart-wacht .kaart-naam { font-size: 3.4vh; }
+  .spel-veel .kaart-cijfers, .spel-veel .kaart-wacht .kaart-cijfers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spel-veel .tegel-waarde { font-size: max(18px, 3.8vh); }
+  .spel-veel .midden { width: clamp(230px, 17vw, 330px); }
+  .spel-veel .beurten th { max-width: 3.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

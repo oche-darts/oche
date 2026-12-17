@@ -35,3 +35,6 @@
 .spelerlijst-naam { font-size: 18px; font-weight: 600; }
 .knop-hoofd { background: var(--blauw); border-color: var(--blauw); }
 .start-spel { align-self: flex-start; min-height: 60px; font-size: 22px; padding: 10px 32px; }
+.blok-team { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--rand); border-radius: 8px; }
+.profiel-form { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.keuzes-lijst { flex-direction: column; }

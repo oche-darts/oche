@@ -5,6 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Oche staat op https://oche-darts.github.io/oche/
 export default defineConfig({
   base: '/oche/',
+  // De stem draait in een eigen werker; die gebruikt onderdelen die pas bij gebruik worden geladen.
+  worker: { format: 'es' },
   plugins: [
     react(),
     VitePWA({
@@ -27,12 +29,14 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2}'],
+        // De vaste geluiden van de caller (public/stem) gaan mee, zodat Oche ook zonder internet praat.
+        globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2,ogg}'],
         // De stem-proef is groot: die wordt pas bewaard als je hem voor het eerst gebruikt.
-        globIgnores: ['**/kokoro-*.js'],
+        globIgnores: ['**/kokoro-*.js', '**/stemWorker-*.js'],
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /\/assets\/(kokoro-.*\.js|.*\.wasm)$/.test(url.pathname),
+            urlPattern: ({ url }) => /\/assets\/(kokoro-.*\.js|stemWorker-.*\.js|.*\.wasm)$/.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'oche-stem-bestanden' },
           },

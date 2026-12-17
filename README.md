@@ -19,8 +19,7 @@ Een nieuwe versie haalt Oche vanzelf op bij de volgende start met internet. Je g
 
 ## Huidige stand
 
-Stap 0 (proef): een startscherm, een klikbaar prototype van het wedstrijdscherm en een pagina om de techniek te testen.
-Er wordt nog niets bewaard.
+Stap 3 (v.1.03): X01 met spelers, gasten en teams, een caller met de stem Michael en Oche als mascotte.
 
 ## Voor ontwikkelaars
 
@@ -31,3 +30,13 @@ npm run build    # bouwen naar dist/
 ```
 
 Elke push naar `main` wordt via GitHub Actions automatisch op GitHub Pages gezet.
+
+### De stem van de caller opnieuw maken
+
+De vaste zinnen staan als geluidsbestanden in `public/stem/`. Ze zijn gemaakt met de stem Michael van
+[Kokoro](https://github.com/hexgrad/kokoro) (Apache-2.0) en komen uit de zinnen in `src/kern/stemzinnen.ts`.
+Na een wijziging van die zinnen maak je de ontbrekende bestanden zo (ffmpeg moet geïnstalleerd zijn):
+
+```
+node scripts/maak-stem.mjs
+```

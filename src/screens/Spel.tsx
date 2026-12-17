@@ -1,29 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { nieuwId } from '../kern/db';
 import { noteerActie } from '../kern/meldingen';
-import { bewaarLeg, laadSpel, stopSpel, volgendeLeg, type IngevoerdeBeurt, type Spel as SpelData } from '../kern/spel';
+import { isStilGezet, spreek, stopOmroep, voorladen, zetStil } from '../kern/caller';
+import { benodigdeNamen, omroepBijStart, omroepNaBeurt, type Genoemd, type Omroep } from '../kern/omroepen';
+import { maakNamenOpAchtergrond } from '../kern/naamStem';
+import { podiumNaBeurt, type Podium } from '../kern/podium';
+import { bewaarLeg, laadSpel, stopSpel, volgendeLeg, werperVan, type IngevoerdeBeurt, type Spel as SpelData } from '../kern/spel';
+import { voorkeuren } from '../kern/voorkeuren';
 import { beoordeel, cijfers, minPijlen, speelLeg, type Invoer } from '../kern/x01';
+import { Oche } from '../oche/Oche';
+import type { Uitdrukking } from '../oche/uitdrukkingen';
 import './spel.css';
 
 // X01-wedstrijdscherm volgens ontwerp D3 (tab 7), invoer per beurt (tab 3).
 
-const KLEUREN = ['var(--speler1)', 'var(--speler2)'];
+const KLEUREN = ['var(--speler1)', 'var(--speler2)', 'var(--speler3)', 'var(--speler4)'];
 const WISSEL_MS = 900;
-
-const EENHEDEN = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven',
-  'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-const TIENTALLEN = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
-
-/** Score in Engelse woorden, zoals de caller hem omroept (0 t/m 180). */
-export function inWoorden(n: number): string {
-  if (n === 0) return 'No score';
-  const honderd = Math.floor(n / 100);
-  const rest = n % 100;
-  const restWoorden =
-    rest < 20 ? EENHEDEN[rest] : TIENTALLEN[Math.floor(rest / 10)] + (rest % 10 ? '-' + EENHEDEN[rest % 10] : '');
-  const zin = !honderd ? restWoorden : rest ? `one hundred and ${restWoorden}` : 'one hundred';
-  return zin.charAt(0).toUpperCase() + zin.slice(1);
-}
+/** Een kort Podium (180 of mijlpaal-ton) sluit vanzelf na 2,5 seconde. */
+const PODIUM_MS = 2500;
 
 function getal(x: number | undefined) {
   return x === undefined ? '–' : x.toFixed(1).replace('.', ',');
@@ -38,6 +32,15 @@ type Vraag =
 
 type Venster = null | 'pauze' | 'hulp' | 'heropen';
 
+/** Wat Oche tijdens een omroepmoment laat zien: groot in beeld, met tekstballon en een uitdrukking. */
+interface OmroepToon {
+  regels: string[];
+  uitdrukking: Uitdrukking;
+  teller: number;
+  /** Alleen bij een 180 of een mijlpaal-ton: Oche groot over het scherm. Anders blijft het bij een kleine regel. */
+  podium?: Podium & { getal: number };
+}
+
 export function Spel({ id }: { id: string }) {
   const [spel, setSpel] = useState<SpelData | null | undefined>(undefined);
   const [invoer, setInvoer] = useState<IngevoerdeBeurt[]>([]);
@@ -45,7 +48,8 @@ export function Spel({ id }: { id: string }) {
   const [melding, setMelding] = useState('');
   /** Restscore die even rood kleurt na een bust of ongeldige invoer; teller herstart de animatie. */
   const [rood, setRood] = useState<{ speler: number; teller: number } | null>(null);
-  const [omroep, setOmroep] = useState<string | null>(null);
+  const [omroep, setOmroep] = useState<OmroepToon | null>(null);
+  const [statistieken, setStatistieken] = useState(false);
   const [vraag, setVraag] = useState<Vraag | null>(null);
   const [bewerk, setBewerk] = useState<number | null>(null);
   const [venster, setVenster] = useState<Venster>(null);
@@ -56,6 +60,11 @@ export function Spel({ id }: { id: string }) {
   const terugTimer = useRef<number | undefined>(undefined);
   const veld = useRef<HTMLInputElement>(null);
   const omroepTimer = useRef<number | undefined>(undefined);
+  const omroepTeller = useRef(0);
+  /** Wat de caller de vorige keer koos, zodat dezelfde zin niet twee keer achter elkaar komt. */
+  const vorigeZinnen = useRef<Partial<Record<'ton' | 'ton40' | 'max' | 'tonfinish' | 'bust' | 'gewoon', number>>>({});
+  const sindsAanmoediging = useRef(0);
+  const startGemeld = useRef<string | null>(null);
 
   useEffect(() => {
     setSpel(undefined);
@@ -65,7 +74,26 @@ export function Spel({ id }: { id: string }) {
       setSpel(s ?? null);
       setInvoer(s?.invoer ?? []);
     });
+    return () => {
+      window.clearTimeout(omroepTimer.current);
+      stopOmroep();
+    };
   }, [id]);
+
+  // De caller zet alle scores klaar, zodat de omroep direct na Enter klinkt; namen die nog geen geluid hebben worden gemaakt.
+  useEffect(() => {
+    voorladen();
+    if (spel) maakNamenOpAchtergrond(benodigdeNamen(spel.deelnemers));
+  }, [spel]);
+
+  // Aan het begin van een leg: "Bas, to throw first. Game on!"
+  useEffect(() => {
+    if (!spel || startGemeld.current === spel.leg.id) return;
+    startGemeld.current = spel.leg.id;
+    if (spel.invoer.length > 0) return;
+    const d = spel.deelnemers[werperVan(spel.eenheden[spel.beginner], 0, spel.eenheden.length)];
+    speel(omroepBijStart({ naam: d.naam, uitspraak: d.uitspraak, bijnaam: d.bijnaam }));
+  }, [spel]);
 
   // Scherm blijft aan tijdens het spel (tab 3, Overige bediening).
   useEffect(() => {
@@ -86,7 +114,7 @@ export function Spel({ id }: { id: string }) {
   }, []);
 
   const stand = useMemo(
-    () => (spel ? speelLeg(spel.inst, spel.deelnemers.length, invoer, spel.beginner) : undefined),
+    () => (spel ? speelLeg(spel.inst, spel.eenheden.length, invoer, spel.beginner) : undefined),
     [spel, invoer],
   );
 
@@ -106,13 +134,47 @@ export function Spel({ id }: { id: string }) {
   }
   const huidig = spel;
   const huidigeStand = stand;
-  const n = huidig.deelnemers.length;
+  const n = huidig.eenheden.length;
   const winnaar = huidigeStand.winnaar;
   const klaar = winnaar !== undefined;
   const aanBeurt = huidigeStand.aanBeurt;
-  const naam = (i: number) => huidig.deelnemers[i].naam;
+  /** Naam van een speler of team. */
+  const naam = (i: number) => huidig.eenheden[i].naam;
+  /** Wie er in beurt nummer `beurtNr` gooit voor deze speler of dit team. */
+  const werper = (eenheid: number, beurtNr: number) =>
+    huidig.deelnemers[werperVan(huidig.eenheden[eenheid], beurtNr, n)];
+  const genoemd = (d: { naam: string; uitspraak?: string; bijnaam?: string }): Genoemd => ({
+    naam: d.naam,
+    uitspraak: d.uitspraak,
+    bijnaam: d.bijnaam,
+  });
+  /** "Bas" bij een speler, "Bas (Team A)" bij een team. */
+  const wie = (eenheid: number, beurtNr: number) =>
+    huidig.eenheden[eenheid].team ? `${werper(eenheid, beurtNr).naam} (${naam(eenheid)})` : naam(eenheid);
 
-  async function bewaar(nieuw: IngevoerdeBeurt[], toon?: string, tekst = '') {
+  /** Toont het omroepmoment en laat de caller praten; het verdwijnt als de omroep klaar is. */
+  function speel(o: Omroep, podium?: OmroepToon['podium']) {
+    const nr = ++omroepTeller.current;
+    setOmroep({ regels: o.regels, uitdrukking: o.uitdrukking, teller: nr, podium });
+    window.clearTimeout(omroepTimer.current);
+    const verberg = (ms: number) => {
+      window.clearTimeout(omroepTimer.current);
+      omroepTimer.current = window.setTimeout(() => setOmroep((huidigeToon) => (huidigeToon?.teller === nr ? null : huidigeToon)), ms);
+    };
+    verberg(PODIUM_MS);
+    void spreek(o.onderdelen).then((g) => {
+      // Een Podium sluit na 2,5 seconde, ook als de caller nog even doorpraat; de kleine regel blijft zolang de caller praat.
+      if (omroepTeller.current === nr && !podium) verberg(Math.max(WISSEL_MS, g.duur * 1000 + 500));
+    });
+  }
+
+  function slaOmroepOver() {
+    window.clearTimeout(omroepTimer.current);
+    stopOmroep();
+    setOmroep(null);
+  }
+
+  async function bewaar(nieuw: IngevoerdeBeurt[], toon?: Omroep, tekst = '', podium?: OmroepToon['podium']) {
     const s = await bewaarLeg(huidig, nieuw);
     const vervallen = s.overbodig;
     const opgeschoond = vervallen ? nieuw.slice(0, nieuw.length - vervallen) : nieuw;
@@ -120,11 +182,7 @@ export function Spel({ id }: { id: string }) {
     setInvoer(opgeschoond);
     setVeldWaarde('');
     setMelding(vervallen ? `${vervallen} beurt${vervallen > 1 ? 'en' : ''} na de uitgooi ${vervallen > 1 ? 'zijn' : 'is'} vervallen.` : tekst);
-    if (toon) {
-      setOmroep(toon);
-      window.clearTimeout(omroepTimer.current);
-      omroepTimer.current = window.setTimeout(() => setOmroep(null), WISSEL_MS);
-    }
+    if (toon) speel(toon, podium);
   }
 
   /** Zet een beurt in de lijst: aan het eind, of op de plek die je bewerkt. */
@@ -137,8 +195,31 @@ export function Spel({ id }: { id: string }) {
       const laatste = s.beurten[s.beurten.length - 1];
       if (laatste.bust) setRood((r) => ({ speler: laatste.speler, teller: (r?.teller ?? 0) + 1 }));
       noteerActie(`beurt ${naam(laatste.speler)}: ${beurt.totaal}`);
-      const zin = laatste.uit ? 'Game shot!' : laatste.bust ? 'Bust!' : `${inWoorden(beurt.totaal)}!`;
-      void bewaar([...invoer, nieuw], zin, tekst);
+      const volgendeEenheid = s.aanBeurt;
+      const volgendeKanUit = !s.winnaar && s.binnen[volgendeEenheid] && minPijlen(s.rest[volgendeEenheid], huidig.inst.uit) !== undefined;
+      const aantal = invoer.length + 1;
+      const moment = omroepNaBeurt({
+        totaal: laatste.totaal,
+        bust: laatste.bust,
+        uitgegooid: laatste.uit,
+        wedstrijd: true, // één leg per wedstrijd; vanaf stap 4 hangt dit af van de legs in de wedstrijd
+        speler: genoemd(werper(laatste.speler, aantal - 1)),
+        volgende: s.winnaar === undefined ? genoemd(werper(volgendeEenheid, aantal)) : undefined,
+        requireRest: volgendeKanUit ? s.rest[volgendeEenheid] : undefined,
+        stand: voorkeuren().stand,
+        sindsAanmoediging: sindsAanmoediging.current,
+        vorige: vorigeZinnen.current,
+      });
+      sindsAanmoediging.current = moment.moment ? 0 : sindsAanmoediging.current + 1;
+      if (moment.moment) vorigeZinnen.current[moment.moment.moment] = moment.moment.variant;
+      const podiumBeurt = podiumNaBeurt({
+        naam: werper(laatste.speler, aantal - 1).naam,
+        totaal: laatste.totaal,
+        bust: laatste.bust,
+        uitgegooid: laatste.uit,
+        rest: s.winnaar === undefined ? s.rest[laatste.speler] : undefined,
+      });
+      void bewaar([...invoer, nieuw], moment, tekst, podiumBeurt && { ...podiumBeurt, getal: laatste.totaal });
     } else {
       const nieuw = invoer.map((b, i) =>
         i === index ? { id: b.id, tijdstip: b.tijdstip, ...beurt } : b,
@@ -245,7 +326,7 @@ export function Spel({ id }: { id: string }) {
     }
     ontwapen();
     noteerActie('beurt ongedaan gemaakt');
-    setOmroep(null);
+    slaOmroepOver();
     setOpnieuwLijst((l) => [...l, invoer[invoer.length - 1]]);
     void bewaar(invoer.slice(0, -1));
   }
@@ -276,6 +357,7 @@ export function Spel({ id }: { id: string }) {
       return;
     }
     ontwapen();
+    slaOmroepOver(); // Oche praat nooit tijdens het invoeren en een Podium sluit zodra je typt
     if (veldWaarde.length < 3) setVeldWaarde(veldWaarde + c);
     setMelding('');
   }
@@ -306,6 +388,7 @@ export function Spel({ id }: { id: string }) {
 
   function heropen() {
     setVenster(null);
+    setStatistieken(false);
     noteerActie('leg heropend');
     setOpnieuwLijst((l) => [...l, invoer[invoer.length - 1]]);
     void bewaar(invoer.slice(0, -1));
@@ -345,7 +428,7 @@ export function Spel({ id }: { id: string }) {
     if (k === 'Enter') {
       e.preventDefault();
       if (omroep && veldWaarde === '') {
-        setOmroep(null); // Enter slaat het omroepmoment over
+        slaOmroepOver(); // Enter slaat het omroepmoment over
         return;
       }
       if (terugOp) {
@@ -375,6 +458,12 @@ export function Spel({ id }: { id: string }) {
       volledigScherm();
       return;
     }
+    if (k === 'm' || k === 'M') {
+      e.preventDefault();
+      zetStil(!isStilGezet());
+      setMelding(isStilGezet() ? 'De caller is stil. Toets M om hem weer aan te zetten.' : 'De caller praat weer mee.');
+      return;
+    }
     if (k === 'Escape' || k === 'p' || k === 'P') {
       e.preventDefault();
       if (bewerk !== null) {
@@ -402,21 +491,25 @@ export function Spel({ id }: { id: string }) {
     voorbeeld = { speler: sp, rest, was, soort: o.soort === 'uitgooi' ? 'uit' : o.soort, getal };
   }
   const actiefIdx = bewerk !== null ? huidigeStand.beurten[bewerk].speler : klaar ? winnaar! : aanBeurt;
-  const vakKant = n === 1 ? 0 : actiefIdx;
+  // Bij twee spelers schuift het invoervak mee naar de actieve kant; bij meer teams staat het links.
+  const vakKant = n === 1 ? 0 : n > 2 ? 0 : actiefIdx;
   const aanKanUit = huidigeStand.binnen[aanBeurt] && minPijlen(restAan, huidig.inst.uit) !== undefined;
   const groei = (i: number) => {
     if (n === 1) return 100;
-    if (omroep) return 50;
+    if (omroep?.podium) return 50;
     const voorop = klaar ? winnaar : aanBeurt;
-    return i === voorop ? 62 : 38;
+    const vooropAandeel = n === 2 ? 62 : n === 3 ? 44 : 34;
+    return i === voorop ? vooropAandeel : (100 - vooropAandeel) / (n - 1);
   };
 
+  const aanWerper = werper(aanBeurt, invoer.length).naam;
   let ballon: string;
-  if (omroep) ballon = omroep;
-  else if (klaar) ballon = `Game shot, and the leg, ${naam(winnaar!)}!`;
-  else if (invoer.length === 0) ballon = `Game on! ${naam(aanBeurt)} to throw`;
-  else if (aanKanUit) ballon = `${naam(aanBeurt)}, you require ${restAan}`;
-  else ballon = `${naam(aanBeurt)} to throw`;
+  if (omroep) ballon = omroep.regels[0];
+  else if (klaar) ballon = `Game, shot and the match, ${naam(winnaar!)}!`;
+  else if (invoer.length === 0) ballon = `Game on! ${aanWerper} to throw`;
+  else if (aanKanUit) ballon = `${aanWerper}, you require ${restAan}`;
+  else ballon = `${aanWerper} to throw`;
+  const ruststand: Uitdrukking = klaar ? 'juichend' : aanKanUit ? 'focus' : 'blij';
 
   let hulp: string;
   if (vraag?.stap === 'pijlen')
@@ -448,15 +541,15 @@ export function Spel({ id }: { id: string }) {
   const leg = klaar ? cijfers(huidigeStand, winnaar!) : undefined;
 
   return (
-    <main className={`spel ${n === 1 ? 'spel-solo' : ''}`} onClick={() => !venster && focus()}>
+    <main className={`spel ${n === 1 ? 'spel-solo' : ''} ${n > 2 ? 'spel-veel' : ''}`} onClick={() => !venster && focus()}>
       <h1 className="verborgen">
-        X01 {huidig.inst.start}: {huidig.deelnemers.map((d) => d.naam).join(' tegen ')}
+        X01 {huidig.inst.start}: {huidig.eenheden.map((d) => d.naam).join(' tegen ')}
       </h1>
 
       <Strook spel={huidig} namen klasse="strook-boven" />
 
       <div className="spel-kaarten">
-        {huidig.deelnemers.map((d, s) => {
+        {huidig.eenheden.map((d, s) => {
           const actief = !klaar && s === aanBeurt;
           const c = cijfers(huidigeStand, s);
           const tegels = [
@@ -468,8 +561,8 @@ export function Spel({ id }: { id: string }) {
           return (
             <section
               key={d.id}
-              className={`kaart ${actief || (klaar && s === winnaar) ? 'kaart-actief' : 'kaart-wacht'} ${omroep ? 'kaart-wissel' : ''}`}
-              style={{ ['--kleur' as string]: KLEUREN[s], order: s === 0 ? 0 : 2, flexGrow: groei(s) }}
+              className={`kaart ${actief || (klaar && s === winnaar) ? 'kaart-actief' : 'kaart-wacht'} ${omroep?.podium ? 'kaart-wissel' : ''}`}
+              style={{ ['--kleur' as string]: KLEUREN[s], order: n > 2 ? s : s === 0 ? 0 : 2, flexGrow: groei(s) }}
               aria-label={`${d.naam}, rest ${huidigeStand.rest[s]}`}
             >
               {(actief || (klaar && s === winnaar)) && <Dartbord />}
@@ -479,6 +572,19 @@ export function Spel({ id }: { id: string }) {
               <span className="kop kaart-naam">
                 {d.naam}
                 {!huidigeStand.binnen[s] && <span className="kaart-nog-niet"> · nog niet ingegooid</span>}
+                {d.team && (
+                  <span className="kaart-leden">
+                    {d.leden.map((lid, k) => (
+                      <span
+                        key={lid}
+                        className={actief && huidig.deelnemers[lid] === werper(s, invoer.length) ? 'kaart-lid kaart-lid-aan' : 'kaart-lid'}
+                      >
+                        {huidig.deelnemers[lid].naam}
+                        {k < d.leden.length - 1 ? ' · ' : ''}
+                      </span>
+                    ))}
+                  </span>
+                )}
                 {voorbeeld?.speler === s && (
                   <span className={`kaart-voorbeeld kaart-voorbeeld-${voorbeeld.soort}`}>
                     {voorbeeld.soort === 'fout'
@@ -509,7 +615,7 @@ export function Spel({ id }: { id: string }) {
           );
         })}
 
-        <aside className="midden" style={{ order: 1 }}>
+        <aside className="midden" style={{ order: n > 2 ? n : 1 }}>
           <Strook spel={huidig} klasse="strook-midden" />
           <span className="kop midden-kop">Beurten</span>
           <div className="beurten-schuif">
@@ -566,26 +672,83 @@ export function Spel({ id }: { id: string }) {
               </tbody>
             </table>
           </div>
-          <span className="oche-plek kop" aria-hidden="true">
-            Oche
+          <span className="oche-plek" aria-hidden={omroep?.podium ? true : undefined}>
+            {!omroep?.podium && <Oche uitdrukking={omroep?.uitdrukking ?? ruststand} />}
           </span>
         </aside>
       </div>
 
       {klaar && leg && (
-        <div className="leg-klaar" role="status">
-          <p className="kop leg-klaar-titel">Game shot! {naam(winnaar!)} wint de leg</p>
-          <p className="leg-klaar-cijfers">
-            {leg.pijlen} pijlen · gemiddelde {getal(leg.gemiddelde)} · finish {huidigeStand.beurten.at(-1)?.totaal}
-          </p>
-          <span className="rij">
-            <button type="button" className="knop knop-hoofd" onClick={() => void nieuweLeg()}>
-              Nieuwe leg (Enter)
-            </button>
-            <a className="knop" href="#/">
-              Terug naar start
-            </a>
-          </span>
+        <div className="podium podium-winst" role="dialog" aria-labelledby="podium-winst-titel">
+          <div className="podium-kader">
+            <Oche className="podium-oche" uitdrukking="extatisch" beweeg={1} />
+            <div className="podium-tekst">
+              <p className="podium-kop kop" id="podium-winst-titel">
+                Game, shot and the match!
+              </p>
+              <p className="podium-sub">{naam(winnaar!)} wint de wedstrijd</p>
+              <p className="podium-cijfers">
+                Uitgooi {huidigeStand.beurten.at(-1)?.totaal} · {leg.pijlen} pijlen · gemiddelde {getal(leg.gemiddelde)}
+              </p>
+              {statistieken && (
+                <table className="podium-stats">
+                  <thead>
+                    <tr>
+                      <th />
+                      <th>Gem.</th>
+                      <th>First-9</th>
+                      <th>Hoogste</th>
+                      <th>Pijlen</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {huidig.eenheden.map((_, i) => {
+                      const c = cijfers(huidigeStand, i);
+                      return (
+                        <tr key={i}>
+                          <th>{naam(i)}</th>
+                          <td>{getal(c.gemiddelde)}</td>
+                          <td>{getal(c.first9)}</td>
+                          <td>{c.hoogste ?? '–'}</td>
+                          <td>{c.pijlen}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              )}
+              <span className="rij podium-knoppen">
+                <button type="button" className="knop knop-hoofd" onClick={() => void nieuweLeg()}>
+                  Nieuwe leg (Enter)
+                </button>
+                <button type="button" className="knop" aria-expanded={statistieken} onClick={() => setStatistieken((v) => !v)}>
+                  {statistieken ? 'Verberg statistieken' : 'Bekijk statistieken'}
+                </button>
+                <button type="button" className="knop" onClick={heropen}>
+                  Herstel laatste beurt
+                </button>
+                <a className="knop" href="#/">
+                  Terug naar start
+                </a>
+              </span>
+              <p className="podium-hint">Sluit niet vanzelf · Enter = nieuwe leg</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {omroep?.podium && (
+        <div className="podium podium-kort" key={omroep.teller} role="status" onClick={slaOmroepOver}>
+          <div className="podium-kader">
+            <Oche className="podium-oche" uitdrukking={omroep.uitdrukking} beweeg={omroep.teller} />
+            <div className="podium-tekst">
+              <p className="podium-kop kop">{omroep.podium.soort === 'max' ? 'One hundred and eighty!' : 'Ton!'}</p>
+              {omroep.podium.badge && <p className="podium-badge">{omroep.podium.badge}</p>}
+              <p className="podium-getal kop">{omroep.podium.getal}</p>
+              <p className="podium-sub">{omroep.podium.tekst}</p>
+              <p className="podium-hint">Enter of tik om door te gaan · sluit vanzelf na 2,5 s</p>
+            </div>
+          </div>
         </div>
       )}
 
@@ -608,7 +771,7 @@ export function Spel({ id }: { id: string }) {
                     ? `Beurt ${bewerk + 1} van ${naam(huidigeStand.beurten[bewerk].speler)} (was ${huidigeStand.beurten[bewerk].totaal})`
                     : klaar
                       ? `${naam(winnaar!)} wint`
-                      : `${naam(aanBeurt)} gooit`}
+                      : `${wie(aanBeurt, invoer.length)} gooit`}
                 </label>
                 <span className="invoer-hulp" id="invoer-hulp">
                   {melding ? <span className="invoer-melding-tekst">{melding}</span> : hulp}
@@ -772,6 +935,8 @@ export function Spel({ id }: { id: string }) {
                       ['Ctrl+Y of Ctrl+Shift+Z', 'Teruggezette beurt opnieuw doen'],
                       ['Klik op een beurt', 'Die beurt bewerken; alles daarna wordt opnieuw berekend'],
                       ['F', 'Volledig scherm aan of uit'],
+                      ['M', 'Caller tijdelijk stil of weer aan'],
+                      ['Enter tijdens de omroep', 'Omroep overslaan'],
                       ['Esc of P', 'Pauzemenu'],
                       ['?', 'Deze hulp'],
                       ['Ctrl+B', 'Bug melden'],
@@ -822,7 +987,7 @@ function Strook({ spel, namen = false, klasse }: { spel: SpelData; namen?: boole
   const regels = `${spel.inst.in === 'straight' ? '' : spel.inst.in === 'double' ? 'DI · ' : 'MI · '}${
     spel.inst.uit === 'straight' ? 'SO' : spel.inst.uit === 'double' ? 'DO' : 'MO'
   }`;
-  const [a, b] = spel.deelnemers;
+  const [a, ...rest] = spel.eenheden;
   return (
     <div className={`strook ${klasse}`} aria-hidden="true">
       <span className="strook-kleur" style={{ background: KLEUREN[0] }} />
@@ -831,9 +996,9 @@ function Strook({ spel, namen = false, klasse }: { spel: SpelData; namen?: boole
         {spel.inst.start} · {regels}
       </span>
       <span className="strook-vak strook-rechts">
-        {namen && b && <span className="kop strook-naam strook-naam-uit">{b.naam}</span>}
+        {namen && rest.length > 0 && <span className="kop strook-naam strook-naam-uit">{rest.map((e) => e.naam).join(' · ')}</span>}
       </span>
-      {b && <span className="strook-kleur" style={{ background: KLEUREN[1] }} />}
+      {rest.length > 0 && <span className="strook-kleur" style={{ background: KLEUREN[1] }} />}
     </div>
   );
 }

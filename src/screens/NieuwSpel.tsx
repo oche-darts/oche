@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { nieuwId } from '../kern/db';
-import { actieveSpelers, LAATSTE_X01, maakSpel, type SpelDeelnemer } from '../kern/spel';
+import { actieveSpelers, LAATSTE_X01, MAX_SPELERS_TEAMS, maakSpel, type SpelDeelnemer, type TeamKeuze } from '../kern/spel';
 import { db } from '../kern/systeem';
 import type { Speler } from '../kern/typen';
 import { REGEL_NAMEN, STANDAARD_X01, type Regel, type X01Instellingen } from '../kern/x01';
 import '../ui/pagina.css';
 
-// Spel kiezen (tab 3, Spelverloop stap 1). In stap 2: één X01-leg voor 1 of 2 spelers.
+// Spel kiezen (tab 3, Spelverloop stap 1). X01, één leg: 1 of 2 spelers, of 2 tot 4 teams met samen maximaal 8 spelers (tab 4).
 
 const MAX_SPELERS = 2;
 const STARTSCORES = [301, 501, 701];
+const TEAMLETTERS = ['A', 'B', 'C', 'D'];
 
 export function NieuwSpel() {
   const [spelers, setSpelers] = useState<Speler[]>([]);
@@ -19,45 +20,104 @@ export function NieuwSpel() {
   const [eigen, setEigen] = useState('');
   const [melding, setMelding] = useState('');
   const [bezig, setBezig] = useState(false);
+  const [metTeams, setMetTeams] = useState(false);
+  const [aantalTeams, setAantalTeams] = useState(2);
+  const [teamNamen, setTeamNamen] = useState<string[]>(TEAMLETTERS.map((l) => `Team ${l}`));
+  /** Per deelnemer (id): in welk team, 0 t/m 3. */
+  const [teamVan, setTeamVan] = useState<Record<string, number>>({});
+  const [beginTeam, setBeginTeam] = useState(0);
+  const maxSpelers = metTeams ? MAX_SPELERS_TEAMS : MAX_SPELERS;
 
   useEffect(() => {
     void (async () => {
       const actief = await actieveSpelers();
       setSpelers(actief);
       const laatste = (await db().instellingen.get(LAATSTE_X01))?.waarde as
-        | { inst: X01Instellingen; deelnemers: SpelDeelnemer[] }
+        | { inst: X01Instellingen; deelnemers: SpelDeelnemer[]; teams?: TeamKeuze[] }
         | undefined;
       if (laatste) {
         setInst(laatste.inst);
         if (!STARTSCORES.includes(laatste.inst.start)) setEigen(String(laatste.inst.start));
         // Vorige spelers opnieuw kiezen, als ze nog actief zijn; gasten niet.
-        setGekozen(laatste.deelnemers.filter((d) => d.soort === 'speler' && actief.some((s) => s.id === d.id)));
+        const vorige = laatste.deelnemers
+          .filter((d) => d.soort === 'speler' && actief.some((s) => s.id === d.id))
+          .map((d) => kiesSpeler(actief.find((s) => s.id === d.id)!));
+        setGekozen(vorige);
+        if (laatste.teams?.length) {
+          setMetTeams(true);
+          setAantalTeams(laatste.teams.length);
+          setTeamNamen(TEAMLETTERS.map((l, i) => laatste.teams![i]?.naam ?? `Team ${l}`));
+          const van: Record<string, number> = {};
+          laatste.teams.forEach((t, i) => t.leden.forEach((id) => (van[id] = i)));
+          setTeamVan(van);
+        }
       }
     })();
   }, []);
+
+  function kiesSpeler(s: Speler): SpelDeelnemer {
+    return { id: s.id, naam: s.naam, soort: 'speler', uitspraak: s.uitspraak, bijnaam: s.bijnaam };
+  }
+
+  /** Nieuwe deelnemer in het team met de minste spelers. */
+  function kleinsteTeam(huidig: SpelDeelnemer[], van: Record<string, number>, aantal: number) {
+    const telling = Array.from({ length: aantal }, (_, t) => huidig.filter((d) => (van[d.id] ?? 0) === t).length);
+    return telling.indexOf(Math.min(...telling));
+  }
+
+  function voegDeelnemerToe(d: SpelDeelnemer) {
+    setTeamVan({ ...teamVan, [d.id]: kleinsteTeam(gekozen, teamVan, aantalTeams) });
+    setGekozen([...gekozen, d]);
+  }
+
+  function zetTeams(aan: boolean) {
+    setMetTeams(aan);
+    setMelding('');
+    if (aan) {
+      const van: Record<string, number> = {};
+      gekozen.forEach((d, i) => (van[d.id] = i % aantalTeams));
+      setTeamVan(van);
+    } else if (gekozen.length > MAX_SPELERS) {
+      setGekozen(gekozen.slice(0, MAX_SPELERS));
+      setMelding(`Zonder teams spelen maximaal ${MAX_SPELERS} spelers; de eerste twee blijven staan.`);
+    }
+  }
+
+  function wisselAantalTeams(aantal: number) {
+    setAantalTeams(aantal);
+    setBeginTeam(0);
+    const van: Record<string, number> = {};
+    // Alle spelers opnieuw netjes verdelen over de teams (A, B, C, D, A, B, ...); daarna kun je ze nog verplaatsen.
+    gekozen.forEach((d, i) => (van[d.id] = i % aantal));
+    setTeamVan(van);
+  }
 
   function wissel(s: Speler) {
     if (gekozen.some((g) => g.id === s.id)) {
       setGekozen(gekozen.filter((g) => g.id !== s.id));
       return;
     }
-    if (gekozen.length >= MAX_SPELERS) {
-      setMelding(`In deze versie spelen maximaal ${MAX_SPELERS} spelers. Haal eerst iemand weg.`);
+    if (gekozen.length >= maxSpelers) {
+      setMelding(
+        metTeams
+          ? `In een teamspel spelen maximaal ${MAX_SPELERS_TEAMS} spelers. Haal eerst iemand weg.`
+          : `Zonder teams spelen maximaal ${MAX_SPELERS} spelers. Haal eerst iemand weg, of kies Teams.`,
+      );
       return;
     }
     setMelding('');
-    setGekozen([...gekozen, { id: s.id, naam: s.naam, soort: 'speler' }]);
+    voegDeelnemerToe(kiesSpeler(s));
   }
 
   function voegGastToe(e: React.FormEvent) {
     e.preventDefault();
     const n = gastNaam.trim();
     if (!n) return;
-    if (gekozen.length >= MAX_SPELERS) {
-      setMelding(`In deze versie spelen maximaal ${MAX_SPELERS} spelers. Haal eerst iemand weg.`);
+    if (gekozen.length >= maxSpelers) {
+      setMelding(`Er spelen al ${maxSpelers} spelers. Haal eerst iemand weg.`);
       return;
     }
-    setGekozen([...gekozen, { id: `gast-${nieuwId()}`, naam: n, soort: 'gast' }]);
+    voegDeelnemerToe({ id: `gast-${nieuwId()}`, naam: n, soort: 'gast' });
     setGastNaam('');
     setMelding('');
   }
@@ -65,10 +125,22 @@ export function NieuwSpel() {
   const startscore = eigen ? Number(eigen) : inst.start;
   const eigenFout = eigen !== '' && (!Number.isInteger(startscore) || startscore < 2 || startscore > 9999);
 
+  const teamLeden = (t: number) => gekozen.filter((d) => (teamVan[d.id] ?? 0) === t);
+  const teamsOk = !metTeams || (gekozen.length >= 2 && Array.from({ length: aantalTeams }, (_, t) => teamLeden(t).length).every((x) => x > 0));
+  const teamFout = metTeams && !teamsOk ? 'Elk team heeft minstens één speler nodig.' : '';
+
   async function start() {
-    if (gekozen.length === 0 || eigenFout || bezig) return;
+    if (gekozen.length === 0 || eigenFout || bezig || !teamsOk) return;
     setBezig(true);
-    const id = await maakSpel({ ...inst, start: startscore }, gekozen);
+    let teams: TeamKeuze[] | undefined;
+    if (metTeams) {
+      teams = Array.from({ length: aantalTeams }, (_, t) => ({
+        id: `team-${nieuwId()}`,
+        naam: teamNamen[t].trim() || `Team ${TEAMLETTERS[t]}`,
+        leden: teamLeden(t).map((d) => d.id),
+      }));
+    }
+    const id = await maakSpel({ ...inst, start: startscore }, gekozen, metTeams ? beginTeam : 0, teams);
     window.location.hash = `#/spel/${id}`;
   }
 
@@ -92,7 +164,9 @@ export function NieuwSpel() {
         ← Terug naar start
       </a>
       <h1 className="kop pagina-titel">Nieuw spel</h1>
-      <p className="pagina-uitleg">X01, één leg. Wedstrijden met meer legs en sets komen in een volgende versie.</p>
+      <p className="pagina-uitleg">
+        X01, één leg. Speel alleen, tegen elkaar of in teams. Wedstrijden met meer legs en sets komen in een volgende versie.
+      </p>
       {melding && (
         <p className="balk balk-amber" role="status">
           {melding}
@@ -100,13 +174,24 @@ export function NieuwSpel() {
       )}
 
       <section className="blok">
+        <fieldset className="keuzes">
+          <legend>Hoe spelen jullie?</legend>
+          <label className="keuze">
+            <input type="radio" name="vorm" checked={!metTeams} onChange={() => zetTeams(false)} />
+            <span>Zelf (1 of 2 spelers)</span>
+          </label>
+          <label className="keuze">
+            <input type="radio" name="vorm" checked={metTeams} onChange={() => zetTeams(true)} />
+            <span>Teams (2 tot 4 teams, samen maximaal 8 spelers)</span>
+          </label>
+        </fieldset>
         <h2 className="kop">Spelers</h2>
         {spelers.length === 0 ? (
           <p className="gedempt">
             Nog geen spelers. <a href="#/spelers">Maak een speler aan</a> of speel hieronder als gast.
           </p>
         ) : (
-          <div className="keuzes" role="group" aria-label="Kies 1 of 2 spelers">
+          <div className="keuzes" role="group" aria-label={metTeams ? 'Kies spelers, maximaal 8' : 'Kies 1 of 2 spelers'}>
             {spelers.map((s) => (
               <label key={s.id} className="keuze">
                 <input type="checkbox" checked={gekozen.some((g) => g.id === s.id)} onChange={() => wissel(s)} />
@@ -132,7 +217,76 @@ export function NieuwSpel() {
             Gast toevoegen
           </button>
         </form>
-        {gekozen.length > 0 && (
+        {metTeams && gekozen.length > 0 && (
+          <>
+            <fieldset className="keuzes">
+              <legend>Aantal teams</legend>
+              {[2, 3, 4].map((a) => (
+                <label key={a} className="keuze">
+                  <input type="radio" name="aantalTeams" checked={aantalTeams === a} onChange={() => wisselAantalTeams(a)} />
+                  <span>{a}</span>
+                </label>
+              ))}
+            </fieldset>
+            <p className="gedempt">
+              Elk team heeft één gezamenlijke score. De spelers van een team gooien om en om: eerst het eerste lid van elk
+              team, dan het tweede, enzovoort.
+            </p>
+            {Array.from({ length: aantalTeams }, (_, t) => (
+              <div key={t} className="blok-team">
+                <label className="label" htmlFor={`team-${t}`}>
+                  <span className="verborgen">Naam van team {TEAMLETTERS[t]}</span>
+                </label>
+                <input
+                  id={`team-${t}`}
+                  className="veld"
+                  maxLength={20}
+                  value={teamNamen[t]}
+                  onChange={(e) => setTeamNamen(teamNamen.map((x, i) => (i === t ? e.target.value : x)))}
+                />
+                <ul className="lijst">
+                  {teamLeden(t).map((d) => (
+                    <li key={d.id}>
+                      <span className="rij">
+                        <strong>{d.naam}</strong>
+                        {d.soort === 'gast' && <span className="gedempt">gast</span>}
+                        <label className="label">
+                          <span className="verborgen">Team van {d.naam}</span>
+                          <select
+                            className="veld"
+                            value={teamVan[d.id] ?? 0}
+                            onChange={(e) => setTeamVan({ ...teamVan, [d.id]: Number(e.target.value) })}
+                          >
+                            {Array.from({ length: aantalTeams }, (_, x) => (
+                              <option key={x} value={x}>
+                                {teamNamen[x] || `Team ${TEAMLETTERS[x]}`}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button type="button" className="knop" onClick={() => setGekozen(gekozen.filter((x) => x.id !== d.id))} aria-label={`${d.naam} weghalen`}>
+                          Weghalen
+                        </button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <label className="label">
+              <span>Dit team begint: </span>
+              <select className="veld" value={beginTeam} onChange={(e) => setBeginTeam(Number(e.target.value))}>
+                {Array.from({ length: aantalTeams }, (_, x) => (
+                  <option key={x} value={x}>
+                    {teamNamen[x] || `Team ${TEAMLETTERS[x]}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {teamFout && <p className="gedempt">{teamFout}</p>}
+          </>
+        )}
+        {!metTeams && gekozen.length > 0 && (
           <>
             <p className="gedempt">Volgorde: wie bovenaan staat, begint.</p>
             <ol className="lijst">
@@ -201,7 +355,7 @@ export function NieuwSpel() {
       <button
         type="button"
         className="knop knop-hoofd kop start-spel"
-        disabled={gekozen.length === 0 || eigenFout || bezig}
+        disabled={gekozen.length === 0 || eigenFout || bezig || !teamsOk}
         onClick={start}
       >
         Start {startscore}

@@ -3,6 +3,7 @@ import { bijOpstarten } from './kern/backupDienst';
 import { maakSchermafbeelding, startActielog, noteerActie } from './kern/meldingen';
 import { db, modus, startOpslag } from './kern/systeem';
 import { maakTestgegevens } from './kern/testdata';
+import { laadVoorkeuren } from './kern/voorkeuren';
 import { Proef } from './proef/Proef';
 import { Instellingen } from './screens/Instellingen';
 import { Meldingen } from './screens/Meldingen';
@@ -24,6 +25,7 @@ async function opstarten() {
   if (modus() === 'test') await db().spelers.where('naam').equals('Test Tim').modify({ naam: 'Test Din' });
   // Vraag Chrome de gegevens blijvend te bewaren (tab 8).
   await navigator.storage?.persist?.();
+  await laadVoorkeuren();
   startActielog();
   await bijOpstarten();
 }
