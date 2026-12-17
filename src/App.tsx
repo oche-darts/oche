@@ -5,7 +5,7 @@ import { db, modus, startOpslag } from './kern/systeem';
 import { maakTestgegevens } from './kern/testdata';
 import { laadVoorkeuren } from './kern/voorkeuren';
 import { Proef } from './proef/Proef';
-import { Instellingen } from './screens/Instellingen';
+import { Instellingen } from './screens/instellingen/Instellingen';
 import { Meldingen } from './screens/Meldingen';
 import { NieuwSpel } from './screens/NieuwSpel';
 import { Spel } from './screens/Spel';
@@ -77,8 +77,8 @@ export function App() {
   return (
     <>
       <UpdateMelding />
-      {route === 'instellingen' ? (
-        <Instellingen />
+      {route === 'instellingen' || route.startsWith('instellingen/') ? (
+        <Instellingen meldBug={meldBug} groep={route.split('/')[1]} />
       ) : route === 'meldingen' ? (
         <Meldingen meldBug={meldBug} />
       ) : route === 'apparaat' ? (
