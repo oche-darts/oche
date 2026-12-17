@@ -7,7 +7,7 @@ import { laadVoorkeuren } from './kern/voorkeuren';
 import { Proef } from './proef/Proef';
 import { Instellingen } from './screens/instellingen/Instellingen';
 import { Meldingen } from './screens/Meldingen';
-import { NieuwSpel } from './screens/NieuwSpel';
+import { Nieuw } from './screens/nieuw/Nieuw';
 import { Spel } from './screens/Spel';
 import { Spelers } from './screens/Spelers';
 import { Start } from './screens/Start';
@@ -85,8 +85,8 @@ export function App() {
         <Proef />
       ) : route === 'spelers' ? (
         <Spelers />
-      ) : route === 'nieuw' ? (
-        <NieuwSpel />
+      ) : route === 'nieuw' || route.startsWith('nieuw/') ? (
+        <Nieuw stap={route.split('/')[1]} />
       ) : route.startsWith('spel/') ? (
         <Spel key={route} id={route.slice(5)} />
       ) : (
