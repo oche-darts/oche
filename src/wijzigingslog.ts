@@ -10,6 +10,17 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.02.006',
+    datum: '2026-12-17',
+    nieuw: [
+      'Opnieuw doen: met de knop ↷ naast het invoervak, of met Ctrl+Y of Ctrl+Shift+Z, komt de laatst teruggezette beurt terug. Zodra je iets nieuws invoert of een beurt bewerkt, is er niets meer om opnieuw te doen.',
+    ],
+    verbeterd: [
+      'Backspace op een leeg veld zet de laatste beurt niet meer meteen terug: het invoervak krijgt een rode rand en je bevestigt met nog een keer Backspace (of Enter). Esc, een cijfer typen of 4 seconden wachten annuleert. Ctrl+Z werkt hetzelfde als Backspace.',
+    ],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.02.005',
     datum: '2026-12-16',
     nieuw: [

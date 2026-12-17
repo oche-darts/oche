@@ -301,3 +301,8 @@
   .oche-tekst-links .oche-zin-nu, .oche-tekst-rechts .oche-zin-nu { justify-content: center; }
 }
 .kaart { min-width: 0; }
+
+/* Bevestiging voor terugzetten: het vak krijgt een rode rand. */
+.invoer-vak-terug { border-color: var(--rood) !important; box-shadow: 0 0 0 1px var(--rood), 0 0 22px rgba(255, 107, 107, 0.4) !important; }
+.invoer-vak-terug .invoer-label { color: var(--rood); }
+.terug-knop:disabled { opacity: 0.35; cursor: default; }

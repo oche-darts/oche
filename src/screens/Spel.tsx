@@ -49,11 +49,18 @@ export function Spel({ id }: { id: string }) {
   const [vraag, setVraag] = useState<Vraag | null>(null);
   const [bewerk, setBewerk] = useState<number | null>(null);
   const [venster, setVenster] = useState<Venster>(null);
+  /** Teruggezette beurten, om opnieuw te kunnen doen. Leeg zodra je iets nieuws invoert of bewerkt. */
+  const [opnieuwLijst, setOpnieuwLijst] = useState<IngevoerdeBeurt[]>([]);
+  /** Eerste Backspace op een leeg veld: het vak kleurt rood en wacht op een tweede Backspace. */
+  const [terugOp, setTerugOp] = useState(false);
+  const terugTimer = useRef<number | undefined>(undefined);
   const veld = useRef<HTMLInputElement>(null);
   const omroepTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     setSpel(undefined);
+    setOpnieuwLijst([]);
+    setTerugOp(false);
     void laadSpel(id).then((s) => {
       setSpel(s ?? null);
       setInvoer(s?.invoer ?? []);
@@ -122,6 +129,8 @@ export function Spel({ id }: { id: string }) {
 
   /** Zet een beurt in de lijst: aan het eind, of op de plek die je bewerkt. */
   function zetBeurt(beurt: Invoer, index?: number, tekst = '') {
+    setOpnieuwLijst([]);
+    ontwapen();
     if (index === undefined) {
       const nieuw = { ...beurt, id: nieuwId(), tijdstip: new Date().toISOString() };
       const s = speelLeg(huidig.inst, n, [...invoer, nieuw], huidig.beginner);
@@ -203,7 +212,12 @@ export function Spel({ id }: { id: string }) {
     zetBeurt({ totaal: vraag.totaal, pijlen: vraag.pijlen, pijlenOpDouble: cijfer }, vraag.index);
   }
 
-  /** Terug: eerst het veld leegmaken, dan de laatste beurt ongedaan maken (ook van de vorige speler). */
+  function ontwapen() {
+    window.clearTimeout(terugTimer.current);
+    setTerugOp(false);
+  }
+
+  /** Terug: eerst het veld leegmaken; daarna vraagt Oche één keer bevestiging (nog een keer Backspace) voor de laatste beurt. */
   function terug() {
     if (vraag) {
       setVraag(null);
@@ -223,10 +237,33 @@ export function Spel({ id }: { id: string }) {
       setVenster('heropen');
       return;
     }
+    if (!terugOp) {
+      setTerugOp(true);
+      window.clearTimeout(terugTimer.current);
+      terugTimer.current = window.setTimeout(() => setTerugOp(false), 4000);
+      return;
+    }
+    ontwapen();
     noteerActie('beurt ongedaan gemaakt');
     setOmroep(null);
+    setOpnieuwLijst((l) => [...l, invoer[invoer.length - 1]]);
     void bewaar(invoer.slice(0, -1));
   }
+
+  /** Opnieuw: de laatst teruggezette beurt komt terug. Vraagt geen bevestiging, want er gaat niets verloren. */
+  function opnieuw() {
+    if (opnieuwLijst.length === 0 || veldWaarde !== '' || vraag || bewerk !== null) return;
+    ontwapen();
+    const beurt = opnieuwLijst[opnieuwLijst.length - 1];
+    setOpnieuwLijst(opnieuwLijst.slice(0, -1));
+    noteerActie('beurt opnieuw gedaan');
+    void bewaar([...invoer, beurt]);
+  }
+
+  const opnieuwBeurt = opnieuwLijst.length
+    ? speelLeg(huidig.inst, n, [...invoer, opnieuwLijst[opnieuwLijst.length - 1]], huidig.beginner).beurten[invoer.length]
+    : undefined;
+  const watKomtTerug = opnieuwBeurt ? `Beurt ${naam(opnieuwBeurt.speler)}: ${opnieuwBeurt.totaal}` : 'Niets om opnieuw te doen';
 
   function watGaatTerug() {
     const laatste = huidigeStand.beurten[huidigeStand.beurten.length - 1];
@@ -238,6 +275,7 @@ export function Spel({ id }: { id: string }) {
       beantwoord(Number(c));
       return;
     }
+    ontwapen();
     if (veldWaarde.length < 3) setVeldWaarde(veldWaarde + c);
     setMelding('');
   }
@@ -269,12 +307,30 @@ export function Spel({ id }: { id: string }) {
   function heropen() {
     setVenster(null);
     noteerActie('leg heropend');
+    setOpnieuwLijst((l) => [...l, invoer[invoer.length - 1]]);
     void bewaar(invoer.slice(0, -1));
   }
 
   function opToets(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !venster) {
+      const l = k.toLowerCase();
+      if (l === 'y' || (l === 'z' && e.shiftKey)) {
+        e.preventDefault();
+        opnieuw();
+      } else if (l === 'z') {
+        e.preventDefault();
+        terug();
+      }
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (terugOp && k === 'Escape') {
+      e.preventDefault();
+      ontwapen();
+      return;
+    }
+    if (terugOp && k !== 'Backspace' && k !== '-' && k !== 'Subtract' && k !== 'Enter') ontwapen();
     if (vraag) {
       e.preventDefault();
       if (/^[0-3]$/.test(k)) beantwoord(Number(k));
@@ -290,6 +346,10 @@ export function Spel({ id }: { id: string }) {
       e.preventDefault();
       if (omroep && veldWaarde === '') {
         setOmroep(null); // Enter slaat het omroepmoment over
+        return;
+      }
+      if (terugOp) {
+        terug();
         return;
       }
       if (klaar && bewerk === null) void nieuweLeg();
@@ -363,6 +423,7 @@ export function Spel({ id }: { id: string }) {
     hulp = `Toets ${vraag.min === 3 ? '3' : `${vraag.min} tot 3`}${huidig.inst.uit !== 'straight' ? ' · 0 = bust' : ''} · Esc = score opnieuw typen`;
   else if (vraag?.stap === 'dubbel') hulp = 'Toets 0 tot 3 · Esc = score opnieuw typen';
   else if (vraag?.stap === 'double') hulp = `Toets 1${vraag.pijlen > 1 ? ` tot ${vraag.pijlen}` : ''} · Esc = score opnieuw typen`;
+  else if (terugOp) hulp = 'Backspace of Enter = ja, terugzetten · Esc = nee';
   else if (bewerk !== null) hulp = 'Typ de nieuwe score · Enter = opslaan · Esc = annuleren';
   else if (klaar) hulp = 'Enter = nieuwe leg · Backspace = leg weer openen · Esc = menu';
   else hulp = 'Numpad + Enter · ? = sneltoetsen';
@@ -536,12 +597,14 @@ export function Spel({ id }: { id: string }) {
             style={{ flexGrow: n === 1 ? 62 : groei(vakKant), order: vakKant === 0 ? 0 : 2 }}
           >
             <div
-              className={`invoer-vak ${bewerk !== null ? 'invoer-vak-bewerk' : ''}`}
+              className={`invoer-vak ${bewerk !== null ? 'invoer-vak-bewerk' : ''} ${terugOp ? 'invoer-vak-terug' : ''}`}
               style={{ ['--kleur' as string]: KLEUREN[actiefIdx] }}
             >
               <div className="invoer-tekst">
                 <label className="kop invoer-label" htmlFor="score">
-                  {bewerk !== null
+                  {terugOp
+                    ? `${watGaatTerug()} terugzetten?`
+                    : bewerk !== null
                     ? `Beurt ${bewerk + 1} van ${naam(huidigeStand.beurten[bewerk].speler)} (was ${huidigeStand.beurten[bewerk].totaal})`
                     : klaar
                       ? `${naam(winnaar!)} wint`
@@ -552,15 +615,26 @@ export function Spel({ id }: { id: string }) {
                 </span>
               </div>
               <button
-                type="button"
-                className="terug-knop"
-                title={watGaatTerug()}
-                aria-label={`Terug: ${watGaatTerug()}`}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={terug}
-              >
-                ↶
-              </button>
+              type="button"
+              className="terug-knop"
+              title={`Terug: ${watGaatTerug()} (Backspace op een leeg veld, twee keer)`}
+              aria-label={`Terug: ${watGaatTerug()}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={terug}
+            >
+              ↶
+            </button>
+            <button
+              type="button"
+              className="terug-knop"
+              title={opnieuwLijst.length ? `Opnieuw: ${watKomtTerug} (Ctrl+Y)` : 'Niets om opnieuw te doen'}
+              aria-label={`Opnieuw: ${watKomtTerug}`}
+              disabled={opnieuwLijst.length === 0 || veldWaarde !== '' || !!vraag || bewerk !== null}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={opnieuw}
+            >
+              ↷
+            </button>
               <input
                 id="score"
                 ref={veld}
@@ -693,8 +767,9 @@ export function Spel({ id }: { id: string }) {
                   <tbody>
                     {[
                       ['0–9, Enter', 'Score van de beurt invoeren'],
-                      ['Backspace', 'Laatste cijfer wissen; op een leeg veld de laatste beurt terug'],
-                      ['– (numpad)', 'Laatste beurt terug, ook van de vorige speler'],
+                      ['Backspace', 'Laatste cijfer wissen. Op een leeg veld wordt het vak rood: nog een keer Backspace zet de laatste beurt terug, ook van de vorige speler'],
+                      ['– (numpad)', 'Zelfde als Backspace'],
+                      ['Ctrl+Y of Ctrl+Shift+Z', 'Teruggezette beurt opnieuw doen'],
                       ['Klik op een beurt', 'Die beurt bewerken; alles daarna wordt opnieuw berekend'],
                       ['F', 'Volledig scherm aan of uit'],
                       ['Esc of P', 'Pauzemenu'],
