@@ -9,4 +9,4 @@
 @keyframes oche-knipper { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
 @keyframes oche-wiebel { 0% { transform: rotate(-9deg); } 30% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 100% { transform: rotate(0); } }
 @keyframes oche-huppel { 0% { transform: translateY(0); } 40% { transform: translateY(-9%); } 100% { transform: translateY(0); } }
-.minder-beweging .oche-beweegt .kuif, .minder-beweging .oche-huppelt { animation: none; }
+.minder-beweging .oche-beweegt .kuif, .minder-beweging .oche-huppelt, .geen-animaties .oche-huppelt { animation: none; }

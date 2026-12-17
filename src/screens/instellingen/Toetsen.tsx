@@ -2,8 +2,9 @@
 const TOETSEN: [string, string][] = [
   ['Numpad 0–9', 'Cijfers van het totaal'],
   ['Enter', 'Beurt bevestigen; slaat de omroep over'],
-  ['Backspace', 'Laatste cijfer wissen; op een leeg veld: beurt terugzetten'],
-  ['−', 'Laatste cijfer of beurt wissen'],
+  ['Backspace of −', 'Laatste cijfer wissen; op een leeg veld: beurt terugzetten'],
+  ['Ctrl+Y', 'Teruggezette beurt opnieuw doen'],
+  ['Klik op een beurt', 'Die beurt bewerken'],
   ['M', 'Caller aan of uit'],
   ['P of Esc', 'Pauzemenu'],
   ['F of F11', 'Volledig scherm'],

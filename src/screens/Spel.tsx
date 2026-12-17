@@ -30,7 +30,7 @@ type Vraag =
   /** Beurt zonder uitgooi bij een rest van 50 of lager: hoeveel pijlen gingen er op een double? */
   | { stap: 'dubbel'; totaal: number; tekst: string; index?: number };
 
-type Venster = null | 'pauze' | 'hulp' | 'heropen';
+type Venster = null | 'pauze' | 'stoppen' | 'hulp' | 'heropen';
 
 /** Wat Oche tijdens een omroepmoment laat zien: groot in beeld, met tekstballon en een uitdrukking. */
 interface OmroepToon {
@@ -380,6 +380,11 @@ export function Spel({ id }: { id: string }) {
   /** Toetsen in een venster (pauze, hulp, leg heropenen); de focus staat dan op een knop. */
   function vensterToets(e: React.KeyboardEvent) {
     const k = e.key;
+    if (venster === 'stoppen' && k === 'Escape') {
+      e.preventDefault();
+      setVenster('pauze');
+      return;
+    }
     if (k === 'Escape' || (venster === 'hulp' && k === '?') || (venster === 'pauze' && (k === 'p' || k === 'P'))) {
       e.preventDefault();
       setVenster(null);
@@ -519,7 +524,7 @@ export function Spel({ id }: { id: string }) {
   else if (terugOp) hulp = 'Backspace of Enter = ja, terugzetten · Esc = nee';
   else if (bewerk !== null) hulp = 'Typ de nieuwe score · Enter = opslaan · Esc = annuleren';
   else if (klaar) hulp = 'Enter = nieuwe leg · Backspace = leg weer openen · Esc = menu';
-  else hulp = 'Numpad + Enter · ? = sneltoetsen';
+  else hulp = voorkeuren().hulpregel ? 'Numpad + Enter · ? = sneltoetsen' : '';
 
   const antwoorden =
     vraag?.stap === 'pijlen'
@@ -886,40 +891,55 @@ export function Spel({ id }: { id: string }) {
       </button>
 
       {venster && (
-        <div className="venster-achter" onClick={() => setVenster(null)} onKeyDown={vensterToets}>
+        <div className={`venster-achter ${venster === 'pauze' || venster === 'stoppen' ? 'venster-achter-pauze' : ''}`} onClick={() => setVenster(null)} onKeyDown={vensterToets}>
           <div
-            className="venster"
+            className={`venster ${venster === 'pauze' || venster === 'stoppen' ? 'venster-pauze' : ''} ${venster === 'stoppen' ? 'venster-stoppen' : ''}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="venster-titel"
             onClick={(e) => e.stopPropagation()}
           >
             {venster === 'pauze' && (
-              <>
-                <h2 className="kop" id="venster-titel">
-                  Pauze
+              <div className="pauze">
+                <span className="pauze-oche" aria-hidden="true">
+                  <Oche uitdrukking="slaperig" />
+                </span>
+                <h2 className="kop pauze-titel" id="venster-titel">
+                  Spel gepauzeerd
                 </h2>
-                <button type="button" className="knop knop-hoofd" autoFocus onClick={() => setVenster(null)}>
-                  Hervatten (Esc)
+                <p className="pauze-stand">
+                  {huidig.inst.start} · Leg 1 · {huidig.eenheden.map((_, i) => `${naam(i)} ${huidigeStand.rest[i]}`).join(' – ')}
+                </p>
+                <button type="button" className="pauze-knop pauze-hoofd kop" autoFocus onClick={() => setVenster(null)}>
+                  Doorgaan
                 </button>
-                <button
-                  type="button"
-                  className="knop"
-                  onClick={() => {
-                    volledigScherm();
-                    setVenster(null);
-                  }}
-                >
-                  Volledig scherm (F)
-                </button>
-                <button type="button" className="knop" onClick={() => setVenster('hulp')}>
-                  Sneltoetsen (?)
-                </button>
-                <button type="button" className="knop knop-gevaar" onClick={() => void stoppen()}>
+                {!klaar && (
+                  <button type="button" className="pauze-knop kop" onClick={() => (window.location.hash = '#/')}>
+                    Opslaan, later verder
+                  </button>
+                )}
+                <button type="button" className="pauze-knop pauze-rood kop" onClick={() => (klaar ? void stoppen() : setVenster('stoppen'))}>
                   {klaar ? 'Terug naar start' : 'Spel stoppen'}
                 </button>
-                {!klaar && <p className="gedempt">Gestopte spellen blijven bewaard, maar je kunt ze nog niet hervatten.</p>}
-              </>
+                <p className="pauze-hint">F = volledig scherm · ? = sneltoetsen</p>
+              </div>
+            )}
+            {venster === 'stoppen' && (
+              <div className="pauze pauze-stop">
+                <span className="pauze-oche" aria-hidden="true">
+                  <Oche uitdrukking="verbaasd" />
+                </span>
+                <h2 className="kop pauze-titel" id="venster-titel">
+                  Spel stoppen?
+                </h2>
+                <p className="pauze-uitleg">De stand van Leg 1 gaat verloren. Wil je later verder? Kies dan eerst opslaan.</p>
+                <button type="button" className="pauze-knop pauze-rood-vol kop" onClick={() => void stoppen()}>
+                  Ja, stoppen
+                </button>
+                <button type="button" className="pauze-knop kop" autoFocus onClick={() => setVenster('pauze')}>
+                  Nee, terug naar pauze
+                </button>
+              </div>
             )}
             {venster === 'hulp' && (
               <>

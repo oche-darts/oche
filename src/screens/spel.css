@@ -351,3 +351,20 @@
   .spel-veel .midden { width: clamp(230px, 17vw, 330px); }
   .spel-veel .beurten th { max-width: 3.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* Pauzescherm (ontwerp "Pauzescherm A · Afgewerkt"): midden-dialoog met flinke blur, Oche zichtbaar en de stand erbij. */
+.venster-achter-pauze { background: rgba(5, 8, 15, 0.55); backdrop-filter: blur(12px); }
+.venster-pauze { width: min(380px, 94vw); padding: 0; border: 0; border-top: 6px solid var(--amber); border-radius: 0; background: var(--kaart); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+.venster-stoppen { border-top-color: #ff5a5f; }
+.pauze { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 20px 24px 24px; text-align: center; }
+.pauze-oche { width: 56px; height: 56px; align-self: center; }
+.pauze-titel { margin: 0; font-size: 36px; line-height: 1; }
+.pauze-stand, .pauze-uitleg { margin: 0 0 6px; color: var(--gedempt); font-size: 15px; line-height: 1.4; }
+.pauze-knop { min-height: 50px; border-radius: 3px; border: 2px solid var(--rand); background: var(--achtergrond); color: var(--tekst); font-size: 17px; cursor: pointer; }
+.pauze-knop:hover { border-color: var(--blauw); }
+.pauze-hoofd { background: var(--blauw); border-color: var(--blauw); color: #0b0f1a; font-size: 19px; }
+.pauze-rood { border-color: #ff5a5f; color: #ff6b6b; }
+.pauze-rood:hover { border-color: #ff8f8f; }
+.pauze-rood-vol { background: #ff5a5f; border-color: #ff5a5f; color: #0b0f1a; }
+.pauze-hint { margin: 2px 0 0; color: var(--gedempt); font-size: 13px; }
+.geen-animaties .podium-kort { animation: none; }
