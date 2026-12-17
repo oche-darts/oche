@@ -10,6 +10,20 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.03.002',
+    datum: '2026-12-17',
+    nieuw: [
+      'Podium: Oche komt alleen groot in beeld bij elke 180 en bij de eerste, 10e, 25e en 50e ton van een speler (geteld per speler, elke sessie opnieuw). Het sluit na 2,5 seconde; Enter of een tik sluit eerder. Bij een mijlpaal staat er een badge bij, bijvoorbeeld "Bas · 10e 180".',
+      'Winst: "Game, shot and the match!" blijft in beeld tot je Enter drukt, met de uitgooi, "Bekijk statistieken" en "Herstel laatste beurt" voor een verkeerd ingevoerde finish.',
+    ],
+    verbeterd: [
+      'Gewone scores, tons buiten de mijlpalen en een bust krijgen geen scherm meer; Oche zegt ze hardop en toont alleen een kleine regel naast het invoerveld.',
+    ],
+    opgelost: [
+      'De beschrijving bij de stand van de caller had de verkeerde opmaak in de instellingen.',
+    ],
+  },
+  {
     versie: 'v.1.03.001',
     datum: '2026-12-17',
     nieuw: [

@@ -29,6 +29,8 @@ export interface BeurtOmroep {
   totaal: number;
   bust: boolean;
   uitgegooid: boolean;
+  /** De uitgooi beslist de hele wedstrijd (nu altijd zo: één leg per wedstrijd). */
+  wedstrijd?: boolean;
   /** Wie gooide. */
   speler: Genoemd;
   /** Wie is hierna aan de beurt (niet nodig na een uitgooi). */
@@ -80,8 +82,8 @@ export function omroepNaBeurt(o: BeurtOmroep): Omroep {
   const regels: string[] = [];
 
   if (o.uitgegooid) {
-    onderdelen.push(VAST.gameShotLeg, speler);
-    regels.push(`Game shot, and the leg, ${o.speler.naam}!`);
+    onderdelen.push(o.wedstrijd ? VAST.gameShotMatch : VAST.gameShotLeg, speler);
+    regels.push(`Game shot, and the ${o.wedstrijd ? 'match' : 'leg'}, ${o.speler.naam}!`);
   } else if (o.bust) {
     onderdelen.push(VAST.bust);
     regels.push('Bust!');

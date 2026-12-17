@@ -80,3 +80,13 @@ describe('omroep bij de start', () => {
     expect(benodigdeNamen([bas, { ...din, bijnaam: 'The Iceman' }])).toEqual(['Bus', 'Din', 'The Iceman']);
   });
 });
+
+describe('omroep bij een wedstrijdwinst', () => {
+  it('roept "Game shot, and the match" om', () => {
+    const o = omroepNaBeurt({
+      totaal: 40, bust: false, uitgegooid: true, wedstrijd: true, speler: { naam: 'Bas' }, stand: 'scores', sindsAanmoediging: 0,
+    });
+    expect(o.regels[0]).toBe('Game shot, and the match, Bas!');
+    expect(o.onderdelen[0].id).toBe('z-game-shot-and-the-match');
+  });
+});

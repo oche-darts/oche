@@ -1,2 +1,2 @@
 // Versienummer in de vorm v.1.xx.yyy (tab 9): xx = bouwstap, yyy = aanpassing binnen die stap.
-export const VERSIE = "v.1.03.001";
+export const VERSIE = "v.1.03.002";

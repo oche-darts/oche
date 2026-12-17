@@ -51,6 +51,7 @@ export const VAST = {
   gameOn: zinOnderdeel('Game on!'),
   toThrowFirst: zinOnderdeel('To throw first.'),
   gameShotLeg: zinOnderdeel('Game shot, and the leg!'),
+  gameShotMatch: zinOnderdeel('Game shot, and the match!'),
   bust: zinOnderdeel('Bust!'),
 } as const;
 

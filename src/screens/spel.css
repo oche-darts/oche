@@ -146,15 +146,6 @@
 .beurt-bewerk { outline: 2px solid var(--amber); }
 .beurten-naam { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 6em; }
 
-.leg-klaar {
-  position: absolute; left: 50%; bottom: 16vh; transform: translateX(-50%); z-index: 5;
-  background: var(--kaart); border: 2px solid var(--amber); border-radius: 12px; padding: 18px 22px;
-  display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); max-width: 92vw;
-}
-.leg-klaar p { margin: 0; }
-.leg-klaar-titel { font-size: 28px; color: var(--amber); }
-.leg-klaar-cijfers { color: var(--gedempt); }
 
 .venster-achter { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.7); display: flex; align-items: center; justify-content: center; z-index: 20; }
 .venster { background: var(--kaart); border: 1px solid var(--rand); border-radius: 12px; padding: 20px; width: min(480px, 92vw); display: flex; flex-direction: column; gap: 10px; }
@@ -166,8 +157,6 @@
 @media (min-width: 760px) and (orientation: landscape) {
   .antwoorden { display: none; }
   .menu-knop { display: none; }
-  .leg-klaar-titel { font-size: max(28px, 5vh); }
-  .leg-klaar-cijfers { font-size: max(15px, 2.2vh); }
   .midden .beurten-schuif { flex: 1; }
   .midden-vul { display: none; }
 }
@@ -184,8 +173,6 @@
 @media (min-width: 760px) and (orientation: landscape) {
   .antwoorden { display: none; }
   .menu-knop { display: none; }
-  .leg-klaar-titel { font-size: max(28px, 5vh); }
-  .leg-klaar-cijfers { font-size: max(15px, 2.2vh); }
   .midden .beurten-schuif { flex: 1; }
   .midden-vul { display: none; }
 }
@@ -317,37 +304,38 @@
 
 /* Omroepmoment: Oche groot in beeld, met een tekstballon ernaast. Het raakt de invoer niet (pointer-events: none)
    en blijft onder de restscores: hij staat op de plek van de statistiekentegels. */
-.omroep-moment {
-  position: fixed; z-index: 20; pointer-events: none;
-  left: 50%; bottom: 12vh; transform: translateX(-50%);
-  display: flex; flex-direction: row; align-items: flex-end; gap: 1vh;
-  animation: omroep-in 0.22s ease-out;
+/* Podium: Oche groot over het wedstrijdscherm bij een 180, een mijlpaal-ton en de winst (ontwerp "Omroepmoment · Podium afgewerkt"). */
+.podium {
+  position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  background: rgba(5, 8, 15, 0.78);
 }
-.omroep-oche { flex-shrink: 0; width: min(32vh, 30vw); height: min(32vh, 30vw); filter: drop-shadow(0 1.2vh 2vh rgba(0, 0, 0, 0.55)); }
-.omroep-ballon {
-  position: relative; order: 2; align-self: center; background: #fff; color: #0b0f1a; border-radius: 2vh; padding: 1.2vh 2vh; text-align: left;
-  width: max-content; max-width: min(30vw, 420px); box-shadow: 0 1vh 3vh rgba(0, 0, 0, 0.45);
+.podium-kort { cursor: pointer; animation: podium-in 0.22s ease-out; }
+.podium-winst { background: rgba(5, 8, 15, 0.86); }
+.podium-kader {
+  display: flex; align-items: center; gap: 3vh; max-width: 94vw; max-height: 94dvh; overflow: auto;
+  padding: 3vh 4vh; background: var(--kaart); border: 3px solid var(--amber); border-radius: 2.4vh;
+  box-shadow: 0 2vh 6vh rgba(0, 0, 0, 0.6);
 }
-.omroep-ballon::after {
-  content: ''; position: absolute; left: -1.2vh; top: 50%; margin-top: -1.2vh;
-  border: 1.2vh solid transparent; border-right-color: #fff; border-left: 0;
-}
-.omroep-ballon p { margin: 0; }
-.omroep-hoofd { font-size: max(22px, 4.2vh); line-height: 1.05; }
-.omroep-extra { font-size: max(15px, 2.4vh); margin-top: 0.5vh !important; color: #26304a; }
-@keyframes omroep-in { from { opacity: 0; transform: translateX(-50%) translateY(3vh) scale(0.94); } to { opacity: 1; transform: translateX(-50%); } }
-.minder-beweging .omroep-moment { animation: none; }
-@media (min-width: 760px) and (orientation: landscape) {
-  .spel-veel .omroep-moment { left: auto; right: 2vw; transform: none; animation-name: omroep-in-rechts; }
-}
-@keyframes omroep-in-rechts { from { opacity: 0; transform: translateY(3vh) scale(0.94); } to { opacity: 1; transform: none; } }
+.podium-oche { flex-shrink: 0; width: min(46vh, 34vw); height: min(46vh, 34vw); filter: drop-shadow(0 1.2vh 2vh rgba(0, 0, 0, 0.55)); }
+.podium-tekst { display: flex; flex-direction: column; align-items: flex-start; gap: 1vh; min-width: 0; }
+.podium-tekst p { margin: 0; }
+.podium-kop { font-size: max(26px, 6vh); line-height: 1.05; color: var(--amber); }
+.podium-getal { font-size: max(64px, 18vh); line-height: 0.95; }
+.podium-badge { background: var(--amber); color: #0b0f1a; font-weight: 700; border-radius: 999px; padding: 0.4vh 1.6vh; font-size: max(15px, 2.6vh); }
+.podium-sub { font-size: max(17px, 3vh); }
+.podium-cijfers, .podium-hint { color: var(--gedempt); font-size: max(14px, 2.2vh); }
+.podium-knoppen { flex-wrap: wrap; margin-top: 1vh; }
+.podium-stats { border-collapse: collapse; font-size: max(14px, 2.2vh); }
+.podium-stats th, .podium-stats td { padding: 0.4vh 1.4vh; text-align: right; }
+.podium-stats tbody th { text-align: left; }
+@keyframes podium-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.minder-beweging .podium-kort { animation: none; }
 @media (max-width: 759px), (orientation: portrait) {
-  /* Telefoon: Oche en zijn ballon staan vlak boven de cijfertoetsen, buiten beeld van de restscores. */
-  .omroep-moment { bottom: calc(env(safe-area-inset-bottom) + 33dvh); max-width: 96vw; }
-  .omroep-ballon { max-width: 62vw; }
-  .omroep-hoofd { font-size: 20px; }
-  .omroep-extra { font-size: 14px; }
-  .omroep-oche { width: 15dvh; height: 15dvh; }
+  .podium-kader { flex-direction: column; text-align: center; padding: 2.4dvh 3vw; }
+  .podium-tekst { align-items: center; }
+  .podium-oche { width: 22dvh; height: 22dvh; }
+  .podium-kop { font-size: 24px; }
+  .podium-getal { font-size: 64px; }
 }
 
 /* Drie of vier teams: kleinere cijfers, zodat alles past. */
