@@ -1,87 +1,156 @@
 import { useEffect, useRef, useState } from 'react';
-import { bewaarMelding, laatsteActies } from '../kern/meldingen';
+import { bewaarMelding, exporteerMeldingen, laatsteActies } from '../kern/meldingen';
+import { db } from '../kern/systeem';
 import type { Melding } from '../kern/typen';
 import './bugmelder.css';
 
-const SOORTEN: Melding['soort'][] = ['fout getal', 'scherm', 'crasht', 'idee'];
-const SOORT_TEKST: Record<Melding['soort'], string> = {
-  'fout getal': 'Fout getal',
-  scherm: 'Scherm ziet er raar uit',
-  crasht: 'Crasht',
-  idee: 'Idee',
-};
-const ERNST: Melding['ernst'][] = ['blokkeert', 'hinderlijk', 'klein'];
-const ERNST_TEKST: Record<Melding['ernst'], string> = { blokkeert: 'Blokkeert spelen', hinderlijk: 'Hinderlijk', klein: 'Klein' };
-const WANNEER: Melding['wanneer'][] = ['net nu', 'al vaker'];
+// Bugmelder (ontwerp "Bugmelder"): links een ticket schrijven, rechts de bewaarde tickets met export voor Claude.
+
+const SOORT_TEKST: Record<string, string> = { bug: 'Bug', idee: 'Idee', 'fout getal': 'Bug', scherm: 'Bug', crasht: 'Bug' };
+
+function naarDataUrl(bestand: File): Promise<string> {
+  return new Promise((ok, fout) => {
+    const lezer = new FileReader();
+    lezer.onload = () => ok(String(lezer.result));
+    lezer.onerror = () => fout(lezer.error);
+    lezer.readAsDataURL(bestand);
+  });
+}
 
 export function BugMelder({ schermafbeelding, scherm, sluit }: { schermafbeelding?: string; scherm: string; sluit: (gelukt: boolean) => void }) {
   const venster = useRef<HTMLDialogElement>(null);
   const [tekst, setTekst] = useState('');
-  const [soort, setSoort] = useState<Melding['soort']>('fout getal');
-  const [ernst, setErnst] = useState<Melding['ernst']>('hinderlijk');
-  const [wanneer, setWanneer] = useState<Melding['wanneer']>('net nu');
+  const [soort, setSoort] = useState<'bug' | 'idee'>('bug');
+  const [beeld, setBeeld] = useState<string | undefined>(schermafbeelding);
+  const [tickets, setTickets] = useState<Melding[]>([]);
+  const [bewaard, setBewaard] = useState(0);
+  const [bericht, setBericht] = useState('');
   const [acties] = useState(laatsteActies);
 
+  async function laad() {
+    setTickets((await db().meldingen.where('status').equals('open').sortBy('nummer')).reverse());
+  }
   useEffect(() => {
     venster.current?.showModal();
+    void laad();
   }, []);
 
-  async function opslaan(e: React.FormEvent) {
-    e.preventDefault();
+  async function opslaan(e?: React.FormEvent) {
+    e?.preventDefault();
     if (!tekst.trim()) return;
-    await bewaarMelding({ tekst: tekst.trim(), soort, ernst, wanneer, scherm, acties, schermafbeelding });
+    await bewaarMelding({ tekst: tekst.trim(), soort, ernst: 'hinderlijk', wanneer: 'net nu', scherm, acties, schermafbeelding: beeld });
     window.dispatchEvent(new Event('oche-melding'));
-    sluit(true);
+    setTekst('');
+    setBewaard(bewaard + 1);
+    setBericht('Ticket bewaard op dit apparaat.');
+    await laad();
   }
 
-  return (
-    <dialog ref={venster} className="bugmelder" aria-labelledby="bug-titel" onCancel={() => sluit(false)}>
-      <form onSubmit={opslaan} className="bugmelder-form">
-        <h2 id="bug-titel" className="kop">
-          Bug melden
-        </h2>
-        <label className="label">
-          Wat ging er mis?
-          <input className="veld" autoFocus value={tekst} onChange={(e) => setTekst(e.target.value)} maxLength={300} />
-        </label>
-        <Keuzes titel="Soort" opties={SOORTEN} tekst={SOORT_TEKST} waarde={soort} zet={setSoort} />
-        <Keuzes titel="Ernst" opties={ERNST} tekst={ERNST_TEKST} waarde={ernst} zet={setErnst} />
-        <Keuzes
-          titel="Wanneer"
-          opties={WANNEER}
-          tekst={{ 'net nu': 'Net nu', 'al vaker': 'Al vaker' }}
-          waarde={wanneer}
-          zet={setWanneer}
-        />
-        <p className="gedempt bugmelder-klein">
-          {schermafbeelding ? 'Er is een schermafbeelding gemaakt.' : 'Er kon geen schermafbeelding worden gemaakt.'} Oche
-          noteert ook het scherm ({scherm}) en {acties.length === 1 ? 'je laatste actie' : `je laatste ${acties.length} acties`}.
-        </p>
-        <div className="rij">
-          <button type="submit" className="knop knop-hoofd" disabled={!tekst.trim()}>
-            Opslaan (Enter)
-          </button>
-          <button type="button" className="knop" onClick={() => sluit(false)}>
-            Annuleren (Esc)
-          </button>
-        </div>
-      </form>
-    </dialog>
-  );
-}
+  async function exporteer() {
+    try {
+      const u = await exporteerMeldingen();
+      setBericht(u.plek === 'map' ? `${u.aantal} tickets staan in ${u.naam} in je back-upmap. Voeg dat bestand toe aan de chat met Claude.` : `${u.aantal} tickets zijn gedownload als ${u.naam}. Voeg dat bestand toe aan de chat met Claude.`);
+    } catch (e) {
+      setBericht(`Exporteren lukte niet: ${(e as Error).message}`);
+    }
+  }
 
-function Keuzes<T extends string>({
-  titel, opties, tekst, waarde, zet,
-}: { titel: string; opties: T[]; tekst: Record<T, string>; waarde: T; zet: (w: T) => void }) {
+  async function eigenBeeld(bestand: File | undefined | null) {
+    if (bestand && bestand.type.startsWith('image/')) setBeeld(await naarDataUrl(bestand));
+  }
+
+  const sluitEnMeld = () => sluit(bewaard > 0);
+
   return (
-    <fieldset className="keuzes">
-      <legend>{titel}</legend>
-      {opties.map((o) => (
-        <label key={o} className="keuze">
-          <input type="radio" name={titel} value={o} checked={waarde === o} onChange={() => zet(o)} />
-          <span>{tekst[o]}</span>
-        </label>
-      ))}
-    </fieldset>
+    <dialog
+      ref={venster}
+      className="bugmelder"
+      aria-labelledby="bug-titel"
+      onCancel={(e) => {
+        e.preventDefault();
+        sluitEnMeld();
+      }}
+      onPaste={(e) => void eigenBeeld(Array.from(e.clipboardData.files)[0])}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        void eigenBeeld(e.dataTransfer.files[0]);
+      }}
+    >
+      <header className="bm-kop">
+        <h2 id="bug-titel" className="kop">
+          <span className="bm-oche">Oche</span> Bugmelder
+        </h2>
+        <button type="button" className="ok" onClick={sluitEnMeld}>
+          <span className="bm-lang">Terug naar wedstrijd</span>
+          <span className="bm-kort">Sluit</span>
+        </button>
+      </header>
+      <div className="bm-raster">
+        <form className="os-kaart bm-form" onSubmit={opslaan}>
+          <span className="os-label">Soort</span>
+          <div className="bm-soort" role="group" aria-label="Soort">
+            {(['bug', 'idee'] as const).map((s) => (
+              <button key={s} type="button" className="bm-soort-knop kop" aria-pressed={soort === s} onClick={() => setSoort(s)}>
+                {SOORT_TEKST[s]}
+              </button>
+            ))}
+          </div>
+          <label className="bm-veldlabel">
+            <span className="os-label">Omschrijving</span>
+            <textarea className="bm-tekst" autoFocus rows={4} maxLength={300} value={tekst} onChange={(e) => setTekst(e.target.value)} placeholder={soort === 'bug' ? 'Wat ging er mis?' : 'Wat zou je graag willen?'} onKeyDown={(e) => e.key === 'Enter' && (e.ctrlKey || e.metaKey) && void opslaan()} />
+          </label>
+          <span className="os-label">Schermafbeelding</span>
+          <div className="bm-beeld">
+            {beeld ? (
+              <div className="bm-beeld-kolom">
+                <img className="bm-miniatuur" src={beeld} alt="Schermafbeelding bij dit ticket" />
+                <button type="button" className="ok" onClick={() => setBeeld(undefined)}>
+                  Verwijder afbeelding
+                </button>
+              </div>
+            ) : (
+              <div className="bm-geen">Geen afbeelding</div>
+            )}
+            <div className="bm-beeld-kolom">
+              <button type="button" className="ok bm-huidig" disabled={!schermafbeelding} onClick={() => setBeeld(schermafbeelding)}>
+                Voeg huidig scherm toe
+              </button>
+              <small className="os-hint">Of plak of sleep een eigen afbeelding hierheen.</small>
+            </div>
+          </div>
+          <div className="bm-voet">
+            <button type="submit" className="ok ok-hoofd ok-groot" disabled={!tekst.trim()}>
+              Bewaar ticket
+            </button>
+            <small className="os-hint">Bewaard op dit apparaat · Ctrl+Enter</small>
+          </div>
+        </form>
+
+        <aside className="os-kaart bm-tickets" aria-label="Tickets">
+          <div className="bm-tickets-kop">
+            <h3 className="kop">Tickets</h3>
+            <span className="os-hint">{tickets.length} bewaard</span>
+          </div>
+          <ul className="bm-lijst">
+            {tickets.length === 0 && <li className="os-hint">Nog geen tickets.</li>}
+            {tickets.map((t) => (
+              <li key={t.id} className="bm-ticket">
+                <span className="bm-ticket-kop">
+                  <b className="kop">{t.soort === 'idee' ? 'Idee' : 'Bug'}</b>
+                  <small>#{t.nummer} · {new Date(t.aangemaaktOp).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>
+                </span>
+                <span>{t.tekst}</span>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="ok bm-export" disabled={tickets.length === 0} onClick={() => void exporteer()}>
+            Exporteer voor Claude ({tickets.length})
+          </button>
+          <small className="os-hint" role="status">{bericht || 'Tickets blijven op dit apparaat tot je ze exporteert.'}</small>
+          <a className="os-hint" href="#/meldingen" onClick={sluitEnMeld}>Alle meldingen bekijken</a>
+        </aside>
+      </div>
+    </dialog>
   );
 }

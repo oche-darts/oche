@@ -169,7 +169,7 @@ export interface Melding {
   id: Id;
   nummer: number;
   tekst: string;
-  soort: 'fout getal' | 'scherm' | 'crasht' | 'idee';
+  soort: 'bug' | 'fout getal' | 'scherm' | 'crasht' | 'idee';
   ernst: 'blokkeert' | 'hinderlijk' | 'klein';
   wanneer: 'net nu' | 'al vaker';
   status: 'open' | 'opgelost';

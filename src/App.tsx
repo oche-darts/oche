@@ -5,11 +5,11 @@ import { db, modus, startOpslag } from './kern/systeem';
 import { maakTestgegevens } from './kern/testdata';
 import { laadVoorkeuren } from './kern/voorkeuren';
 import { Proef } from './proef/Proef';
-import { Instellingen } from './screens/Instellingen';
+import { Instellingen } from './screens/instellingen/Instellingen';
 import { Meldingen } from './screens/Meldingen';
-import { NieuwSpel } from './screens/NieuwSpel';
+import { Nieuw } from './screens/nieuw/Nieuw';
 import { Spel } from './screens/Spel';
-import { Spelers } from './screens/Spelers';
+import { Spelers } from './screens/spelers/Spelers';
 import { Start } from './screens/Start';
 import { BugMelder } from './ui/BugMelder';
 import { UpdateMelding } from './ui/UpdateMelding';
@@ -77,16 +77,16 @@ export function App() {
   return (
     <>
       <UpdateMelding />
-      {route === 'instellingen' ? (
-        <Instellingen />
+      {route === 'instellingen' || route.startsWith('instellingen/') ? (
+        <Instellingen meldBug={meldBug} groep={route.split('/')[1]} />
       ) : route === 'meldingen' ? (
         <Meldingen meldBug={meldBug} />
       ) : route === 'apparaat' ? (
         <Proef />
-      ) : route === 'spelers' ? (
-        <Spelers />
-      ) : route === 'nieuw' ? (
-        <NieuwSpel />
+      ) : route === 'spelers' || route.startsWith('spelers/') ? (
+        <Spelers deel={route.split('/')[1]} />
+      ) : route === 'nieuw' || route.startsWith('nieuw/') ? (
+        <Nieuw stap={route.split('/')[1]} />
       ) : route.startsWith('spel/') ? (
         <Spel key={route} id={route.slice(5)} />
       ) : (

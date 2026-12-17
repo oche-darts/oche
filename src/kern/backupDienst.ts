@@ -57,7 +57,7 @@ export async function verversStatus() {
   zet({
     laatsteGeslaagd: geslaagd?.tijdstip,
     laatsteFout: laatste && !laatste.gelukt ? laatste.fout : undefined,
-    herinnering: herinneringNodig(geslaagd?.tijdstip, new Date(), heeftGegevens),
+    herinnering: (await voorkeurAan('backupHerinnering')) && herinneringNodig(geslaagd?.tijdstip, new Date(), heeftGegevens),
   });
 }
 
@@ -185,7 +185,14 @@ export async function markeerGewijzigd() {
   rustTimer = window.setTimeout(() => void backupAlsGewijzigd(), RUST_MS);
 }
 
+/** Leest een aan/uit-voorkeur direct uit de opslag (voorkeuren.ts importeert dit bestand, dus niet andersom). */
+async function voorkeurAan(sleutel: 'backupAuto' | 'backupHerinnering'): Promise<boolean> {
+  const v = (await db().instellingen.get('voorkeuren'))?.waarde as Record<string, unknown> | undefined;
+  return v?.[sleutel] !== false;
+}
+
 export async function backupAlsGewijzigd() {
+  if (!(await voorkeurAan('backupAuto'))) return;
   if (await leesSysteem<boolean>(`gewijzigd-${modus()}`)) await backupNaarMap('automatisch');
 }
 

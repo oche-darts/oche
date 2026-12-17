@@ -16,9 +16,17 @@ export interface Voorkeuren {
   minderBeweging?: boolean;
   /** Naam van een eigen Engelse browserstem (alleen bij stem = browser). */
   browserStem?: string;
+  /** De kleine regel "Numpad + Enter · ? = sneltoetsen" onder het invoervak. */
+  hulpregel: boolean;
+  /** Gouden flits, springende getallen en andere extra bewegingen. */
+  leukeAnimaties: boolean;
+  /** Automatisch een back-up na elke sessie (als er een map is gekozen). */
+  backupAuto: boolean;
+  /** Herinnering op het startscherm na 7 dagen zonder back-up. */
+  backupHerinnering: boolean;
 }
 
-export const STANDAARD_VOORKEUREN: Voorkeuren = { stem: 'michael', stand: 'hoogtepunten', volume: 0.9, snelheid: 1 };
+export const STANDAARD_VOORKEUREN: Voorkeuren = { stem: 'michael', stand: 'hoogtepunten', volume: 0.9, snelheid: 1, hulpregel: true, leukeAnimaties: true, backupAuto: true, backupHerinnering: true };
 
 const SLEUTEL = 'voorkeuren';
 let huidig: Voorkeuren = STANDAARD_VOORKEUREN;
@@ -39,6 +47,7 @@ export function minderBeweging(v: Voorkeuren = huidig): boolean {
 
 function pasToe() {
   document.documentElement.classList.toggle('minder-beweging', minderBeweging());
+  document.documentElement.classList.toggle('geen-animaties', !huidig.leukeAnimaties);
   luisteraars.forEach((f) => f(huidig));
 }
 

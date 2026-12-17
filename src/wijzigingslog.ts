@@ -10,6 +10,23 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.001',
+    datum: '2026-12-17',
+    nieuw: [
+      'Startscherm naar het ontwerp, met "Hervat opgeslagen spel", recente spellen, spelers en een overzicht van vanavond.',
+      'Instellingen in zes groepen (Caller, Spel en weergave, Back-up, Toetsen, Apparaat en test, Over Oche) met direct opslaan, opruimen en sneltoetsenlijst.',
+      'Nieuw spel in drie schermen: spelkeuze, spelers kiezen (individueel of in teams, met gasten en volgorde) en X01 instellen, plus "Speel opnieuw" met de laatste instellingen.',
+      'Pauzescherm met Doorgaan, "Opslaan, later verder" (terug naar het startscherm) en een bevestiging bij Spel stoppen.',
+      'Spelersprofielen: lijst met profielkaart (naam, uitspraak, bijnaam, kleur, voorkeursdouble, archiveren of definitief verwijderen) en een nieuw profiel in vijf stappen met Oche.',
+      'Bugmelder met Bug of Idee, schermafbeelding (huidig scherm, plakken of slepen) en een lijst met bewaarde tickets en export voor Claude.',
+    ],
+    verbeterd: [
+      'Back-upherinnering en de melding "Nieuwe versie klaar" in de nieuwe stijl, met "Later".',
+      'Nieuwe voorkeuren: hulpregel, leuke animaties, automatische back-up en back-upherinnering.',
+    ],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.03.002',
     datum: '2026-12-17',
     nieuw: [
