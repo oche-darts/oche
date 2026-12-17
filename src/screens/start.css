@@ -1,9 +1,83 @@
-.start { min-height: 100%; display: flex; flex-direction: column; gap: 16px; padding: 20px; }
-.statusbalken { display: flex; flex-direction: column; gap: 10px; width: min(860px, 100%); margin: 0 auto; }
-.start-midden { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
-.start-titel { margin: 0; font-size: clamp(56px, 12vw, 120px); line-height: 0.9; }
-.start-knoppen { display: flex; flex-direction: column; gap: 12px; width: min(420px, 100%); margin-top: 8px; }
-.start-knop { min-height: 60px; font-size: 22px; }
-.start-hint { margin: 0; color: var(--gedempt); font-size: 14px; }
-.start-versie { color: var(--gedempt); font-size: 14px; text-align: center; }
-.start-knop-hoofd { background: var(--blauw); border-color: var(--blauw); min-height: 72px; font-size: 26px; }
+/* Startscherm: ontwerp "Startscherm" (stap 1), laptop en telefoon. */
+.start { min-height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 20px 22px 12px; max-width: 1400px; margin: 0 auto; }
+.start-kop { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; }
+.start-merk { display: flex; align-items: center; gap: 10px; }
+.start-stip { width: 14px; height: 14px; border-radius: 50%; background: var(--blauw); box-shadow: 0 0 14px var(--blauw); }
+.start-merknaam { font-size: 32px; line-height: 1; }
+.start-nav { display: flex; gap: 10px; }
+.start-navknop { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--rand); background: var(--kaart); color: var(--tekst); text-decoration: none; font-weight: 500; }
+a.start-navknop:hover { border-color: var(--blauw); }
+.start-navknop-uit { opacity: 0.45; cursor: default; }
+.statusbalken { width: 100%; }
+
+.start-raster { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 0; }
+.start-paneel { position: relative; background: var(--kaart); border-radius: 6px; padding: 20px; border: 3px solid var(--paneel, var(--speler1)); box-shadow: 0 0 0 1px var(--paneel, var(--speler1)), 0 0 28px color-mix(in srgb, var(--paneel, var(--speler1)) 35%, transparent); overflow: hidden; }
+.start-paneel::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--paneel, var(--speler1)); }
+.start-links { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding-top: 28px; }
+.start-groet { display: flex; align-items: center; gap: 16px; }
+.start-oche { width: 124px; height: 124px; flex-shrink: 0; border-radius: 50%; border: 2px dashed var(--blauw); background: rgba(76, 141, 255, 0.12); display: flex; align-items: center; justify-content: center; }
+.start-oche > * { width: 86%; height: 86%; }
+.start-groettekst { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.start-klein { font-size: 14px; color: var(--gedempt); }
+.start-hoi { margin: 0; font-size: 52px; line-height: 0.9; }
+.start-tegels { display: flex; gap: 10px; }
+.start-tegel { flex: 1; min-width: 0; height: 150px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 14px; border-radius: 6px; text-decoration: none; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
+.start-tegel-blauw { background: linear-gradient(135deg, #4c8dff 0%, #2f6fe0 100%); color: #0b0f1a; }
+.start-tegel-amber { background: linear-gradient(135deg, #ffb020 0%, #e08a00 100%); color: #1a1200; }
+.start-tegel-uit { opacity: 0.5; cursor: default; filter: saturate(0.6); }
+.start-tegel:not(.start-tegel-uit):hover { filter: brightness(1.08); }
+.start-cirkels { position: absolute; right: -42px; bottom: -56px; width: 170px; height: 170px; opacity: 0.2; }
+.start-tegel-icoon { position: relative; width: 38px; height: 38px; border-radius: 50%; background: rgba(11, 15, 26, 0.88); color: #fff; display: flex; align-items: center; justify-content: center; }
+.start-tegel-tekst { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.start-tegel-titel { font-size: 30px; line-height: 0.95; }
+.start-tegel-sub { font-size: 13px; font-weight: 500; line-height: 1.2; opacity: 0.85; }
+.start-hervat { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: 6px; border: 2px dashed var(--amber); background: rgba(255, 176, 32, 0.07); color: var(--tekst); text-decoration: none; font-size: 15px; }
+.start-hervat[aria-disabled='true'] { opacity: 0.55; }
+.start-hervat-actief { border-style: solid; }
+.start-hervat-actief:hover { background: rgba(255, 176, 32, 0.16); }
+.start-hervat-tekst { flex: 1; min-width: 0; }
+.start-hervat-tag { font-size: 12px; color: var(--amber); letter-spacing: 1px; }
+.start-meer { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.start-meer a { color: var(--gedempt); }
+
+.start-rechts { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+.start-recent { --paneel: var(--speler2); flex: 1; display: grid; grid-template-columns: 1fr auto; gap: 18px; padding-top: 28px; }
+.start-vanavond { --paneel: var(--speler1); display: flex; flex-direction: column; gap: 4px; padding-top: 28px; }
+.start-kopje { margin: 0 0 10px; font-size: 16px; letter-spacing: 1.5px; color: var(--gedempt); }
+.start-spellen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.start-spel { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 8px 12px; background: var(--achtergrond); border: 1px solid var(--rand); border-radius: 4px; }
+.start-spel-titel { font-size: 20px; }
+.start-spel-uitslag { font-size: 20px; text-align: right; }
+.start-spel-sub { font-size: 13px; color: var(--gedempt); }
+.start-spel-status { font-size: 12px; color: var(--groen); text-align: right; }
+.start-spelers { border-left: 1px solid var(--rand); padding-left: 18px; min-width: 150px; }
+.start-spelerslijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.start-spelerslijst li { display: flex; align-items: center; gap: 10px; }
+.start-groot { font-size: 40px; color: var(--groen); line-height: 1; }
+.start-vakjes { display: flex; gap: 8px; margin-top: 8px; }
+.start-vakjes span { flex: 1; background: var(--achtergrond); border-radius: 4px; padding: 6px 10px; display: flex; flex-direction: column; }
+.start-vakjes small { color: var(--gedempt); font-size: 12px; }
+.start-vakjes b { font-size: 22px; }
+.start-onder { display: none; }
+.start-versie { color: var(--gedempt); font-size: 13px; text-align: center; padding: 4px 0; }
+
+@media (max-width: 759px), (orientation: portrait) {
+  .start { padding: 12px 14px 8px; gap: 12px; }
+  .start-kop { display: none; }
+  .start-raster { display: flex; flex-direction: column; }
+  .start-paneel { border: 0; box-shadow: none; background: transparent; padding: 0; overflow: visible; }
+  .start-paneel::before { display: none; }
+  .start-links { padding-top: 0; }
+  .start-oche { width: 76px; height: 76px; }
+  .start-hoi { font-size: 40px; }
+  .start-tegel { height: 120px; }
+  .start-tegel-titel { font-size: 24px; }
+  .start-recent { display: flex; flex-direction: column; gap: 8px; padding-top: 0; }
+  .start-spelers { border: 0; padding: 0; order: -1; }
+  .start-spelers .start-kopje { display: none; }
+  .start-spelerslijst { flex-direction: row; gap: 4px; }
+  .start-spelerslijst li { font-size: 0; gap: 0; }
+  .start-vanavond { padding-top: 0; }
+  .start-onder { display: flex; justify-content: space-around; border-top: 1px solid var(--rand); padding: 10px 0 6px; margin-top: auto; }
+  .start-onder a, .start-onder span { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--gedempt); font-size: 13px; text-decoration: none; }
+}

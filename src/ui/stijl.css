@@ -1,0 +1,63 @@
+/* Gedeelde stijl van de menuschermen (ontwerpsysteem "stijl K"): schuine koppen, donkere kaarten, blauw als accent. */
+.os { min-height: 100%; padding: 20px 22px 28px; display: flex; flex-direction: column; gap: 14px; max-width: 1400px; margin: 0 auto; }
+.os-kop { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.os-titel { margin: 0; font-size: clamp(34px, 6vw, 52px); line-height: 0.95; }
+.os-sub { margin: 4px 0 0; color: var(--gedempt); font-size: 16px; }
+.os-terug { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--rand); background: var(--kaart); color: var(--tekst); text-decoration: none; font-weight: 500; }
+.os-terug:hover { border-color: var(--blauw); }
+.os-kaart { background: var(--kaart); border: 1px solid var(--rand); border-radius: 8px; padding: 16px; }
+.os-label { font-family: var(--kop); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 1.5px; font-size: 14px; color: var(--gedempt); margin: 0; }
+.os-hint { color: var(--gedempt); font-size: 14px; margin: 0; }
+
+/* Knoppen */
+.ok { min-height: 44px; padding: 0 18px; border-radius: 6px; border: 1px solid var(--rand); background: var(--kaart); color: var(--tekst); font: 500 16px var(--tekstletter); display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; cursor: pointer; }
+.ok:hover:not(:disabled) { border-color: var(--blauw); }
+.ok:disabled { opacity: 0.45; cursor: default; }
+.ok-hoofd { background: var(--blauw); border-color: var(--blauw); color: #0b0f1a; font-family: var(--kop); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 0.5px; font-size: 20px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+.ok-hoofd:hover:not(:disabled) { background: #6ba0ff; border-color: #6ba0ff; }
+.ok-amber { background: var(--amber); border-color: var(--amber); color: #1a1200; font-weight: 600; }
+.ok-gevaar { border-color: var(--rood); color: #ff8f8f; }
+.ok-gevaar-vol { background: #ff5a5f; border-color: #ff5a5f; color: #0b0f1a; font-family: var(--kop); font-weight: 800; font-style: italic; text-transform: uppercase; }
+.ok-link { background: none; border: 0; color: var(--gedempt); text-decoration: underline; min-height: 36px; padding: 0 6px; }
+.ok-groot { min-height: 52px; font-size: 22px; }
+
+/* Keuze uit een paar opties naast elkaar: de gekozen is blauw */
+.seg { display: flex; gap: 4px; }
+.seg > button, .seg > label > span { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 14px; background: var(--kaart); border: 1px solid var(--rand); color: var(--tekst); font-family: var(--kop); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 0.5px; font-size: 16px; cursor: pointer; border-radius: 3px; }
+.seg > button[aria-pressed='true'], .seg > label > input:checked + span { background: var(--blauw); border-color: var(--blauw); color: #0b0f1a; }
+.seg > label { flex: 1; display: flex; position: relative; }
+.seg > label > input { position: absolute; opacity: 0; inset: 0; }
+.seg > label > input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 2px; }
+.seg-zacht > button, .seg-zacht > label > span { font-family: var(--tekstletter); font-style: normal; text-transform: none; font-weight: 500; letter-spacing: 0; font-size: 15px; }
+
+/* Schakelaar */
+.schakelaar { position: relative; width: 48px; height: 28px; border-radius: 14px; background: #2b3350; border: 0; padding: 0; flex-shrink: 0; cursor: pointer; transition: background 0.15s; }
+.schakelaar::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.schakelaar[aria-checked='true'] { background: var(--blauw); }
+.schakelaar[aria-checked='true']::after { transform: translateX(20px); }
+.minder-beweging .schakelaar, .minder-beweging .schakelaar::after { transition: none; }
+
+/* Rondje met initialen */
+.avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-family: var(--kop); font-weight: 800; font-style: italic; font-size: 14px; color: #0b0f1a; }
+.avatar-groot { width: 96px; height: 96px; font-size: 38px; }
+.avatar-klein { width: 26px; height: 26px; font-size: 11px; }
+
+/* Onder de tekst een kleine tag */
+.tag { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid var(--rand); border-radius: 3px; color: var(--gedempt); font-family: var(--kop); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 1px; font-size: 11px; }
+.tag-amber { border-color: var(--amber); color: var(--amber); }
+.balk-boven { border-top: 8px solid var(--blauw); }
+
+/* Pop-up midden in beeld (pauze, nieuwe versie) */
+.os-pop { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(5, 8, 15, 0.7); backdrop-filter: blur(10px); }
+.os-pop-kaart { width: min(380px, 100%); background: var(--kaart); border-top: 6px solid var(--amber); padding: 22px 24px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+.os-pop-kaart h2 { margin: 0; font-size: 34px; line-height: 1; }
+.os-pop-kaart p { margin: 0; color: var(--gedempt); line-height: 1.4; }
+.os-pop-oche { width: 64px; height: 64px; }
+.os-pop-knoppen { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 6px; }
+.os-pop-knoppen .ok { width: 100%; min-height: 48px; font-family: var(--kop); font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 17px; }
+.os-pop-knoppen .ok-hoofd { clip-path: none; }
+
+.os-pop-versie { border-top-color: var(--blauw); border: 2px solid var(--blauw); border-top-width: 2px; width: min(440px, 100%); }
+.herinnering { border-color: var(--amber); display: flex; align-items: center; gap: 12px; }
+.herinnering p { flex: 1; }
+.herinnering-icoon { color: var(--amber); display: flex; }
