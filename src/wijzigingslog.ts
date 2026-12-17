@@ -10,6 +10,21 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.03.001',
+    datum: '2026-12-17',
+    nieuw: [
+      'Oche is de caller: de Engelse stem Michael roept elke score om (0 t/m 180), "you require" voor wie kan uitgooien, "Bust", "Game shot, and the leg" en bij de start "…, to throw first. Game on!". De vaste zinnen zitten bij Oche en klinken direct, ook zonder internet.',
+      'Omroepmoment: bij elke score komt Oche groot in beeld, met een tekstballon en een uitdrukking die bij de score past. Enter slaat het over; zodra je typt stopt Oche. Toets M zet de caller tijdelijk stil.',
+      'Oche als tekening (SVG) met tien uitdrukkingen: blij, juichend, extatisch, focus, aanmoedigend, trots, verbaasd, nadenkend, slaperig en feestelijk. Hij ademt, knippert en wiebelt met zijn kuif.',
+      'Extra zinnen van Oche (bij Hoogtepunten of Praatgraag), met meerdere varianten per moment en nooit twee keer dezelfde achter elkaar.',
+      'Bijnamen met generator ("Bedenk er een") en een uitspraakveld in het spelersprofiel, met "Laat horen". Namen en bijnamen maakt Oche één keer zelf met de stem Michael.',
+      'Teams: 2 tot 4 teams, samen maximaal 8 spelers. Elk team heeft één score; de leden gooien om en om. De kaart toont wie van het team gooit.',
+      'Instellingen: stemkeuze, hoeveel Oche zegt, volume, snelheid en "Minder beweging".',
+    ],
+    verbeterd: [],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.02.006',
     datum: '2026-12-17',
     nieuw: [

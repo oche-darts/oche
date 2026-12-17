@@ -306,3 +306,60 @@
 .invoer-vak-terug { border-color: var(--rood) !important; box-shadow: 0 0 0 1px var(--rood), 0 0 22px rgba(255, 107, 107, 0.4) !important; }
 .invoer-vak-terug .invoer-label { color: var(--rood); }
 .terug-knop:disabled { opacity: 0.35; cursor: default; }
+
+/* ---------- Stap 3: Oche, omroepmoment en teams ---------- */
+.kaart-leden { display: block; font-family: var(--tekstletter); font-style: normal; text-transform: none; font-weight: 500; font-size: 0.5em; color: var(--gedempt); letter-spacing: 0; margin-top: 2px; }
+.kaart-lid-aan { color: var(--tekst); font-weight: 700; }
+.kaart-lid-aan::before { content: '▸ '; color: var(--kleur); }
+
+/* Oche in het midden, in rust. */
+.oche-plek { border: 0 !important; background: none !important; width: min(19vh, 100%); }
+
+/* Omroepmoment: Oche groot in beeld, met een tekstballon ernaast. Het raakt de invoer niet (pointer-events: none)
+   en blijft onder de restscores: hij staat op de plek van de statistiekentegels. */
+.omroep-moment {
+  position: fixed; z-index: 20; pointer-events: none;
+  left: 50%; bottom: 12vh; transform: translateX(-50%);
+  display: flex; flex-direction: row; align-items: flex-end; gap: 1vh;
+  animation: omroep-in 0.22s ease-out;
+}
+.omroep-oche { flex-shrink: 0; width: min(32vh, 30vw); height: min(32vh, 30vw); filter: drop-shadow(0 1.2vh 2vh rgba(0, 0, 0, 0.55)); }
+.omroep-ballon {
+  position: relative; order: 2; align-self: center; background: #fff; color: #0b0f1a; border-radius: 2vh; padding: 1.2vh 2vh; text-align: left;
+  width: max-content; max-width: min(30vw, 420px); box-shadow: 0 1vh 3vh rgba(0, 0, 0, 0.45);
+}
+.omroep-ballon::after {
+  content: ''; position: absolute; left: -1.2vh; top: 50%; margin-top: -1.2vh;
+  border: 1.2vh solid transparent; border-right-color: #fff; border-left: 0;
+}
+.omroep-ballon p { margin: 0; }
+.omroep-hoofd { font-size: max(22px, 4.2vh); line-height: 1.05; }
+.omroep-extra { font-size: max(15px, 2.4vh); margin-top: 0.5vh !important; color: #26304a; }
+@keyframes omroep-in { from { opacity: 0; transform: translateX(-50%) translateY(3vh) scale(0.94); } to { opacity: 1; transform: translateX(-50%); } }
+.minder-beweging .omroep-moment { animation: none; }
+@media (min-width: 760px) and (orientation: landscape) {
+  .spel-veel .omroep-moment { left: auto; right: 2vw; transform: none; animation-name: omroep-in-rechts; }
+}
+@keyframes omroep-in-rechts { from { opacity: 0; transform: translateY(3vh) scale(0.94); } to { opacity: 1; transform: none; } }
+@media (max-width: 759px), (orientation: portrait) {
+  /* Telefoon: Oche en zijn ballon staan vlak boven de cijfertoetsen, buiten beeld van de restscores. */
+  .omroep-moment { bottom: calc(env(safe-area-inset-bottom) + 33dvh); max-width: 96vw; }
+  .omroep-ballon { max-width: 62vw; }
+  .omroep-hoofd { font-size: 20px; }
+  .omroep-extra { font-size: 14px; }
+  .omroep-oche { width: 15dvh; height: 15dvh; }
+}
+
+/* Drie of vier teams: kleinere cijfers, zodat alles past. */
+.spel-veel .kaart-rest { font-size: min(14dvh, 28vw); }
+.spel-veel .kaart-wacht .kaart-rest { font-size: min(9dvh, 20vw); }
+.spel-veel .kaart-naam { font-size: 17px; }
+@media (min-width: 760px) and (orientation: landscape) {
+  .spel-veel .kaart-rest { font-size: min(34vh, 13vw); }
+  .spel-veel .kaart-wacht .kaart-rest { font-size: min(26vh, 11vw); }
+  .spel-veel .kaart-naam, .spel-veel .kaart-wacht .kaart-naam { font-size: 3.4vh; }
+  .spel-veel .kaart-cijfers, .spel-veel .kaart-wacht .kaart-cijfers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spel-veel .tegel-waarde { font-size: max(18px, 3.8vh); }
+  .spel-veel .midden { width: clamp(230px, 17vw, 330px); }
+  .spel-veel .beurten th { max-width: 3.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

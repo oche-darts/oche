@@ -8,6 +8,7 @@ import { db, modus, wisselModus } from '../kern/systeem';
 import { maakTestgegevens } from '../kern/testdata';
 import type { BackupLogRegel } from '../kern/typen';
 import { VERSIE } from '../version';
+import { CallerInstellingen } from './CallerInstellingen';
 import { WIJZIGINGSLOG } from '../wijzigingslog';
 import '../ui/pagina.css';
 
@@ -80,6 +81,8 @@ export function Instellingen() {
           {bericht}
         </p>
       )}
+
+      <CallerInstellingen />
 
       <section className="blok" aria-labelledby="kop-backup">
         <h2 id="kop-backup" className="kop">

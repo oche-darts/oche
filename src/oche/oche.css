@@ -1,0 +1,12 @@
+/* Oche: kleine bewegingen (tab 11). Alles stopt bij "Minder beweging", behalve ademen en knipperen. */
+.oche-figuur { display: block; overflow: visible; width: 100%; height: 100%; }
+.oche-figuur .lijf { transform-box: view-box; transform-origin: 100px 190px; animation: oche-adem 6s ease-in-out infinite; }
+.oche-figuur .ogen { transform-box: fill-box; transform-origin: center; animation: oche-knipper 6s ease-in-out infinite; }
+.oche-figuur .kuif { transform-box: fill-box; transform-origin: 50% 100%; }
+.oche-beweegt .kuif { animation: oche-wiebel 0.9s ease-out; }
+.oche-huppelt { animation: oche-huppel 0.5s ease-out; }
+@keyframes oche-adem { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes oche-knipper { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes oche-wiebel { 0% { transform: rotate(-9deg); } 30% { transform: rotate(7deg); } 60% { transform: rotate(-4deg); } 100% { transform: rotate(0); } }
+@keyframes oche-huppel { 0% { transform: translateY(0); } 40% { transform: translateY(-9%); } 100% { transform: translateY(0); } }
+.minder-beweging .oche-beweegt .kuif, .minder-beweging .oche-huppelt { animation: none; }

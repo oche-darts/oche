@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
 import { markeerGewijzigd } from '../kern/backupDienst';
+import { bedenkBijnaam } from '../kern/bijnamen';
+import { spreek } from '../kern/caller';
 import { nieuwId } from '../kern/db';
+import { maakNamenOpAchtergrond } from '../kern/naamStem';
+import { benodigdeNamen, spreekNaam } from '../kern/omroepen';
 import { db } from '../kern/systeem';
 import type { Speler } from '../kern/typen';
 import '../ui/pagina.css';
 
-// Spelersprofielen (tab 4). In stap 2 alleen naam, hernoemen en archiveren.
+// Spelersprofielen (tab 4): naam, uitspraak voor de caller, bijnaam, archiveren.
 
 export function Spelers() {
   const [spelers, setSpelers] = useState<Speler[]>([]);
   const [naam, setNaam] = useState('');
-  const [bewerk, setBewerk] = useState<{ id: string; naam: string } | null>(null);
+  const [bewerk, setBewerk] = useState<{ id: string; naam: string; uitspraak: string; bijnaam: string } | null>(null);
   const [melding, setMelding] = useState('');
   const [toonArchief, setToonArchief] = useState(false);
 
@@ -42,6 +46,7 @@ export function Spelers() {
       gamification: true,
       aangemaaktOp: new Date().toISOString(),
     });
+    maakNamenOpAchtergrond([n]);
     void markeerGewijzigd();
     setNaam('');
     setMelding(`${n} is toegevoegd.`);
@@ -57,7 +62,10 @@ export function Spelers() {
       setMelding(`Er is al een speler die ${n} heet.`);
       return;
     }
-    await db().spelers.update(bewerk.id, { naam: n });
+    const uitspraak = bewerk.uitspraak.trim() || undefined;
+    const bijnaam = bewerk.bijnaam.trim() || undefined;
+    await db().spelers.update(bewerk.id, { naam: n, uitspraak, bijnaam });
+    maakNamenOpAchtergrond(benodigdeNamen([{ naam: n, uitspraak, bijnaam }]));
     void markeerGewijzigd();
     setBewerk(null);
     setMelding('');
@@ -69,6 +77,12 @@ export function Spelers() {
     void markeerGewijzigd();
     setMelding(status === 'gearchiveerd' ? `${s.naam} staat nu in het archief.` : `${s.naam} is weer actief.`);
     await laad();
+  }
+
+  async function laatHoren(naam: string, uitspraak: string) {
+    const g = await spreek([spreekNaam({ naam, uitspraak })]);
+    if (g.bron === 'stil') setMelding('De caller staat uit of stil. Zet hem aan bij Instellingen.');
+    else if (g.bron === 'browser') setMelding('Dit is de tijdelijke browserstem. Zodra Oche de stem Michael heeft geladen, klinkt de naam zoals in het spel.');
   }
 
   const actief = spelers.filter((s) => s.status === 'actief');
@@ -114,32 +128,82 @@ export function Spelers() {
           {actief.map((s) => (
             <li key={s.id}>
               {bewerk?.id === s.id ? (
-                <form className="rij" onSubmit={hernoem}>
-                  <label className="verborgen" htmlFor={`naam-${s.id}`}>
-                    Nieuwe naam voor {s.naam}
+                <form className="profiel-form" onSubmit={hernoem} onKeyDown={(e) => e.key === 'Escape' && setBewerk(null)}>
+                  <label className="label" htmlFor={`naam-${s.id}`}>
+                    Naam
+                    <input
+                      id={`naam-${s.id}`}
+                      className="veld"
+                      maxLength={24}
+                      autoFocus
+                      value={bewerk.naam}
+                      onChange={(e) => setBewerk({ ...bewerk, naam: e.target.value })}
+                    />
                   </label>
-                  <input
-                    id={`naam-${s.id}`}
-                    className="veld"
-                    maxLength={24}
-                    autoFocus
-                    value={bewerk.naam}
-                    onChange={(e) => setBewerk({ id: s.id, naam: e.target.value })}
-                    onKeyDown={(e) => e.key === 'Escape' && setBewerk(null)}
-                  />
-                  <button type="submit" className="knop">
-                    Opslaan
-                  </button>
-                  <button type="button" className="knop" onClick={() => setBewerk(null)}>
-                    Annuleren
-                  </button>
+                  <label className="label" htmlFor={`uitspraak-${s.id}`}>
+                    Uitspraak voor de caller (schrijf het zoals het klinkt, bijv. "Bus" voor Bas)
+                    <span className="rij">
+                      <input
+                        id={`uitspraak-${s.id}`}
+                        className="veld"
+                        maxLength={30}
+                        placeholder={bewerk.naam}
+                        value={bewerk.uitspraak}
+                        onChange={(e) => setBewerk({ ...bewerk, uitspraak: e.target.value })}
+                      />
+                      <button
+                        type="button"
+                        className="knop"
+                        onClick={() => void laatHoren(bewerk.naam, bewerk.uitspraak)}
+                      >
+                        Laat horen
+                      </button>
+                    </span>
+                  </label>
+                  <label className="label" htmlFor={`bijnaam-${s.id}`}>
+                    Bijnaam (optioneel; de caller noemt hem bij de opkomst)
+                    <span className="rij">
+                      <input
+                        id={`bijnaam-${s.id}`}
+                        className="veld"
+                        maxLength={30}
+                        placeholder="The Quiet Storm"
+                        value={bewerk.bijnaam}
+                        onChange={(e) => setBewerk({ ...bewerk, bijnaam: e.target.value })}
+                      />
+                      <button
+                        type="button"
+                        className="knop"
+                        onClick={() =>
+                          setBewerk({ ...bewerk, bijnaam: bedenkBijnaam(bewerk.naam, Math.random, bewerk.bijnaam) })
+                        }
+                      >
+                        Bedenk er een
+                      </button>
+                    </span>
+                  </label>
+                  <span className="rij">
+                    <button type="submit" className="knop knop-hoofd">
+                      Opslaan
+                    </button>
+                    <button type="button" className="knop" onClick={() => setBewerk(null)}>
+                      Annuleren
+                    </button>
+                  </span>
                 </form>
               ) : (
                 <>
-                  <span className="spelerlijst-naam">{s.naam}</span>
+                  <span className="spelerlijst-naam">
+                    {s.naam}
+                    {s.bijnaam && <span className="gedempt"> · {s.bijnaam}</span>}
+                  </span>
                   <span className="rij">
-                    <button type="button" className="knop" onClick={() => setBewerk({ id: s.id, naam: s.naam })}>
-                      Naam wijzigen
+                    <button
+                      type="button"
+                      className="knop"
+                      onClick={() => setBewerk({ id: s.id, naam: s.naam, uitspraak: s.uitspraak ?? '', bijnaam: s.bijnaam ?? '' })}
+                    >
+                      Profiel wijzigen
                     </button>
                     <button type="button" className="knop" onClick={() => zetStatus(s, 'gearchiveerd')}>
                       Archiveren

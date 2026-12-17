@@ -1,11 +1,11 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
-  Badge, BackupLogRegel, Beurt, CacheRegel, Doel, Instelling, Leg, Melding, Pijl, Preset, Spelgebeurtenis,
+  Badge, BackupLogRegel, Beurt, CacheRegel, Doel, Geluid, Instelling, Leg, Melding, Pijl, Preset, Spelgebeurtenis,
   Speler, Team, Uitdaging, Wedstrijd,
 } from './typen';
 
 /** Versie van het datamodel. Verhoog bij elke wijziging en voeg een omzetting toe. */
-export const DATAMODEL_VERSIE = 1;
+export const DATAMODEL_VERSIE = 2;
 
 export class OcheDb extends Dexie {
   spelers!: EntityTable<Speler, 'id'>;
@@ -23,10 +23,12 @@ export class OcheDb extends Dexie {
   cache!: EntityTable<CacheRegel, 'sleutel'>;
   backuplog!: EntityTable<BackupLogRegel, 'id'>;
   meldingen!: EntityTable<Melding, 'id'>;
+  /** Namen die Oche zelf heeft uitgesproken (stem Michael). Geen onderdeel van een back-up: ze zijn opnieuw te maken. */
+  geluiden!: EntityTable<Geluid, 'sleutel'>;
 
   constructor(naam: string) {
     super(naam);
-    this.version(DATAMODEL_VERSIE).stores({
+    this.version(1).stores({
       spelers: 'id, status, naam',
       teams: 'id',
       wedstrijden: 'id, start, spelvorm, status, *deelnemerIds',
@@ -43,6 +45,8 @@ export class OcheDb extends Dexie {
       backuplog: 'id, tijdstip',
       meldingen: 'id, nummer, status',
     });
+    // v2 (stap 3): uitgesproken namen voor de caller.
+    this.version(2).stores({ geluiden: 'sleutel' });
   }
 }
 

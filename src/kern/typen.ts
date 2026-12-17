@@ -7,6 +7,7 @@ export interface Speler {
   id: Id;
   naam: string;
   uitspraak?: string;
+  bijnaam?: string;
   kleur?: string;
   avatar?: unknown;
   invoerX01?: 'beurt' | 'pijl';
@@ -66,6 +67,8 @@ export interface Beurt {
   speler: Id;
   volgnummer: number;
   invoermodus: 'beurt' | 'pijl';
+  /** Bij een teamspel: het team waarvoor deze beurt telt. */
+  team?: Id;
   totaal: number;
   restVoor: number;
   restNa: number;
@@ -129,6 +132,15 @@ export interface Preset {
   spelvorm: string;
   naam: string;
   instellingen: Record<string, unknown>;
+}
+
+/** Een uitgesproken naam (WAV) voor de caller. */
+export interface Geluid {
+  sleutel: string;
+  tekst: string;
+  wav: Blob;
+  duur: number;
+  gemaaktOp: string;
 }
 
 export interface Instelling {
