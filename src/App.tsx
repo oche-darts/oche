@@ -9,7 +9,7 @@ import { Instellingen } from './screens/instellingen/Instellingen';
 import { Meldingen } from './screens/Meldingen';
 import { Nieuw } from './screens/nieuw/Nieuw';
 import { Spel } from './screens/Spel';
-import { Spelers } from './screens/Spelers';
+import { Spelers } from './screens/spelers/Spelers';
 import { Start } from './screens/Start';
 import { BugMelder } from './ui/BugMelder';
 import { UpdateMelding } from './ui/UpdateMelding';
@@ -83,8 +83,8 @@ export function App() {
         <Meldingen meldBug={meldBug} />
       ) : route === 'apparaat' ? (
         <Proef />
-      ) : route === 'spelers' ? (
-        <Spelers />
+      ) : route === 'spelers' || route.startsWith('spelers/') ? (
+        <Spelers deel={route.split('/')[1]} />
       ) : route === 'nieuw' || route.startsWith('nieuw/') ? (
         <Nieuw stap={route.split('/')[1]} />
       ) : route.startsWith('spel/') ? (

@@ -1,8 +1,37 @@
 .bugmelder {
-  width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
-  border: 1px solid var(--rand); border-radius: 12px; background: var(--kaart); color: var(--tekst); padding: 0;
+  width: min(1000px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto;
+  border: 1px solid #26304A; border-radius: 16px; background: #0B0F1A; color: var(--tekst); padding: 20px;
 }
-.bugmelder::backdrop { background: rgba(0, 0, 0, 0.6); }
-.bugmelder-form { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
-.bugmelder h2 { margin: 0; font-size: 28px; }
-.bugmelder-klein { margin: 0; font-size: 14px; }
+.bugmelder::backdrop { background: rgba(0, 0, 0, 0.7); }
+.bm-kop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.bm-kop h2 { margin: 0; font-size: 32px; }
+.bm-oche { color: #4C8DFF; }
+.bm-kort { display: none; }
+.bm-raster { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: stretch; }
+.bm-form, .bm-tickets { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.bm-soort { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bm-soort-knop { min-height: 52px; font-size: 22px; background: #151B2B; border: 2px solid #26304A; border-radius: 10px; color: #fff; cursor: pointer; text-transform: uppercase; font-style: italic; }
+.bm-soort-knop[aria-pressed='true'] { border-color: #4C8DFF; background: rgba(76, 141, 255, 0.15); }
+.bm-veldlabel { display: flex; flex-direction: column; gap: 6px; }
+.bm-tekst { width: 100%; box-sizing: border-box; min-height: 110px; resize: vertical; background: #0F1524; border: 2px solid #26304A; border-radius: 10px; color: #fff; font: inherit; font-size: 16px; padding: 10px 12px; }
+.bm-tekst:focus { outline: 3px solid #4C8DFF; outline-offset: 1px; }
+.bm-beeld { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+.bm-beeld-kolom { display: flex; flex-direction: column; gap: 8px; max-width: 220px; }
+.bm-miniatuur { width: 140px; height: 90px; object-fit: cover; border: 2px solid #4C8DFF; border-radius: 8px; }
+.bm-geen { width: 140px; height: 90px; display: grid; place-items: center; border: 2px dashed #4C8DFF; border-radius: 8px; color: #8FB5FF; font-size: 14px; background: rgba(76, 141, 255, 0.06); }
+.bm-huidig { border-style: dashed; color: #8FB5FF; }
+.bm-voet { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: auto; }
+.bm-tickets-kop { display: flex; justify-content: space-between; align-items: baseline; }
+.bm-tickets-kop h3 { margin: 0; font-size: 24px; }
+.bm-lijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 120px; max-height: 340px; overflow: auto; }
+.bm-ticket { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: #151B2B; border-radius: 8px; }
+.bm-ticket-kop { display: flex; justify-content: space-between; align-items: baseline; color: #A7B0C2; }
+.bm-ticket-kop b { color: #fff; }
+.bm-export { border-color: #4C8DFF; }
+@media (max-width: 760px) {
+  .bugmelder { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; padding: 14px; }
+  .bm-raster { grid-template-columns: 1fr; }
+  .bm-lang { display: none; }
+  .bm-kort { display: inline; }
+  .bm-kop h2 { font-size: 26px; }
+}
