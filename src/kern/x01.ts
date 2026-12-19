@@ -55,6 +55,37 @@ const MIN_PIJLEN: Record<Regel, Map<number, number>> = (() => {
   return uitkomst;
 })();
 
+/** Totalen die met precies 1 of 2 pijlen te gooien zijn (een gemiste pijl telt 0). */
+const MET_1_PIJL = new Set(ELKE_PIJL);
+const MET_2_PIJLEN = (() => {
+  const totalen = new Set<number>();
+  for (const a of ELKE_PIJL) for (const b of ELKE_PIJL) totalen.add(a + b);
+  return totalen;
+})();
+
+/**
+ * Hoeveel pijlen van deze beurt kunnen op een double zijn gegooid? Dat kan alleen als de rest op dat moment 50 of lager was:
+ * vooraf (dan alle 3 pijlen), of nadat de eerste pijl(en) de rest daar hebben gebracht (dan 2 of 1 pijl).
+ * 0 betekent dat de laatste pijl nooit op een double kan zijn gegooid, bijvoorbeeld 180 gooien met 230 over.
+ * Bij een bust telt alleen de rest vooraf.
+ */
+export function maxPijlenOpDouble(restVoor: number, totaal: number, bust: boolean): number {
+  if (restVoor <= 50) return 3;
+  if (bust) return 0;
+  const restNa = restVoor - totaal;
+  if (restNa < 2 || restNa > 50) return 0;
+  const sets = [new Set([0]), MET_1_PIJL, MET_2_PIJLEN];
+  const rest = [MET_2_PIJLEN, MET_1_PIJL];
+  // k pijlen eerst (scoren), daarna 3 - k pijlen richting een double; hoe vroeger je op een double kunt mikken, hoe meer pijlen.
+  for (let k = 1; k <= 2; k++) {
+    for (const eerst of sets[k]) {
+      const naEerst = restVoor - eerst;
+      if (naEerst >= 2 && naEerst <= 50 && rest[k - 1].has(totaal - eerst)) return 3 - k;
+    }
+  }
+  return 0;
+}
+
 /** Kleinste aantal pijlen om deze rest uit te gooien, of undefined als het met drie pijlen niet kan. */
 export function minPijlen(rest: number, uit: Regel): number | undefined {
   return MIN_PIJLEN[uit].get(rest);

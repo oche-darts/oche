@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { beoordeel, cijfers, MOGELIJKE_TOTALEN, minPijlen, speelLeg, STANDAARD_X01, type X01Instellingen } from './x01';
+import { beoordeel, cijfers, MOGELIJKE_TOTALEN, maxPijlenOpDouble, minPijlen, speelLeg, STANDAARD_X01, type X01Instellingen } from './x01';
 
 const DO: X01Instellingen = STANDAARD_X01;
 
@@ -121,3 +121,21 @@ describe('checkout: pijlen op een double', () => {
   });
 });
 
+
+describe('maxPijlenOpDouble', () => {
+  it('geeft 3 pijlen als de rest vooraf 50 of lager is', () => {
+    expect(maxPijlenOpDouble(40, 8, false)).toBe(3);
+    expect(maxPijlenOpDouble(50, 0, false)).toBe(3);
+  });
+  it('geeft 0 als de laatste pijl nooit op een double kan zijn gegooid (230 over, 180 gegooid)', () => {
+    expect(maxPijlenOpDouble(230, 180, false)).toBe(0);
+    expect(maxPijlenOpDouble(100, 100, true)).toBe(0);
+  });
+  it('geeft hooguit 2 pijlen als de rest pas tijdens de beurt onder de 51 komt', () => {
+    expect(maxPijlenOpDouble(64, 32, false)).toBe(2); // 64 - 32 = 32: één pijl ervoor kan de 64 op 40 of minder hebben gebracht
+    expect(maxPijlenOpDouble(60, 40, false)).toBe(2);
+  });
+  it('vraagt niet als de rest na de beurt nog boven de 50 ligt', () => {
+    expect(maxPijlenOpDouble(100, 26, false)).toBe(0);
+  });
+});

@@ -1,0 +1,44 @@
+/* Oplichten bij hover (melding #5): het blok onder de muis wordt iets groter en feller, de andere blokken in dezelfde groep worden grijzer.
+   Alleen met een muis (niet bij aanraken), niet op het wedstrijdscherm en niet bij "Minder beweging" (dan geen vergroting). */
+@media (hover: hover) and (pointer: fine) {
+  .start:has(.start-paneel:hover:not([aria-disabled='true'])) .start-paneel:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .start .start-paneel:hover:not([aria-disabled='true']) { transform: scale(1.008); filter: brightness(1.1); position: relative; z-index: 1; }
+  .start .start-paneel { transition: transform 0.15s ease, filter 0.15s ease; }
+  .start-tegels:has(.start-tegel:hover:not([aria-disabled='true'])) .start-tegel:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .start-tegels .start-tegel:hover:not([aria-disabled='true']) { transform: scale(1.03); filter: brightness(1.1); position: relative; z-index: 1; }
+  .start-tegels .start-tegel { transition: transform 0.15s ease, filter 0.15s ease; }
+  .start-nav:has(.start-navknop:hover:not([aria-disabled='true'])) .start-navknop:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .start-nav .start-navknop:hover:not([aria-disabled='true']) { transform: scale(1.04); filter: brightness(1.1); position: relative; z-index: 1; }
+  .start-nav .start-navknop { transition: transform 0.15s ease, filter 0.15s ease; }
+  .start-spellen:has(.start-spel:hover:not([aria-disabled='true'])) .start-spel:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .start-spellen .start-spel:hover:not([aria-disabled='true']) { transform: scale(1.02); filter: brightness(1.1); position: relative; z-index: 1; }
+  .start-spellen .start-spel { transition: transform 0.15s ease, filter 0.15s ease; }
+  .nieuw-families:has(> *:hover:not([aria-disabled='true'])) > *:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .nieuw-families > *:hover:not([aria-disabled='true']) { transform: scale(1.02); filter: brightness(1.1); position: relative; z-index: 1; }
+  .nieuw-families > * { transition: transform 0.15s ease, filter 0.15s ease; }
+  .nieuw-starts:has(> *:hover:not([aria-disabled='true'])) > *:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .nieuw-starts > *:hover:not([aria-disabled='true']) { transform: scale(1.04); filter: brightness(1.1); position: relative; z-index: 1; }
+  .nieuw-starts > * { transition: transform 0.15s ease, filter 0.15s ease; }
+  .x01-tegels:has(.x01-tegel:hover:not([aria-disabled='true'])) .x01-tegel:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .x01-tegels .x01-tegel:hover:not([aria-disabled='true']) { transform: scale(1.04); filter: brightness(1.1); position: relative; z-index: 1; }
+  .x01-tegels .x01-tegel { transition: transform 0.15s ease, filter 0.15s ease; }
+  .kiezen-lijst:has(.kiezen-speler:hover:not([aria-disabled='true'])) .kiezen-speler:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .kiezen-lijst .kiezen-speler:hover:not([aria-disabled='true']) { transform: scale(1.01); filter: brightness(1.1); position: relative; z-index: 1; }
+  .kiezen-lijst .kiezen-speler { transition: transform 0.15s ease, filter 0.15s ease; }
+  .kiezen-teams:has(.kiezen-team:hover:not([aria-disabled='true'])) .kiezen-team:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .kiezen-teams .kiezen-team:hover:not([aria-disabled='true']) { transform: scale(1.01); filter: brightness(1.1); position: relative; z-index: 1; }
+  .kiezen-teams .kiezen-team { transition: transform 0.15s ease, filter 0.15s ease; }
+  .inst-groepen:has(.inst-groep:hover:not([aria-disabled='true'])) .inst-groep:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .inst-groepen .inst-groep:hover:not([aria-disabled='true']) { transform: scale(1.02); filter: brightness(1.1); position: relative; z-index: 1; }
+  .inst-groepen .inst-groep { transition: transform 0.15s ease, filter 0.15s ease; }
+  .inst-kaart:has(.inst-rij:hover:not([aria-disabled='true'])) .inst-rij:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .inst-kaart .inst-rij:hover:not([aria-disabled='true']) { transform: scale(1.005); filter: brightness(1.1); position: relative; z-index: 1; }
+  .inst-kaart .inst-rij { transition: transform 0.15s ease, filter 0.15s ease; }
+  .sp-rijen:has(.sp-rij:hover:not([aria-disabled='true'])) .sp-rij:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .sp-rijen .sp-rij:hover:not([aria-disabled='true']) { transform: scale(1.02); filter: brightness(1.1); position: relative; z-index: 1; }
+  .sp-rijen .sp-rij { transition: transform 0.15s ease, filter 0.15s ease; }
+  .sp-stappen:has(.sp-stap:hover:not([aria-disabled='true'])) .sp-stap:not(:hover) { filter: grayscale(0.7) brightness(0.72); }
+  .sp-stappen .sp-stap:hover:not([aria-disabled='true']) { transform: scale(1.02); filter: brightness(1.1); position: relative; z-index: 1; }
+  .sp-stappen .sp-stap { transition: transform 0.15s ease, filter 0.15s ease; }
+  .geen-animaties :is(.start-paneel, .start-tegel, .start-navknop, .start-spel, .x01-tegel, .kiezen-speler, .kiezen-team, .inst-groep, .inst-rij, .sp-rij, .sp-stap, .nieuw-families > *, .nieuw-starts > *):hover { transform: none; }
+}

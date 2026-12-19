@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { bewaarMelding, exporteerMeldingen, laatsteActies } from '../kern/meldingen';
-import { db } from '../kern/systeem';
+import { meldingenDb } from '../kern/systeem';
 import type { Melding } from '../kern/typen';
 import './bugmelder.css';
 
@@ -28,7 +28,7 @@ export function BugMelder({ schermafbeelding, scherm, sluit }: { schermafbeeldin
   const [acties] = useState(laatsteActies);
 
   async function laad() {
-    setTickets((await db().meldingen.where('status').equals('open').sortBy('nummer')).reverse());
+    setTickets((await meldingenDb().meldingen.where('status').equals('open').sortBy('nummer')).reverse());
   }
   useEffect(() => {
     venster.current?.showModal();

@@ -4,10 +4,10 @@ import { noteerActie } from '../kern/meldingen';
 import { isStilGezet, spreek, stopOmroep, voorladen, zetStil } from '../kern/caller';
 import { benodigdeNamen, omroepBijStart, omroepNaBeurt, type Genoemd, type Omroep } from '../kern/omroepen';
 import { maakNamenOpAchtergrond } from '../kern/naamStem';
-import { podiumNaBeurt, type Podium } from '../kern/podium';
+import { podiumNaBeurt, telBeurt, type Podium } from '../kern/podium';
 import { bewaarLeg, laadSpel, stopSpel, volgendeLeg, werperVan, type IngevoerdeBeurt, type Spel as SpelData } from '../kern/spel';
 import { voorkeuren } from '../kern/voorkeuren';
-import { beoordeel, cijfers, minPijlen, speelLeg, type Invoer } from '../kern/x01';
+import { beoordeel, cijfers, maxPijlenOpDouble, minPijlen, speelLeg, type Invoer } from '../kern/x01';
 import { Oche } from '../oche/Oche';
 import type { Uitdrukking } from '../oche/uitdrukkingen';
 import './spel.css';
@@ -28,7 +28,7 @@ type Vraag =
   | { stap: 'pijlen'; totaal: number; min: number; index?: number }
   | { stap: 'double'; totaal: number; pijlen: number; index?: number }
   /** Beurt zonder uitgooi bij een rest van 50 of lager: hoeveel pijlen gingen er op een double? */
-  | { stap: 'dubbel'; totaal: number; tekst: string; index?: number };
+  | { stap: 'dubbel'; totaal: number; tekst: string; index?: number; max: number; speler: number; restVoor: number; bust: boolean };
 
 type Venster = null | 'pauze' | 'stoppen' | 'hulp' | 'heropen';
 
@@ -185,6 +185,12 @@ export function Spel({ id }: { id: string }) {
     if (toon) speel(toon, podium);
   }
 
+  /** Houdt de Podium-tellers kloppend als een beurt terugkomt (+1) of weggaat (-1), zonder Podium te tonen. */
+  function telUitkomst(u: (typeof huidigeStand.beurten)[number] | undefined, index: number, delta: 1 | -1) {
+    if (!u) return;
+    telBeurt({ naam: werper(u.speler, index).naam, totaal: u.totaal, bust: u.bust, uitgegooid: u.uit }, delta);
+  }
+
   /** Zet een beurt in de lijst: aan het eind, of op de plek die je bewerkt. */
   function zetBeurt(beurt: Invoer, index?: number, tekst = '') {
     setOpnieuwLijst([]);
@@ -224,6 +230,8 @@ export function Spel({ id }: { id: string }) {
       const nieuw = invoer.map((b, i) =>
         i === index ? { id: b.id, tijdstip: b.tijdstip, ...beurt } : b,
       );
+      telUitkomst(huidigeStand.beurten[index], index, -1);
+      telUitkomst(speelLeg(huidig.inst, n, nieuw, huidig.beginner).beurten[index], index, 1);
       noteerActie(`beurt ${index + 1} bewerkt: ${beurt.totaal}`);
       setBewerk(null);
       void bewaar(nieuw, undefined, tekst);
@@ -256,10 +264,12 @@ export function Spel({ id }: { id: string }) {
       return;
     }
     const tekst = oordeel.soort === 'bust' ? `Bust: ${oordeel.reden.charAt(0).toLowerCase()}${oordeel.reden.slice(1)}` : '';
-    if (huidig.inst.uit === 'double' && voor.binnen[speler] && voor.rest[speler] <= 50) {
+    const bust = oordeel.soort === 'bust';
+    const max = huidig.inst.uit === 'double' && voor.binnen[speler] ? maxPijlenOpDouble(voor.rest[speler], totaal, bust) : 0;
+    if (max > 0) {
       setVeldWaarde('');
       setMelding('');
-      setVraag({ stap: 'dubbel', totaal, tekst, index });
+      setVraag({ stap: 'dubbel', totaal, tekst, index, max, speler, restVoor: voor.rest[speler], bust });
       return;
     }
     zetBeurt({ totaal }, index, tekst);
@@ -268,7 +278,7 @@ export function Spel({ id }: { id: string }) {
   function beantwoord(cijfer: number) {
     if (!vraag) return;
     if (vraag.stap === 'dubbel') {
-      if (cijfer < 0 || cijfer > 3) return;
+      if (cijfer < 0 || cijfer > vraag.max) return;
       setVraag(null);
       zetBeurt({ totaal: vraag.totaal, pijlenOpDouble: cijfer }, vraag.index, vraag.tekst);
       return;
@@ -327,6 +337,7 @@ export function Spel({ id }: { id: string }) {
     ontwapen();
     noteerActie('beurt ongedaan gemaakt');
     slaOmroepOver();
+    telUitkomst(huidigeStand.beurten[huidigeStand.beurten.length - 1], huidigeStand.beurten.length - 1, -1);
     setOpnieuwLijst((l) => [...l, invoer[invoer.length - 1]]);
     void bewaar(invoer.slice(0, -1));
   }
@@ -338,6 +349,7 @@ export function Spel({ id }: { id: string }) {
     const beurt = opnieuwLijst[opnieuwLijst.length - 1];
     setOpnieuwLijst(opnieuwLijst.slice(0, -1));
     noteerActie('beurt opnieuw gedaan');
+    if (opnieuwBeurt) telUitkomst(opnieuwBeurt, invoer.length, 1);
     void bewaar([...invoer, beurt]);
   }
 
@@ -495,6 +507,10 @@ export function Spel({ id }: { id: string }) {
     const rest = o.soort === 'uitgooi' ? 0 : o.soort === 'score' ? was - getal : was;
     voorbeeld = { speler: sp, rest, was, soort: o.soort === 'uitgooi' ? 'uit' : o.soort, getal };
   }
+  // Terwijl Oche naar je pijlen op een double vraagt, staat op het bord al de nieuwe stand.
+  if (vraag?.stap === 'dubbel') {
+    voorbeeld = { speler: vraag.speler, rest: vraag.bust ? vraag.restVoor : vraag.restVoor - vraag.totaal, was: vraag.restVoor, soort: vraag.bust ? 'bust' : 'score', getal: vraag.totaal };
+  }
   const actiefIdx = bewerk !== null ? huidigeStand.beurten[bewerk].speler : klaar ? winnaar! : aanBeurt;
   // Bij twee spelers schuift het invoervak mee naar de actieve kant; bij meer teams staat het links.
   const vakKant = n === 1 ? 0 : n > 2 ? 0 : actiefIdx;
@@ -512,14 +528,14 @@ export function Spel({ id }: { id: string }) {
   if (omroep) ballon = omroep.regels[0];
   else if (klaar) ballon = `Game, shot and the match, ${naam(winnaar!)}!`;
   else if (invoer.length === 0) ballon = `Game on! ${aanWerper} to throw`;
-  else if (aanKanUit) ballon = `${aanWerper}, you require ${restAan}`;
+  else if (aanKanUit && vraag?.stap !== 'dubbel') ballon = `${aanWerper}, you require ${restAan}`;
   else ballon = `${aanWerper} to throw`;
   const ruststand: Uitdrukking = klaar ? 'juichend' : aanKanUit ? 'focus' : 'blij';
 
   let hulp: string;
   if (vraag?.stap === 'pijlen')
     hulp = `Toets ${vraag.min === 3 ? '3' : `${vraag.min} tot 3`}${huidig.inst.uit !== 'straight' ? ' · 0 = bust' : ''} · Esc = score opnieuw typen`;
-  else if (vraag?.stap === 'dubbel') hulp = 'Toets 0 tot 3 · Esc = score opnieuw typen';
+  else if (vraag?.stap === 'dubbel') hulp = `Toets 0 tot ${vraag.max} · Esc = score opnieuw typen`;
   else if (vraag?.stap === 'double') hulp = `Toets 1${vraag.pijlen > 1 ? ` tot ${vraag.pijlen}` : ''} · Esc = score opnieuw typen`;
   else if (terugOp) hulp = 'Backspace of Enter = ja, terugzetten · Esc = nee';
   else if (bewerk !== null) hulp = 'Typ de nieuwe score · Enter = opslaan · Esc = annuleren';
@@ -532,7 +548,7 @@ export function Spel({ id }: { id: string }) {
       : vraag?.stap === 'double'
         ? Array.from({ length: vraag.pijlen }, (_, i) => i + 1)
         : vraag?.stap === 'dubbel'
-          ? [0, 1, 2, 3]
+          ? Array.from({ length: vraag.max + 1 }, (_, i) => i)
           : [];
 
   // Beurtgeschiedenis in rondes: één rij per ronde, kolommen per speler.
@@ -747,7 +763,7 @@ export function Spel({ id }: { id: string }) {
           <div className="podium-kader">
             <Oche className="podium-oche" uitdrukking={omroep.uitdrukking} beweeg={omroep.teller} />
             <div className="podium-tekst">
-              <p className="podium-kop kop">{omroep.podium.soort === 'max' ? 'One hundred and eighty!' : 'Ton!'}</p>
+              <p className="podium-kop kop">{omroep.podium.soort === 'max' ? 'One hundred and eighty!' : omroep.podium.soort === 'hoog' ? 'Hoge ton!' : 'Ton!'}</p>
               {omroep.podium.badge && <p className="podium-badge">{omroep.podium.badge}</p>}
               <p className="podium-getal kop">{omroep.podium.getal}</p>
               <p className="podium-sub">{omroep.podium.tekst}</p>
@@ -835,7 +851,9 @@ export function Spel({ id }: { id: string }) {
                 {vraag.stap === 'pijlen'
                   ? `${naam(vraag.index === undefined ? aanBeurt : huidigeStand.beurten[vraag.index].speler)} gooide ${vraag.totaal} uit.`
                   : vraag.stap === 'dubbel'
-                    ? `${naam(vraag.index === undefined ? aanBeurt : huidigeStand.beurten[vraag.index].speler)} gooide ${vraag.totaal} met een rest van ${vraag.index === undefined ? restAan : huidigeStand.beurten[vraag.index].restVoor}.`
+                    ? vraag.bust
+                      ? `${naam(vraag.speler)} gooide ${vraag.totaal} (bust). De rest blijft ${vraag.restVoor}.`
+                      : `${naam(vraag.speler)} gooide ${vraag.totaal}: rest ${vraag.restVoor} → ${vraag.restVoor - vraag.totaal}.`
                     : `Van de ${vraag.pijlen} pijlen.`}
               </p>
               <div className="vraag-knoppen">
