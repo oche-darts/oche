@@ -44,6 +44,15 @@ export function db(): OcheDb {
   return huidigeDb;
 }
 
+let echteDb: OcheDb | null = null;
+
+/** De echte gegevens, ook als de testmodus aanstaat: meldingen horen niet bij testgegevens en mogen niet zoekraken. */
+export function meldingenDb(): OcheDb {
+  if (huidigeModus === 'echt') return db();
+  echteDb ??= new OcheDb(DB_ECHT);
+  return echteDb;
+}
+
 export function modus(): Modus {
   return huidigeModus;
 }

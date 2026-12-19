@@ -10,6 +10,23 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.002',
+    datum: '2026-12-19',
+    nieuw: [
+      'Hover op de menuschermen: het blok onder je muis wordt iets groter en feller, de andere blokken in de groep worden grijzer. Alleen met een muis en niet op het wedstrijdscherm.',
+      'Podium met drie tellers per speler: ton (100-139), hoge ton (140-177) en 180. Ton en hoge ton krijgen een Podium bij de eerste, 10e, 25e en 50e; elke 180 krijgt er nog steeds een.',
+    ],
+    verbeterd: [
+      'Oche vraagt nu ook naar je pijlen op een double als je tijdens de beurt onder de 51 komt en de laatste pijl op een double kan zijn gegooid (hooguit 2 pijlen). Bij 230 over en 180 gegooid vraagt hij niets.',
+      'Terwijl Oche naar je pijlen op een double vraagt, staat op het bord al je nieuwe score ("rest 22 → 14").',
+      'Oche staat op het startscherm zonder blauwe cirkel.',
+    ],
+    opgelost: [
+      'Een beurt ongedaan maken, opnieuw doen of bewerken draait de Podium-teller mee terug, zodat een opnieuw ingevoerde 140 weer als eerste telt.',
+      'Meldingen die je in de testmodus maakt, worden bij je echte meldingen bewaard en staan in de lijst en de export.',
+    ],
+  },
+  {
     versie: 'v.1.04.001',
     datum: '2026-12-17',
     nieuw: [

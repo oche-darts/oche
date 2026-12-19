@@ -3,7 +3,7 @@ import { VERSIE } from '../version';
 import { bestandsnaam } from './backup';
 import { download, markeerGewijzigd } from './backupDienst';
 import { nieuwId } from './db';
-import { db, leesSysteem } from './systeem';
+import { meldingenDb, leesSysteem } from './systeem';
 import type { Melding } from './typen';
 
 // Bugmelder (tab 9, Bug melden): schermafbeelding, laatste 10 acties, export voor Claude.
@@ -42,7 +42,7 @@ export async function maakSchermafbeelding(): Promise<string | undefined> {
 }
 
 export async function bewaarMelding(m: Omit<Melding, 'id' | 'nummer' | 'status' | 'versie' | 'aangemaaktOp'>) {
-  const laatste = await db().meldingen.orderBy('nummer').last();
+  const laatste = await meldingenDb().meldingen.orderBy('nummer').last();
   const melding: Melding = {
     ...m,
     id: nieuwId(),
@@ -51,19 +51,19 @@ export async function bewaarMelding(m: Omit<Melding, 'id' | 'nummer' | 'status' 
     versie: VERSIE,
     aangemaaktOp: new Date().toISOString(),
   };
-  await db().meldingen.add(melding);
+  await meldingenDb().meldingen.add(melding);
   await markeerGewijzigd();
   return melding;
 }
 
 export async function zetStatus(id: string, status: Melding['status']) {
-  await db().meldingen.update(id, { status, opgelostIn: status === 'opgelost' ? VERSIE : undefined });
+  await meldingenDb().meldingen.update(id, { status, opgelostIn: status === 'opgelost' ? VERSIE : undefined });
   await markeerGewijzigd();
 }
 
 /** Eén bestand met alle open meldingen, in de back-upmap of anders als download. */
 export async function exporteerMeldingen(): Promise<{ naam: string; aantal: number; plek: 'map' | 'download' }> {
-  const open = await db().meldingen.where('status').equals('open').sortBy('nummer');
+  const open = await meldingenDb().meldingen.where('status').equals('open').sortBy('nummer');
   const nu = new Date();
   const naam = bestandsnaam('handmatig', nu, 'echt').replace('oche-backup-handmatig-', 'oche-meldingen-');
   const tekst = JSON.stringify(

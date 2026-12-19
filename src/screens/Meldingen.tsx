@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { exporteerMeldingen, zetStatus } from '../kern/meldingen';
-import { db } from '../kern/systeem';
+import { meldingenDb } from '../kern/systeem';
 import type { Melding } from '../kern/typen';
 import '../ui/pagina.css';
 
@@ -10,7 +10,7 @@ export function Meldingen({ meldBug }: { meldBug: () => void }) {
   const [bericht, setBericht] = useState('');
 
   async function laad() {
-    setMeldingen((await db().meldingen.orderBy('nummer').reverse().toArray()) as Melding[]);
+    setMeldingen((await meldingenDb().meldingen.orderBy('nummer').reverse().toArray()) as Melding[]);
   }
   useEffect(() => {
     void laad();
