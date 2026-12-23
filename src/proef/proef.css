@@ -3,7 +3,7 @@
 .proef-titel { margin: 0; font-size: clamp(36px, 7vw, 56px); line-height: 1; }
 .proef-uitleg { margin: 0; color: var(--gedempt); line-height: 1.5; }
 .proef-lijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.proef-punt { background: var(--kaart); border: 1px solid var(--rand); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.proef-punt { background: var(--kaart); border: 1px solid var(--rand); border-radius: var(--r-zacht); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
 .proef-kop { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .proef-nummer { font-size: 28px; color: var(--amber); width: 1.2em; }
 .proef-vraag { margin: 0; font-size: 18px; font-weight: 600; flex: 1; min-width: 14em; }
