@@ -4,6 +4,7 @@ import { nieuwId } from './db';
 import { gastKleur, spelerKleuren } from './kleuren';
 import { db } from './systeem';
 import type { Beurt, Deelnemer, Leg, Speler, Wedstrijd } from './typen';
+import { beginnerVan, EEN_LEG, matchStand, type GespeeldeLeg, type MatchStand, type Vorm } from './wedstrijd';
 import { speelLeg, type Invoer, type Stand, type X01Instellingen } from './x01';
 
 export interface SpelDeelnemer {
@@ -68,6 +69,18 @@ export interface Spel {
   /** Plek in `eenheden` van wie de leg begint. */
   beginner: number;
   invoer: IngevoerdeBeurt[];
+  /** First to / Best of, met of zonder sets. */
+  vorm: Vorm;
+  /** Plek in `eenheden` van wie de wedstrijd begon (de winnaar van de bull-off). */
+  startBeginner: number;
+  /** De legs die vóór de huidige leg zijn afgerond, op volgorde. */
+  eerder: GespeeldeLeg[];
+}
+
+/** Stand van de wedstrijd, met de huidige leg erbij zodra die een winnaar heeft. */
+export function standVan(spel: Pick<Spel, 'vorm' | 'eenheden' | 'eerder' | 'leg'>, huidigeWinnaar?: number): MatchStand {
+  const gespeeld = huidigeWinnaar === undefined ? spel.eerder : [...spel.eerder, { set: spel.leg.set, leg: spel.leg.leg, winnaar: huidigeWinnaar }];
+  return matchStand(spel.vorm, spel.eenheden.length, gespeeld);
 }
 
 export const LAATSTE_X01 = 'laatsteX01';
@@ -82,13 +95,14 @@ export async function maakSpel(
   deelnemers: SpelDeelnemer[],
   beginner = 0,
   teams?: TeamKeuze[],
+  vorm: Vorm = EEN_LEG,
 ): Promise<string> {
   const nu = new Date().toISOString();
   const eenheden = bouwEenheden(deelnemers, teams);
   const wedstrijd: Wedstrijd = {
     id: nieuwId(),
     spelvorm: 'x01',
-    instellingen: { ...inst, format: 'leg', legs: 1 },
+    instellingen: { ...inst, vorm, startBeginner: beginner },
     deelnemers: deelnemers.map((d): Deelnemer => {
       const teamId = teams?.find((t) => t.leden.includes(d.id))?.id;
       return d.soort === 'speler' ? { soort: 'speler', spelerId: d.id, teamId } : { soort: 'gast', naam: d.naam, teamId };
@@ -112,7 +126,9 @@ export async function maakSpel(
 export async function laadSpel(wedstrijdId: string): Promise<Spel | undefined> {
   const wedstrijd = await db().wedstrijden.get(wedstrijdId);
   if (!wedstrijd) return undefined;
-  const leg = (await db().legs.where('wedstrijd').equals(wedstrijdId).first())!;
+  const alleLegs = (await db().legs.where('wedstrijd').equals(wedstrijdId).toArray()).sort((a, b) => a.start.localeCompare(b.start) || a.set - b.set || a.leg - b.leg);
+  const leg = alleLegs[alleLegs.length - 1];
+  const vorm = (wedstrijd.instellingen.vorm as Vorm | undefined) ?? EEN_LEG;
   const { start, in: inRegel, uit } = wedstrijd.instellingen as unknown as X01Instellingen;
   const gastIds = (wedstrijd.instellingen.gastIds as (string | null)[] | undefined) ?? [];
   const spelers = await db().spelers.bulkGet(wedstrijd.deelnemers.map((d) => d.spelerId ?? ''));
@@ -133,12 +149,18 @@ export async function laadSpel(wedstrijdId: string): Promise<Spel | undefined> {
   const teams = wedstrijd.instellingen.teams as TeamKeuze[] | undefined;
   const eenheden = bouwEenheden(deelnemers, teams);
   const beurten = await db().beurten.where('[leg+volgnummer]').between([leg.id, 0], [leg.id, Infinity]).toArray();
+  const eerder = gespeeldeLegs(alleLegs.slice(0, -1), eenheden);
+  const eersteBeginner = alleLegs[0].beginner;
+  const startBeginner = (wedstrijd.instellingen.startBeginner as number | undefined) ?? Math.max(0, eenheden.findIndex((e) => e.id === eersteBeginner));
   return {
     wedstrijd,
     leg,
     inst: { start, in: inRegel, uit },
     deelnemers,
     eenheden,
+    vorm,
+    startBeginner,
+    eerder,
     beginner: Math.max(0, eenheden.findIndex((e) => e.id === leg.beginner)),
     invoer: beurten.map((b) => ({
       id: b.id,
@@ -149,6 +171,14 @@ export async function laadSpel(wedstrijdId: string): Promise<Spel | undefined> {
       pijlenOpDouble: b.pijlenOpDouble,
     })),
   };
+}
+
+/** De afgeronde legs (met winnaar) als plek in de eenheden. */
+function gespeeldeLegs(legs: Leg[], eenheden: Eenheid[]): GespeeldeLeg[] {
+  return legs
+    .filter((l) => l.winnaar !== undefined)
+    .map((l) => ({ set: l.set, leg: l.leg, winnaar: eenheden.findIndex((e) => e.id === l.winnaar) }))
+    .filter((l) => l.winnaar >= 0);
 }
 
 /** Schrijft alle beurten van de leg opnieuw weg (na invoer, herstel of bewerking). */
@@ -173,11 +203,19 @@ export async function bewaarLeg(spel: Spel, invoer: IngevoerdeBeurt[]): Promise<
   }));
   const winnaar = stand.winnaar === undefined ? undefined : spel.eenheden[stand.winnaar].id;
   const einde = winnaar ? new Date().toISOString() : undefined;
+  // De wedstrijd is pas klaar als de vorm (First to / Best of, met sets) bereikt is, niet na elke leg.
+  const wedstrijdStand = standVan(spel, stand.winnaar);
+  const wedstrijdWinnaar = wedstrijdStand.winnaar === undefined ? undefined : spel.eenheden[wedstrijdStand.winnaar].id;
+  const wedstrijdEinde = wedstrijdWinnaar ? einde : undefined;
   await db().transaction('rw', db().beurten, db().legs, db().wedstrijden, async () => {
     await db().beurten.where('[leg+volgnummer]').between([spel.leg.id, 0], [spel.leg.id, Infinity]).delete();
     await db().beurten.bulkAdd(beurten);
     await db().legs.update(spel.leg.id, { winnaar, einde });
-    await db().wedstrijden.update(spel.wedstrijd.id, { winnaar, einde, status: winnaar ? 'klaar' : 'bezig' });
+    await db().wedstrijden.update(spel.wedstrijd.id, {
+      winnaar: wedstrijdWinnaar,
+      einde: wedstrijdEinde,
+      status: wedstrijdWinnaar ? 'klaar' : 'bezig',
+    });
   });
   void markeerGewijzigd();
   return stand;
@@ -189,10 +227,29 @@ export async function stopSpel(spel: Spel) {
   void markeerGewijzigd();
 }
 
-/** Nieuwe leg met dezelfde spelers en regels; de beginner schuift één plek door. */
+/** Volgende leg in dezelfde wedstrijd: de beginner wisselt, bij sets ook per set (tab 2, Wie begint). Geeft het id van de wedstrijd terug. */
 export async function volgendeLeg(spel: Spel): Promise<string> {
+  // De stand komt uit de opslag, niet uit `spel`: de leg die net is afgerond staat daar al met zijn winnaar.
+  const alle = (await db().legs.where('wedstrijd').equals(spel.wedstrijd.id).toArray()).sort((a, b) => a.start.localeCompare(b.start) || a.set - b.set || a.leg - b.leg);
+  const stand = matchStand(spel.vorm, spel.eenheden.length, gespeeldeLegs(alle, spel.eenheden));
+  const begin = beginnerVan(spel.startBeginner, spel.eenheden.length, stand.set, stand.leg);
+  const leg: Leg = {
+    id: nieuwId(),
+    wedstrijd: spel.wedstrijd.id,
+    set: stand.set,
+    leg: stand.leg,
+    beginner: spel.eenheden[begin].id,
+    start: new Date().toISOString(),
+  };
+  await db().legs.add(leg);
+  void markeerGewijzigd();
+  return spel.wedstrijd.id;
+}
+
+/** Revanche: een nieuwe wedstrijd met dezelfde spelers en regels; de andere speler begint. */
+export async function revanche(spel: Spel): Promise<string> {
   const teams = spel.eenheden.some((e) => e.team)
     ? spel.eenheden.map((e): TeamKeuze => ({ id: e.id, naam: e.naam, leden: e.leden.map((i) => spel.deelnemers[i].id) }))
     : undefined;
-  return maakSpel(spel.inst, spel.deelnemers, (spel.beginner + 1) % spel.eenheden.length, teams);
+  return maakSpel(spel.inst, spel.deelnemers, (spel.startBeginner + 1) % spel.eenheden.length, teams, spel.vorm);
 }

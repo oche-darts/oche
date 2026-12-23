@@ -43,7 +43,7 @@ export function Spelkeuze() {
     }
     setBezig(true);
     const teams: TeamKeuze[] | undefined = laatste.teams?.map((t) => ({ ...t, id: `team-${nieuwId()}` }));
-    const id = await maakSpel(laatste.inst, laatste.deelnemers, 0, teams);
+    const id = await maakSpel(laatste.inst, laatste.deelnemers, 0, teams, laatste.vorm);
     wisConcept();
     window.location.hash = `#/spel/${id}`;
   }
