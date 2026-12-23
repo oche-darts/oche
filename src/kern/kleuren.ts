@@ -41,3 +41,17 @@ export function gastKleur(deelnemers: { id: string; soort: string }[], id: strin
   const idx = deelnemers.filter((d) => d.soort === 'gast').findIndex((d) => d.id === id);
   return kleurHex(undefined, 3 + Math.max(0, idx));
 }
+
+/**
+ * Kleur per speler of team in een spel: de eigen profielkleur van de speler; heeft een ander team of een andere speler al dezelfde kleur
+ * (of heeft het een team of gast zonder kleur), dan de eerste kleur uit het palet die nog vrij is.
+ */
+export function eenheidKleuren(eenheden: { team: boolean; leden: number[] }[], deelnemers: { kleur?: string }[]): string[] {
+  const gebruikt = new Set<string>();
+  return eenheden.map((e, i) => {
+    let hex = e.team ? undefined : deelnemers[e.leden[0]]?.kleur;
+    if (!hex || gebruikt.has(hex)) hex = KLEUREN.map((k) => k.hex).find((h) => !gebruikt.has(h)) ?? KLEUREN[i % KLEUREN.length].hex;
+    gebruikt.add(hex);
+    return hex;
+  });
+}

@@ -172,11 +172,13 @@ export interface Melding {
   soort: 'bug' | 'fout getal' | 'scherm' | 'crasht' | 'idee';
   ernst: 'blokkeert' | 'hinderlijk' | 'klein';
   wanneer: 'net nu' | 'al vaker';
-  status: 'open' | 'opgelost';
+  status: 'open' | 'geëxporteerd' | 'opgelost';
   versie: string;
   scherm: string;
   acties: string[];
   schermafbeelding?: string;
   aangemaaktOp: string;
   opgelostIn?: string;
+  /** Wanneer dit ticket is geëxporteerd; daarna staat het niet meer in de lijst en niet meer in de volgende export. */
+  geexporteerdOp?: string;
 }

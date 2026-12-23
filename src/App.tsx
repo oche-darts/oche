@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { bijOpstarten } from './kern/backupDienst';
 import { maakSchermafbeelding, startActielog, noteerActie } from './kern/meldingen';
+import { ruimOudeMeldingenOp } from './kern/meldingen';
 import { db, modus, startOpslag } from './kern/systeem';
 import { maakTestgegevens } from './kern/testdata';
 import { laadVoorkeuren } from './kern/voorkeuren';
@@ -20,6 +21,7 @@ function huidigeRoute() {
 
 async function opstarten() {
   await startOpslag();
+  await ruimOudeMeldingenOp();
   if (modus() === 'test' && (await db().spelers.count()) === 0) await maakTestgegevens(db());
   // v.1.02.002: testspeler Test Tim heet voortaan Test Din.
   if (modus() === 'test') await db().spelers.where('naam').equals('Test Tim').modify({ naam: 'Test Din' });

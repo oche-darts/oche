@@ -4,10 +4,11 @@ import { noteerActie } from '../kern/meldingen';
 import { isStilGezet, spreek, stopOmroep, voorladen, zetStil } from '../kern/caller';
 import { benodigdeNamen, omroepBijStart, omroepNaBeurt, type Genoemd, type Omroep } from '../kern/omroepen';
 import { maakNamenOpAchtergrond } from '../kern/naamStem';
-import { podiumNaBeurt, telBeurt, type Podium } from '../kern/podium';
+import { podiumNaBeurt, telBeurt, wisSessieTellers, type Podium } from '../kern/podium';
 import { bewaarLeg, laadSpel, stopSpel, volgendeLeg, werperVan, type IngevoerdeBeurt, type Spel as SpelData } from '../kern/spel';
 import { useSchermAan } from '../kern/schermAan';
 import { voorkeuren } from '../kern/voorkeuren';
+import { eenheidKleuren } from '../kern/kleuren';
 import { beoordeel, cijfers, maxPijlenOpDouble, minPijlen, speelLeg, type Invoer } from '../kern/x01';
 import { Oche } from '../oche/Oche';
 import type { Uitdrukking } from '../oche/uitdrukkingen';
@@ -15,7 +16,6 @@ import './spel.css';
 
 // X01-wedstrijdscherm volgens ontwerp D3 (tab 7), invoer per beurt (tab 3).
 
-const KLEUREN = ['var(--speler1)', 'var(--speler2)', 'var(--speler3)', 'var(--speler4)'];
 const WISSEL_MS = 900;
 /** Een kort Podium (180 of mijlpaal-ton) sluit vanzelf na 2,5 seconde. */
 const PODIUM_MS = 2500;
@@ -26,10 +26,10 @@ function getal(x: number | undefined) {
 
 /** Vraag na een uitgooi: eerst het aantal pijlen, dan de pijlen op een double (tab 3). */
 type Vraag =
-  | { stap: 'pijlen'; totaal: number; min: number; index?: number }
+  | { stap: 'pijlen'; totaal: number; min: number; index?: number; speler: number; restVoor: number }
   | { stap: 'double'; totaal: number; pijlen: number; index?: number }
   /** Beurt zonder uitgooi bij een rest van 50 of lager: hoeveel pijlen gingen er op een double? */
-  | { stap: 'dubbel'; totaal: number; tekst: string; index?: number; max: number; speler: number; restVoor: number; bust: boolean };
+  | { stap: 'dubbel'; totaal: number; tekst: string; index?: number; max: number; speler: number; restVoor: number; bust: boolean; uitBust?: boolean };
 
 type Venster = null | 'pauze' | 'stoppen' | 'hulp' | 'heropen';
 
@@ -121,6 +121,17 @@ export function Spel({ id }: { id: string }) {
     [spel, invoer],
   );
 
+  // De Podium-tellers gelden per wedstrijd: bij het openen van een spel tellen we de beurten die er al in staan opnieuw mee.
+  useEffect(() => {
+    wisSessieTellers();
+    if (!spel) return;
+    const al = speelLeg(spel.inst, spel.eenheden.length, spel.invoer, spel.beginner);
+    al.beurten.forEach((b, i) => {
+      const d = spel.deelnemers[werperVan(spel.eenheden[b.speler], i, spel.eenheden.length)];
+      telBeurt({ naam: d.naam, totaal: b.totaal, bust: b.bust, uitgegooid: b.uit }, 1);
+    });
+  }, [spel]);
+
   const focus = useCallback(() => window.setTimeout(() => veld.current?.focus(), 0), []);
   useEffect(() => {
     if (!venster) focus();
@@ -138,6 +149,8 @@ export function Spel({ id }: { id: string }) {
   const huidig = spel;
   const huidigeStand = stand;
   const n = huidig.eenheden.length;
+  /** Kleur per speler of team: de profielkleur, zodat Bas altijd dezelfde kleur heeft. */
+  const kleuren = eenheidKleuren(huidig.eenheden, huidig.deelnemers);
   const winnaar = huidigeStand.winnaar;
   const klaar = winnaar !== undefined;
   const aanBeurt = huidigeStand.aanBeurt;
@@ -263,7 +276,7 @@ export function Spel({ id }: { id: string }) {
       setVeldWaarde('');
       setMelding('');
       if (oordeel.minPijlen === 3 && huidig.inst.uit === 'straight') zetBeurt({ totaal, pijlen: 3 }, index);
-      else setVraag({ stap: 'pijlen', totaal, min: oordeel.minPijlen, index });
+      else setVraag({ stap: 'pijlen', totaal, min: oordeel.minPijlen, index, speler, restVoor: voor.rest[speler] });
       return;
     }
     const tekst = oordeel.soort === 'bust' ? `Bust: ${oordeel.reden.charAt(0).toLowerCase()}${oordeel.reden.slice(1)}` : '';
@@ -281,15 +294,19 @@ export function Spel({ id }: { id: string }) {
   function beantwoord(cijfer: number) {
     if (!vraag) return;
     if (vraag.stap === 'dubbel') {
-      if (cijfer < 0 || cijfer > vraag.max) return;
+      if (cijfer < (vraag.uitBust ? 1 : 0) || cijfer > vraag.max) return;
       setVraag(null);
+      if (vraag.uitBust) {
+        zetBeurt({ totaal: vraag.totaal, uitgegooid: false, pijlenOpDouble: cijfer }, vraag.index, vraag.tekst);
+        return;
+      }
       zetBeurt({ totaal: vraag.totaal, pijlenOpDouble: cijfer }, vraag.index, vraag.tekst);
       return;
     }
     if (vraag.stap === 'pijlen') {
       if (cijfer === 0 && huidig.inst.uit !== 'straight') {
-        setVraag(null);
-        zetBeurt({ totaal: vraag.totaal, uitgegooid: false, pijlenOpDouble: 1 }, vraag.index, 'Bust: niet op een double geëindigd.');
+        // De rest was met deze score precies uit te gooien, maar de laatste pijl ging niet op een double: vraag hoeveel pijlen op een double gingen.
+        setVraag({ stap: 'dubbel', totaal: vraag.totaal, tekst: 'Bust: niet op een double geëindigd.', index: vraag.index, max: 3, speler: vraag.speler, restVoor: vraag.restVoor, bust: true, uitBust: true });
         return;
       }
       if (cijfer < vraag.min || cijfer > 3) return;
@@ -538,7 +555,7 @@ export function Spel({ id }: { id: string }) {
   let hulp: string;
   if (vraag?.stap === 'pijlen')
     hulp = `Toets ${vraag.min === 3 ? '3' : `${vraag.min} tot 3`}${huidig.inst.uit !== 'straight' ? ' · 0 = bust' : ''} · Esc = score opnieuw typen`;
-  else if (vraag?.stap === 'dubbel') hulp = `Toets 0 tot ${vraag.max} · Esc = score opnieuw typen`;
+  else if (vraag?.stap === 'dubbel') hulp = `Toets ${vraag.uitBust ? 1 : 0} tot ${vraag.max} · Esc = score opnieuw typen`;
   else if (vraag?.stap === 'double') hulp = `Toets 1${vraag.pijlen > 1 ? ` tot ${vraag.pijlen}` : ''} · Esc = score opnieuw typen`;
   else if (terugOp) hulp = 'Backspace of Enter = ja, terugzetten · Esc = nee';
   else if (bewerk !== null) hulp = 'Typ de nieuwe score · Enter = opslaan · Esc = annuleren';
@@ -551,16 +568,17 @@ export function Spel({ id }: { id: string }) {
       : vraag?.stap === 'double'
         ? Array.from({ length: vraag.pijlen }, (_, i) => i + 1)
         : vraag?.stap === 'dubbel'
-          ? Array.from({ length: vraag.max + 1 }, (_, i) => i)
+          ? Array.from({ length: vraag.max + 1 }, (_, i) => i).filter((i) => i >= (vraag.uitBust ? 1 : 0))
           : [];
 
   // Beurtgeschiedenis in rondes: één rij per ronde, kolommen per speler.
   const rondes: { index: number; beurt: (typeof huidigeStand.beurten)[number] }[][] = [];
   huidigeStand.beurten.forEach((b, index) => {
     const ronde = Math.floor(index / n);
-    (rondes[ronde] ??= [])[(b.speler - huidig.beginner + n) % n] = { index, beurt: b };
+    (rondes[ronde] ??= [])[b.speler] = { index, beurt: b };
   });
-  const kolomVolgorde = Array.from({ length: n }, (_, i) => (huidig.beginner + i) % n);
+  // De kolommen staan vast in de volgorde van de kaarten (Bas links, Din rechts), ook als Din begint.
+  const kolomVolgorde = Array.from({ length: n }, (_, i) => i);
 
   const leg = klaar ? cijfers(huidigeStand, winnaar!) : undefined;
 
@@ -570,7 +588,7 @@ export function Spel({ id }: { id: string }) {
         X01 {huidig.inst.start}: {huidig.eenheden.map((d) => d.naam).join(' tegen ')}
       </h1>
 
-      <Strook spel={huidig} namen klasse="strook-boven" />
+      <Strook spel={huidig} kleuren={kleuren} namen klasse="strook-boven" />
 
       <div className="spel-kaarten">
         {huidig.eenheden.map((d, s) => {
@@ -580,13 +598,13 @@ export function Spel({ id }: { id: string }) {
             { naam: 'Gem.', waarde: getal(c.gemiddelde) },
             { naam: 'First-9', waarde: getal(c.first9) },
             { naam: 'Checkout', waarde: c.dubbelPijlen ? `${c.uitgooien}/${c.dubbelPijlen} · ${Math.round((c.uitgooien / c.dubbelPijlen) * 100)}%` : '–' },
-            { naam: 'Hoogste', waarde: c.hoogste === undefined ? '–' : String(c.hoogste) },
+            { naam: 'Hoogste', waarde: c.hoogste === undefined ? '–' : c.hoogste > 0 && c.hoogsteKeer > 1 ? `${c.hoogste} ×${c.hoogsteKeer}` : String(c.hoogste) },
           ];
           return (
             <section
               key={d.id}
               className={`kaart ${actief || (klaar && s === winnaar) ? 'kaart-actief' : 'kaart-wacht'} ${omroep?.podium ? 'kaart-wissel' : ''}`}
-              style={{ ['--kleur' as string]: KLEUREN[s], order: n > 2 ? s : s === 0 ? 0 : 2, flexGrow: groei(s) }}
+              style={{ ['--kleur' as string]: kleuren[s], order: n > 2 ? s : s === 0 ? 0 : 2, flexGrow: groei(s) }}
               aria-label={`${d.naam}, rest ${huidigeStand.rest[s]}`}
             >
               {(actief || (klaar && s === winnaar)) && <Dartbord />}
@@ -640,15 +658,22 @@ export function Spel({ id }: { id: string }) {
         })}
 
         <aside className="midden" style={{ order: n > 2 ? n : 1 }}>
-          <Strook spel={huidig} klasse="strook-midden" />
+          <Strook spel={huidig} kleuren={kleuren} klasse="strook-midden" />
           <span className="kop midden-kop">Beurten</span>
           <div className="beurten-schuif">
             <table className="beurten">
               <thead>
                 <tr>
                   {kolomVolgorde.map((s) => (
-                    <th key={s} colSpan={2} className="beurten-naam" style={{ color: KLEUREN[s] }}>
+                    <th key={s} colSpan={2} className="beurten-naam" style={{ color: kleuren[s] }}>
                       {naam(s)}
+                    </th>
+                  ))}
+                </tr>
+                <tr className="beurten-pijlen">
+                  {kolomVolgorde.map((s) => (
+                    <th key={s} colSpan={2} scope="col">
+                      {cijfers(huidigeStand, s).pijlen} pijlen
                     </th>
                   ))}
                 </tr>
@@ -785,7 +810,7 @@ export function Spel({ id }: { id: string }) {
           >
             <div
               className={`invoer-vak ${bewerk !== null ? 'invoer-vak-bewerk' : ''} ${terugOp ? 'invoer-vak-terug' : ''}`}
-              style={{ ['--kleur' as string]: KLEUREN[actiefIdx] }}
+              style={{ ['--kleur' as string]: kleuren[actiefIdx] }}
             >
               <div className="invoer-tekst">
                 <label className="kop invoer-label" htmlFor="score">
@@ -855,7 +880,9 @@ export function Spel({ id }: { id: string }) {
                   ? `${naam(vraag.index === undefined ? aanBeurt : huidigeStand.beurten[vraag.index].speler)} gooide ${vraag.totaal} uit.`
                   : vraag.stap === 'dubbel'
                     ? vraag.bust
-                      ? `${naam(vraag.speler)} gooide ${vraag.totaal} (bust). De rest blijft ${vraag.restVoor}.`
+                      ? vraag.uitBust
+                        ? `${naam(vraag.speler)} gooide ${vraag.totaal}, maar eindigde niet op een double: bust. De rest blijft ${vraag.restVoor}.`
+                        : `${naam(vraag.speler)} gooide ${vraag.totaal} (bust). De rest blijft ${vraag.restVoor}.`
                       : `${naam(vraag.speler)} gooide ${vraag.totaal}: rest ${vraag.restVoor} → ${vraag.restVoor - vraag.totaal}.`
                     : `Van de ${vraag.pijlen} pijlen.`}
               </p>
@@ -1024,14 +1051,14 @@ export function Spel({ id }: { id: string }) {
   );
 }
 
-function Strook({ spel, namen = false, klasse }: { spel: SpelData; namen?: boolean; klasse: string }) {
+function Strook({ spel, kleuren, namen = false, klasse }: { spel: SpelData; kleuren: string[]; namen?: boolean; klasse: string }) {
   const regels = `${spel.inst.in === 'straight' ? '' : spel.inst.in === 'double' ? 'DI · ' : 'MI · '}${
     spel.inst.uit === 'straight' ? 'SO' : spel.inst.uit === 'double' ? 'DO' : 'MO'
   }`;
   const [a, ...rest] = spel.eenheden;
   return (
     <div className={`strook ${klasse}`} aria-hidden="true">
-      <span className="strook-kleur" style={{ background: KLEUREN[0] }} />
+      <span className="strook-kleur" style={{ background: kleuren[0] }} />
       <span className="strook-vak">{namen && <span className="kop strook-naam">{a.naam}</span>}</span>
       <span className="strook-leg kop">
         {spel.inst.start} · {regels}
@@ -1039,7 +1066,7 @@ function Strook({ spel, namen = false, klasse }: { spel: SpelData; namen?: boole
       <span className="strook-vak strook-rechts">
         {namen && rest.length > 0 && <span className="kop strook-naam strook-naam-uit">{rest.map((e) => e.naam).join(' · ')}</span>}
       </span>
-      {rest.length > 0 && <span className="strook-kleur" style={{ background: KLEUREN[1] }} />}
+      {rest.length > 0 && <span className="strook-kleur" style={{ background: kleuren[1] }} />}
     </div>
   );
 }

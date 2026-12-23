@@ -368,3 +368,6 @@
 .pauze-rood-vol { background: #ff5a5f; border-color: #ff5a5f; color: #0b0f1a; }
 .pauze-hint { margin: 2px 0 0; color: var(--gedempt); font-size: 13px; }
 .geen-animaties .podium-kort { animation: none; }
+
+/* Aantal gegooide pijlen per speler, onder de naam in de beurtentabel. */
+.beurten-pijlen th { font-size: 13px; font-weight: 600; color: var(--gedempt, #a7b0c2); padding-bottom: 6px; letter-spacing: 0.5px; }

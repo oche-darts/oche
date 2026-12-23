@@ -49,7 +49,8 @@ export function BugMelder({ schermafbeelding, scherm, sluit }: { schermafbeeldin
   async function exporteer() {
     try {
       const u = await exporteerMeldingen();
-      setBericht(u.plek === 'map' ? `${u.aantal} tickets staan in ${u.naam} in je back-upmap. Voeg dat bestand toe aan de chat met Claude.` : `${u.aantal} tickets zijn gedownload als ${u.naam}. Voeg dat bestand toe aan de chat met Claude.`);
+      await laad();
+      setBericht(u.plek === 'map' ? `${u.aantal} tickets staan in ${u.naam} in je back-upmap. Voeg dat bestand toe aan de chat met Claude. De tickets staan niet meer in de lijst.` : `${u.aantal} tickets zijn gedownload als ${u.naam}. Voeg dat bestand toe aan de chat met Claude. De tickets staan niet meer in de lijst.`);
     } catch (e) {
       setBericht(`Exporteren lukte niet: ${(e as Error).message}`);
     }
@@ -147,7 +148,7 @@ export function BugMelder({ schermafbeelding, scherm, sluit }: { schermafbeeldin
           <button type="button" className="ok bm-export" disabled={tickets.length === 0} onClick={() => void exporteer()}>
             Exporteer voor Claude ({tickets.length})
           </button>
-          <small className="os-hint" role="status">{bericht || 'Tickets blijven op dit apparaat tot je ze exporteert.'}</small>
+          <small className="os-hint" role="status">{bericht || 'Tickets blijven op dit apparaat tot je ze exporteert; daarna verdwijnen ze uit de lijst.'}</small>
           <a className="os-hint" href="#/meldingen" onClick={sluitEnMeld}>Alle meldingen bekijken</a>
         </aside>
       </div>

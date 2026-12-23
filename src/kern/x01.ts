@@ -206,6 +206,8 @@ export interface Cijfers {
   gemiddelde?: number;
   first9?: number;
   hoogste?: number;
+  /** Hoe vaak de speler zijn hoogste score gooide (1 als hij hem maar één keer gooide). */
+  hoogsteKeer: number;
   uitgooien: number;
   kansen: number;
   pijlen: number;
@@ -223,6 +225,7 @@ export function cijfers(stand: Stand, speler: number): Cijfers {
     gemiddelde: pijlen ? (punten / pijlen) * 3 : undefined,
     first9: pijlen9 ? (eerste.reduce((t, b) => t + b.telt, 0) / pijlen9) * 3 : undefined,
     hoogste: eigen.length ? Math.max(...eigen.map((b) => b.telt)) : undefined,
+    hoogsteKeer: eigen.length ? eigen.filter((b) => b.telt === Math.max(...eigen.map((x) => x.telt))).length : 0,
     uitgooien: eigen.filter((b) => b.uit).length,
     kansen: eigen.filter((b) => b.kans).length,
     pijlen,
