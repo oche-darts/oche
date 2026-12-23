@@ -371,3 +371,54 @@
 
 /* Aantal gegooide pijlen per speler, onder de naam in de beurtentabel. */
 .beurten-pijlen th { font-size: 13px; font-weight: 600; color: var(--gedempt, #a7b0c2); padding-bottom: 6px; letter-spacing: 0.5px; }
+
+/* ---------- Leg-overzicht (stap 4, ontwerp 12) ---------- */
+.kaart-legs { display: block; font-family: var(--tekstletter); font-style: normal; text-transform: none; font-weight: 600; font-size: 0.5em; color: var(--gedempt); letter-spacing: 0.02em; }
+.podium-stand { font-size: max(20px, 4vh); color: var(--amber); }
+.lo { width: min(1040px, 94vw); max-height: 94dvh; overflow: auto; display: flex; flex-direction: column; gap: 16px; padding: 22px 26px; border-radius: 14px; background: #0f1626; border: 1px solid rgba(255, 255, 255, 0.12); animation: podium-in 0.22s ease-out; }
+.lo-kop { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.lo-oche { width: 84px; height: 84px; flex-shrink: 0; }
+.lo-titel { margin: 0; font-size: 34px; line-height: 1.05; color: var(--amber); }
+.lo-sub { margin: 4px 0 0; color: var(--gedempt); font-size: 16px; }
+.lo-stand { display: flex; gap: 10px; margin: 0 0 0 auto; padding: 0; list-style: none; flex-wrap: wrap; }
+.lo-pil { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border-radius: 999px; background: #070b14; border: 1px solid rgba(255, 255, 255, 0.14); }
+.lo-pil-win { border-color: var(--kleur); }
+.lo-punt { width: 12px; height: 12px; border-radius: 50%; background: var(--kleur); display: inline-block; flex-shrink: 0; }
+.lo-pil-naam { font-weight: 600; }
+.lo-pil-getal { font-size: 28px; line-height: 1; }
+.lo-pil-legs { color: var(--gedempt); }
+.lo-midden { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1.4fr); gap: 22px; align-items: start; }
+.lo-cijfers { display: flex; flex-direction: column; gap: 14px; }
+.lo-rij { display: grid; gap: 6px; }
+.lo-rij-naam { font-size: 17px; color: var(--gedempt); text-transform: uppercase; letter-spacing: 0.06em; }
+.lo-balk { position: relative; display: flex; align-items: center; min-height: 40px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
+.lo-balk-vul { position: absolute; inset: 0 auto 0 0; background: var(--kleur); opacity: 0.32; }
+.lo-balk-beste .lo-balk-vul { opacity: 0.95; }
+.lo-balk-tekst { position: relative; padding: 0 12px; font-size: 24px; color: #fff; opacity: 0.6; }
+.lo-balk-beste .lo-balk-tekst { opacity: 1; }
+.lo-blad { max-height: 340px; overflow: auto; border-radius: 8px; background: #070b14; padding: 6px 8px; font-size: 14px; }
+.lo-blad table { width: 100%; border-collapse: collapse; }
+.lo-blad th { position: sticky; top: 0; background: #070b14; text-align: left; padding: 4px 6px; font-size: 13px; }
+.lo-blad td { padding: 2px 6px; text-align: right; }
+.lo-blad .lo-rest { color: var(--gedempt); }
+.lo-hoogste { color: var(--amber); font-weight: 700; }
+.lo-bust { color: #ff7a7a; text-decoration: line-through; }
+.lo-voet { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.lo-hint { margin: 0 0 0 auto; color: var(--gedempt); font-size: 14px; }
+.lo-verder { display: inline-flex; align-items: stretch; border: 0; padding: 0; border-radius: 10px; overflow: hidden; cursor: pointer; font: inherit; color: #fff; min-height: 56px; }
+.lo-verder-tekst { display: flex; align-items: center; padding: 0 22px; background: var(--blauw, #4c8dff); font-size: 22px; }
+.lo-verder-begin { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 20px 0 36px; background: color-mix(in srgb, var(--kleur) 28%, #0b0f1a); border-left: 0; font-weight: 600; }
+.lo-verder-pijl { position: absolute; left: 0; top: 0; bottom: 0; width: 22px; background: var(--blauw, #4c8dff); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.lo-verder-uit { --kleur: var(--amber); padding-left: 20px; }
+.lo-verder:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .lo { padding: 16px; }
+  .lo-titel { font-size: 26px; }
+  .lo-stand { margin-left: 0; width: 100%; }
+  .lo-midden { grid-template-columns: 1fr; }
+  .lo-voet { position: sticky; bottom: 0; background: #0f1626; padding-top: 8px; }
+  .lo-hint { display: none; }
+  .lo-verder { width: 100%; }
+  .lo-verder-tekst { flex: 1; justify-content: center; }
+}
+.minder-beweging .lo, .geen-animaties .lo { animation: none; }

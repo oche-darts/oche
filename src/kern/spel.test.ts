@@ -41,6 +41,9 @@ describe('teamspel in de opslag', () => {
 
   it('laat bij een nieuwe leg het andere team beginnen en houdt de teams', async () => {
     const id = await maakSpel({ start: 301, in: 'straight', uit: 'double' }, deelnemers, 0, teams);
+    const eerste = (await laadSpel(id))!;
+    // Rood wint de eerste leg met 301 in één keer (180 + 121 uitgooi, andere team gooit 0).
+    await bewaarLeg(eerste, [180, 0, 0, 0, 121].map((totaal, i) => ({ id: `u${i}`, tijdstip: new Date().toISOString(), totaal, ...(i === 4 ? { uitgegooid: true, pijlen: 3, pijlenOpDouble: 1 } : {}) })));
     const volgende = (await laadSpel(await volgendeLeg((await laadSpel(id))!)))!;
     expect(volgende.beginner).toBe(1);
     expect(volgende.eenheden.map((e) => e.naam)).toEqual(['Team Rood', 'Team Blauw']);
@@ -50,5 +53,37 @@ describe('teamspel in de opslag', () => {
     const id = await maakSpel({ start: 501, in: 'straight', uit: 'double' }, deelnemers.slice(0, 2));
     const spel = (await laadSpel(id))!;
     expect(spel.eenheden.map((e) => e.naam)).toEqual(['Bas', 'Din']);
+  });
+
+  it('speelt First to 2 in één wedstrijd: de wedstrijd is pas klaar na de tweede leg', async () => {
+    const twee = deelnemers.slice(0, 2);
+    const id = await maakSpel({ start: 101, in: 'straight', uit: 'double' }, twee, 0, undefined, { formaat: 'first', legs: 2 });
+    const tijd = new Date().toISOString();
+    // Bas (rest 101) wint met 60 + 41 uit; Din gooit 0. Per beurt: Bas, Din, Bas.
+    const winst = [60, 0, 41].map((totaal, i) => ({ id: `w${i}`, tijdstip: tijd, totaal, ...(i === 2 ? { uitgegooid: true, pijlen: 3, pijlenOpDouble: 1 } : {}) }));
+
+    const leg1 = (await laadSpel(id))!;
+    await bewaarLeg(leg1, winst);
+    expect((await db().wedstrijden.get(id))!.status).toBe('bezig');
+
+    await volgendeLeg((await laadSpel(id))!);
+    const leg2 = (await laadSpel(id))!;
+    expect(leg2.leg.leg).toBe(2);
+    expect(leg2.beginner).toBe(1);
+    expect(leg2.eerder).toEqual([{ set: 1, leg: 1, winnaar: 0 }]);
+    expect(leg2.vorm).toEqual({ formaat: 'first', legs: 2 });
+
+    // Din begint leg 2 en gooit 60, Bas 0, Din 41 uit: 1-1. Daarna beslist leg 3.
+    await bewaarLeg(leg2, winst.map((b, i) => ({ ...b, id: `x${i}` })));
+    expect((await db().wedstrijden.get(id))!.status).toBe('bezig');
+    await volgendeLeg((await laadSpel(id))!);
+    const leg3 = (await laadSpel(id))!;
+    expect(leg3.leg.leg).toBe(3);
+    expect(leg3.beginner).toBe(0);
+    await bewaarLeg(leg3, winst.map((b, i) => ({ ...b, id: `y${i}` })));
+    const klaar = (await db().wedstrijden.get(id))!;
+    expect(klaar.status).toBe('klaar');
+    expect(klaar.winnaar).toBe('gast-Bas');
+    expect(await db().legs.where('wedstrijd').equals(id).count()).toBe(3);
   });
 });

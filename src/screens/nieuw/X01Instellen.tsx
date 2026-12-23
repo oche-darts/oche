@@ -4,13 +4,14 @@ import { nieuwId } from '../../kern/db';
 import { gastKleur, initialen, KLEUREN, spelerKleuren } from '../../kern/kleuren';
 import { actieveSpelers, maakSpel, type TeamKeuze } from '../../kern/spel';
 import type { Speler } from '../../kern/typen';
+import { nodig, vormTekst, type Telling, type Vorm } from '../../kern/wedstrijd';
 import { REGEL_NAMEN, type Regel } from '../../kern/x01';
 import { IcoAfspelen, IcoTerug, IcoVinkje } from '../../ui/iconen';
 import '../../ui/stijl.css';
 import './nieuw.css';
 
 // X01 instellen (ontwerp "X01-instellingen", route A afgewerkt): alles op één scherm, met "Jouw potje" ernaast.
-// Sets en meer dan één leg komen in stap 4 (Wedstrijd af); dat deel staat er al, maar is nog niet te kiezen.
+// Wedstrijdvorm (stap 4): First to of Best of, met of zonder sets.
 
 const STARTSCORES: { w: number; sub: string }[] = [
   { w: 301, sub: 'Kort' },
@@ -29,6 +30,41 @@ const UITLEG_UIT: Record<Regel, string> = {
   master: 'Je laatste pijl is een double, triple of de bullseye.',
 };
 const REGELS: Regel[] = ['straight', 'double', 'master'];
+const AANTALLEN: Record<Telling, number[]> = { first: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], best: [1, 3, 5, 7, 9, 11] };
+
+/** Kies bij een ander telwoord een aantal dat daarbij past: Best of is altijd oneven. */
+function pasAan(formaat: Telling, aantal: number): number {
+  if (formaat === 'first') return Math.min(aantal, 10);
+  return aantal % 2 === 0 ? aantal + 1 : aantal;
+}
+
+function Aantalkeuze({ titel, formaat, aantal, op }: { titel: string; formaat: Telling; aantal: number; op: (f: Telling, n: number) => void }) {
+  return (
+    <div className="x01-legs-blok" role="group" aria-label={titel}>
+      <span className="os-hint x01-legs-titel">{titel}</span>
+      <div className="x01-legs">
+        {(['best', 'first'] as Telling[]).map((f) => (
+          <button key={f} type="button" className={`x01-tegel x01-tegel-regel kop ${formaat === f ? 'x01-tegel-aan' : ''}`} aria-pressed={formaat === f} onClick={() => op(f, pasAan(f, aantal))}>
+            {f === 'best' ? 'Best of' : 'First to'}
+          </button>
+        ))}
+        {AANTALLEN[formaat].map((n) => (
+          <button key={n} type="button" className={`x01-tegel x01-tegel-getal cijfer ${aantal === n ? 'x01-tegel-aan' : ''}`} aria-pressed={aantal === n} onClick={() => op(formaat, n)}>
+            {n}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Uitleg bij de gekozen vorm, zoals een speler hem zegt. */
+function vormUitleg(v: Vorm): string {
+  const legs = nodig(v.formaat, v.legs);
+  if (!v.sets) return legs === 1 && v.formaat === 'first' ? 'Je speelt één leg.' : `Wie als eerste ${legs} ${legs === 1 ? 'leg' : 'legs'} wint, wint de wedstrijd.`;
+  const sets = nodig(v.sets.formaat, v.sets.aantal);
+  return `Wie ${legs} ${legs === 1 ? 'leg' : 'legs'} wint, wint de set. Wie als eerste ${sets} ${sets === 1 ? 'set' : 'sets'} wint, wint de wedstrijd. De beginner wisselt elke leg en elke set.`;
+}
 
 export function X01Instellen() {
   const c = useConcept();
@@ -48,6 +84,7 @@ export function X01Instellen() {
   const startscore = anders ? Number(eigen) : c.inst.start;
   const eigenFout = anders && (!Number.isInteger(startscore) || startscore < 2 || startscore > 9999);
   const zet = (w: Partial<typeof c.inst>) => zetConcept({ inst: { ...c.inst, ...w } });
+  const zetVorm = (w: Partial<Vorm>) => zetConcept({ vorm: { ...c.vorm, ...w } });
 
   const teamNaam = (t: number) => c.teamNamen[t].trim() || teamLedenNamen(t) || `Team ${TEAMLETTERS[t]}`;
   const teamLedenNamen = (t: number) => c.deelnemers.filter((d) => (c.teamVan[d.id] ?? 0) === t).map((d) => d.naam).join(' & ');
@@ -63,7 +100,7 @@ export function X01Instellen() {
         leden: c.deelnemers.filter((d) => (c.teamVan[d.id] ?? 0) === t).map((d) => d.id),
       }));
     }
-    const id = await maakSpel({ ...c.inst, start: startscore }, c.deelnemers, 0, teams);
+    const id = await maakSpel({ ...c.inst, start: startscore }, c.deelnemers, 0, teams, c.vorm);
     wisConcept();
     window.location.hash = `#/spel/${id}`;
   }
@@ -118,26 +155,18 @@ export function X01Instellen() {
         <Regelgroep wat="in" />
         <Regelgroep wat="uit" />
 
-        <h2 className="os-label x01-label">Wedstrijdvorm en aantal legs</h2>
-        <div className="x01-tegels x01-tegels-2">
-          <button type="button" className="x01-tegel x01-tegel-regel x01-tegel-aan kop" aria-pressed="true">
-            Alleen legs <IcoVinkje grootte={14} />
+        <h2 className="os-label x01-label">Wedstrijdvorm</h2>
+        <div className="x01-tegels x01-tegels-2" role="group" aria-label="Wedstrijdvorm">
+          <button type="button" className={`x01-tegel x01-tegel-regel kop ${!c.vorm.sets ? 'x01-tegel-aan' : ''}`} aria-pressed={!c.vorm.sets} onClick={() => zetVorm({ sets: undefined })}>
+            Alleen legs {!c.vorm.sets && <IcoVinkje grootte={14} />}
           </button>
-          <span className="x01-tegel x01-tegel-regel x01-tegel-uit kop" aria-disabled="true">
-            Met sets <span className="tag">Binnenkort</span>
-          </span>
+          <button type="button" className={`x01-tegel x01-tegel-regel kop ${c.vorm.sets ? 'x01-tegel-aan' : ''}`} aria-pressed={!!c.vorm.sets} onClick={() => zetVorm({ sets: c.vorm.sets ?? { formaat: 'best', aantal: 3 } })}>
+            Met sets {c.vorm.sets && <IcoVinkje grootte={14} />}
+          </button>
         </div>
-        <div className="x01-legs" aria-label="Aantal legs">
-          <span className="x01-tegel x01-tegel-regel x01-tegel-aan kop">Best of</span>
-          <span className="x01-tegel x01-tegel-regel x01-tegel-uit kop">First to</span>
-          <span className="x01-tegel x01-tegel-getal x01-tegel-aan cijfer">1</span>
-          {[3, 5, 7, 9].map((n) => (
-            <span key={n} className="x01-tegel x01-tegel-getal x01-tegel-uit cijfer">
-              {n}
-            </span>
-          ))}
-        </div>
-        <p className="os-hint">Je speelt nu één leg. Meer legs per wedstrijd komen in stap 4 (Wedstrijd af).</p>
+        {c.vorm.sets && <Aantalkeuze titel="Aantal sets" formaat={c.vorm.sets.formaat} aantal={c.vorm.sets.aantal} op={(formaat, aantal) => zetVorm({ sets: { formaat, aantal } })} />}
+        <Aantalkeuze titel={c.vorm.sets ? 'Legs per set' : 'Aantal legs'} formaat={c.vorm.formaat} aantal={c.vorm.legs} op={(formaat, legs) => zetVorm({ formaat, legs })} />
+        <p className="os-hint">{vormUitleg(c.vorm)}</p>
       </div>
 
       <aside className="x01-potje" aria-label="Jouw potje">
@@ -156,11 +185,7 @@ export function X01Instellen() {
           </div>
           <div>
             <dt>Wedstrijdvorm</dt>
-            <dd className="kop">Legs</dd>
-          </div>
-          <div>
-            <dt>Aantal legs</dt>
-            <dd className="kop">Eén leg</dd>
+            <dd className="kop">{vormTekst(c.vorm)}</dd>
           </div>
         </dl>
         <span className="os-hint">Spelers</span>

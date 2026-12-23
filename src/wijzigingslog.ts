@@ -10,6 +10,20 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.005',
+    datum: '2026-12-23',
+    nieuw: [
+      'Wedstrijdvorm bij X01 instellen: alleen legs of met sets, First to of Best of (standaard Best of 5). Een wedstrijd blijft nu één wedstrijd over meerdere legs en sets.',
+      'De beginner wisselt elke leg en bij sets ook elke set. Op de spelerskaarten staan de gewonnen legs (en sets).',
+      'Leg-overzicht na elke leg: de stand in spelerskleur, de vier cijfers als balken (de beste gaat voor), het scoreblad en de knop "Verder" met de naam van wie de volgende leg begint. Het blijft staan tot Enter.',
+      'Na de beslissende leg eerst het leg-overzicht, daarna het wedstrijdwinst-Podium met de uitslag en de knop Revanche.',
+    ],
+    verbeterd: [
+      '"Nieuwe leg" na een wedstrijd heet nu Revanche en start een nieuwe wedstrijd met dezelfde spelers en regels; de andere speler begint.',
+    ],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.04.004',
     datum: '2026-12-23',
     nieuw: [
