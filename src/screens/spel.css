@@ -15,14 +15,15 @@
 
 .strook { display: flex; align-items: stretch; height: 30px; transform: skewX(-8deg); margin: 0 4px; flex-shrink: 0; }
 .strook-kleur { width: 6px; }
-.strook-vak { flex: 1; display: flex; align-items: center; gap: 6px; padding: 0 6px; background: var(--kaart); }
+.strook-vak { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 6px; padding: 0 6px; background: var(--kaart); }
 .strook-rechts { justify-content: flex-end; }
 .strook-naam { font-size: 15px; }
 .strook-naam-uit { color: var(--gedempt); }
 .strook-leg { display: flex; align-items: center; padding: 0 8px; background: var(--amber); color: #1a1200; font-size: 14px; white-space: nowrap; }
 .strook-midden { display: none; }
 .bolletjes { display: inline-flex; gap: 5px; }
-.bolletjes span { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--amber); }
+.bolletjes span { width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--amber); }
+.bolletjes span.vol { background: var(--amber); }
 
 .spel-kaarten { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 
@@ -121,6 +122,7 @@
 
 /* Telefoon: vaste verhouding, geen breedtewissel. */
 @media (max-width: 759px), (orientation: portrait) {
+  .kaart-legs { display: none; }
   .kaart-actief { flex-grow: 1.6 !important; }
   .kaart-wacht { flex-grow: 1 !important; }
 }
@@ -375,20 +377,26 @@
 /* ---------- Leg-overzicht (stap 4, ontwerp 12) ---------- */
 .kaart-legs { display: block; font-family: var(--tekstletter); font-style: normal; text-transform: none; font-weight: 600; font-size: 0.5em; color: var(--gedempt); letter-spacing: 0.02em; }
 .podium-stand { font-size: max(20px, 4vh); color: var(--amber); }
-.lo { width: min(1040px, 94vw); max-height: 94dvh; overflow: auto; display: flex; flex-direction: column; gap: 16px; padding: 22px 26px; border-radius: 14px; background: #0f1626; border: 1px solid rgba(255, 255, 255, 0.12); animation: podium-in 0.22s ease-out; }
-.lo-kop { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.lo-oche { width: 84px; height: 84px; flex-shrink: 0; }
-.lo-titel { margin: 0; font-size: 34px; line-height: 1.05; color: var(--amber); }
-.lo-sub { margin: 4px 0 0; color: var(--gedempt); font-size: 16px; }
-.lo-stand { display: flex; gap: 10px; margin: 0 0 0 auto; padding: 0; list-style: none; flex-wrap: wrap; }
-.lo-pil { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border-radius: 999px; background: #070b14; border: 1px solid rgba(255, 255, 255, 0.14); }
+.lo { width: min(960px, 96vw); max-height: 96dvh; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 22px; border-radius: 6px; background: var(--kaart); border: 3px solid var(--amber); animation: podium-in 0.22s ease-out; }
+.lo-kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.lo-kop-links { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.lo-tag { display: inline-block; white-space: nowrap; transform: skewX(-12deg); background: var(--amber); padding: 5px 18px; font-size: 18px; color: #1a1200; }
+.lo-tag span { display: inline-block; transform: skewX(12deg); }
+.lo-wint { margin: 0; font-size: 36px; line-height: 1; }
+.lo-kop-rechts { display: flex; flex-direction: column; align-items: center; gap: 3px; margin-left: auto; }
+.lo-oche { width: 72px; height: 72px; flex-shrink: 0; }
+.lo-stand { display: flex; align-items: flex-end; gap: 10px; }
+.lo-stand-speler { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.lo-stand-naam { font-size: 13px; }
+.lo-pil { display: inline-flex; align-items: center; gap: 10px; padding: 3px 12px; background: var(--achtergrond, #0b0f1a); border: 1px solid var(--rand); border-radius: 30px; }
 .lo-pil-win { border-color: var(--kleur); }
 .lo-punt { width: 12px; height: 12px; border-radius: 50%; background: var(--kleur); display: inline-block; flex-shrink: 0; }
-.lo-pil-naam { font-weight: 600; }
-.lo-pil-getal { font-size: 28px; line-height: 1; }
-.lo-pil-legs { color: var(--gedempt); }
-.lo-midden { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1.4fr); gap: 22px; align-items: start; }
-.lo-cijfers { display: flex; flex-direction: column; gap: 14px; }
+.lo-pil-getal { font-size: 50px; line-height: 1.1; color: #fff; }
+.lo-pil-legs { color: var(--gedempt); font-size: 12px; }
+.lo-streep { font-size: 50px; line-height: 1; color: var(--gedempt); padding-bottom: 4px; }
+.lo-vorm { font-size: 12px; color: var(--gedempt); }
+.lo-midden { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.lo-cijfers { display: flex; flex-direction: column; gap: 14px; background: var(--achtergrond, #0b0f1a); border: 1px solid var(--rand); border-radius: 6px; padding: 10px 18px; }
 .lo-rij { display: grid; gap: 6px; }
 .lo-rij-naam { font-size: 17px; color: var(--gedempt); text-transform: uppercase; letter-spacing: 0.06em; }
 .lo-balk { position: relative; display: flex; align-items: center; min-height: 40px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
@@ -396,13 +404,31 @@
 .lo-balk-beste .lo-balk-vul { opacity: 0.95; }
 .lo-balk-tekst { position: relative; padding: 0 12px; font-size: 24px; color: #fff; opacity: 0.6; }
 .lo-balk-beste .lo-balk-tekst { opacity: 1; }
-.lo-blad { max-height: 340px; overflow: auto; border-radius: 8px; background: #070b14; padding: 6px 8px; font-size: 14px; }
-.lo-blad table { width: 100%; border-collapse: collapse; }
-.lo-blad th { position: sticky; top: 0; background: #070b14; text-align: left; padding: 4px 6px; font-size: 13px; }
-.lo-blad td { padding: 2px 6px; text-align: right; }
-.lo-blad .lo-rest { color: var(--gedempt); }
-.lo-hoogste { color: var(--amber); font-weight: 700; }
-.lo-bust { color: #ff7a7a; text-decoration: line-through; }
+/* Vlinderbalken voor twee spelers: waarden links en rechts, label in het midden. */
+.lo-vlinder { gap: 8px; }
+.lo-vl-namen, .lo-vl-getallen { display: grid; grid-template-columns: minmax(0, 1fr) 130px minmax(0, 1fr); align-items: center; }
+.lo-vl-namen .lo-vl-links { display: flex; justify-content: flex-end; font-size: 20px; }
+.lo-vl-namen .lo-vl-rechts { font-size: 20px; }
+.lo-vl-rij { display: flex; flex-direction: column; gap: 5px; }
+.lo-vl-getallen .lo-vl-links { text-align: right; font-size: 26px; color: var(--gedempt); }
+.lo-vl-getallen .lo-vl-rechts { font-size: 26px; color: var(--gedempt); }
+.lo-vl-getallen .lo-vl-beste { color: #fff; }
+.lo-vl-label { text-align: center; font-size: 14px; color: var(--gedempt); }
+.lo-vl-balken { display: grid; grid-template-columns: minmax(0, 1fr) 8px minmax(0, 1fr); align-items: center; }
+.lo-vl-kant span { display: block; height: 12px; opacity: 0.5; }
+.lo-vl-kant span.lo-vl-beste { opacity: 1; }
+.lo-vl-kant-l { display: flex; justify-content: flex-end; }
+.lo-vl-kant-l span { border-radius: 6px 0 0 6px; }
+.lo-vl-kant-r span { border-radius: 0 6px 6px 0; }
+.lo-blad { max-height: min(54dvh, 420px); overflow: auto; background: var(--achtergrond, #0b0f1a); border: 1px solid var(--rand); border-radius: 6px; padding: 10px 14px; }
+.lo-blad-kop { font-size: 17px; padding-bottom: 4px; }
+.lo-blad-rij { display: grid; align-items: center; height: 24px; border-top: 1px solid var(--rand); text-align: right; }
+.lo-blad-rij .cijfer { font-size: 16px; color: #fff; }
+.lo-blad-rij .lo-rest { color: var(--gedempt); }
+.lo-blad-titels { height: auto; padding-bottom: 4px; border-top: 0; font-size: 11px; color: var(--gedempt); }
+.lo-nr { font-size: 11px; color: var(--gedempt); text-align: left; }
+.lo-blad .lo-hoogste { color: var(--amber); font-weight: 700; }
+.lo-bust { color: #ff7a7a !important; text-decoration: line-through; }
 .lo-voet { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .lo-hint { margin: 0 0 0 auto; color: var(--gedempt); font-size: 14px; }
 .lo-verder { display: inline-flex; align-items: stretch; border: 0; padding: 0; border-radius: 10px; overflow: hidden; cursor: pointer; font: inherit; color: #fff; min-height: 56px; }
@@ -412,11 +438,16 @@
 .lo-verder-uit { --kleur: var(--amber); padding-left: 20px; }
 .lo-verder:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @media (max-width: 760px) {
-  .lo { padding: 16px; }
-  .lo-titel { font-size: 26px; }
-  .lo-stand { margin-left: 0; width: 100%; }
+  .lo { padding: 14px; }
+  .lo-kop { flex-wrap: wrap; }
+  .lo-wint { font-size: 28px; }
+  .lo-oche { display: none; }
+  .lo-kop-rechts { margin-left: 0; width: 100%; flex-direction: row; justify-content: space-between; }
+  .lo-pil-getal, .lo-streep { font-size: 38px; }
+  .lo-vl-namen, .lo-vl-getallen { grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); }
+  .lo-blad { max-height: none; }
   .lo-midden { grid-template-columns: 1fr; }
-  .lo-voet { position: sticky; bottom: 0; background: #0f1626; padding-top: 8px; }
+  .lo-voet { position: sticky; bottom: 0; background: var(--kaart); padding-top: 8px; }
   .lo-hint { display: none; }
   .lo-verder { width: 100%; }
   .lo-verder-tekst { flex: 1; justify-content: center; }

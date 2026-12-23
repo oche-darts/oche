@@ -6,7 +6,7 @@ import { benodigdeNamen, omroepBijStart, omroepNaBeurt, type Genoemd, type Omroe
 import { maakNamenOpAchtergrond } from '../kern/naamStem';
 import { podiumNaBeurt, telBeurt, wisSessieTellers, type Podium } from '../kern/podium';
 import { bewaarLeg, laadSpel, revanche, standVan, stopSpel, volgendeLeg, werperVan, type IngevoerdeBeurt, type Spel as SpelData } from '../kern/spel';
-import { beginnerVan, vormTekst, type MatchStand } from '../kern/wedstrijd';
+import { beginnerVan, nodig, vormTekst, type MatchStand } from '../kern/wedstrijd';
 import { useSchermAan } from '../kern/schermAan';
 import { voorkeuren } from '../kern/voorkeuren';
 import { eenheidKleuren } from '../kern/kleuren';
@@ -617,7 +617,7 @@ export function Spel({ id }: { id: string }) {
         X01 {huidig.inst.start}: {huidig.eenheden.map((d) => d.naam).join(' tegen ')}
       </h1>
 
-      <Strook spel={huidig} kleuren={kleuren} namen klasse="strook-boven" />
+      <Strook spel={huidig} ms={ms} kleuren={kleuren} namen klasse="strook-boven" />
 
       <div className="spel-kaarten">
         {huidig.eenheden.map((d, s) => {
@@ -692,7 +692,7 @@ export function Spel({ id }: { id: string }) {
         })}
 
         <aside className="midden" style={{ order: n > 2 ? n : 1 }}>
-          <Strook spel={huidig} kleuren={kleuren} klasse="strook-midden" />
+          <Strook spel={huidig} ms={ms} kleuren={kleuren} klasse="strook-midden" />
           <span className="kop midden-kop">Beurten</span>
           <div className="beurten-schuif">
             <table className="beurten">
@@ -1144,88 +1144,156 @@ function LegOverzicht({ spel, stand, ms, kleuren, winnaar, wedstrijdKlaar, begin
   });
   const hoogste = alle.map((c) => c.hoogste);
   const stap = wedstrijdKlaar ? undefined : beginnerVolgende;
+  const kolommen = `30px repeat(${n * 2}, minmax(0, 1fr))`;
+  const vlinder = n === 2;
+  const toon = (r: (typeof rijen)[number], i: number) => r.tekst(r.waarden[i]);
+  const beste = (r: (typeof rijen)[number]) => {
+    const w = r.waarden.filter((x): x is number => x !== undefined);
+    return w.length ? (r.hoogGoed ? Math.max(...w) : Math.min(...w)) : undefined;
+  };
   return (
     <div className="podium podium-winst" role="dialog" aria-labelledby="lo-titel">
       <div className="lo">
         <header className="lo-kop">
-          <Oche className="lo-oche" uitdrukking="juichend" beweeg={1} />
-          <div>
-            <p className="lo-titel kop" id="lo-titel">
-              {titel}
-            </p>
-            <p className="lo-sub">
-              <b style={{ color: kleuren[winnaar] }}>{spel.eenheden[winnaar].naam}</b> wint leg {spel.leg.leg}
-              {spel.vorm.sets ? ` van set ${spel.leg.set}` : ''} · {vormTekst(spel.vorm)}
+          <div className="lo-kop-links">
+            <span className="lo-tag kop">
+              <span id="lo-titel">{titel}</span>
+            </span>
+            <p className="lo-wint kop">
+              <span style={{ color: kleuren[winnaar] }}>{spel.eenheden[winnaar].naam}</span> wint leg {spel.leg.leg}
+              {spel.vorm.sets ? ` van set ${spel.leg.set}` : ''}
             </p>
           </div>
-          <ul className="lo-stand" aria-label="Stand">
-            {spel.eenheden.map((e, i) => (
-              <li key={e.id} className={i === winnaar ? 'lo-pil lo-pil-win' : 'lo-pil'} style={{ ['--kleur' as string]: kleuren[i] }}>
-                <span className="lo-punt" />
-                <span className="lo-pil-naam">{e.naam}</span>
-                <b className="cijfer lo-pil-getal">{spel.vorm.sets ? ms.sets[i] : ms.legsTotaal[i]}</b>
-                {spel.vorm.sets && <small className="lo-pil-legs">legs {ms.legsTotaal[i]}</small>}
-              </li>
-            ))}
-          </ul>
+          <div className="lo-kop-rechts">
+            <div className="lo-stand" role="group" aria-label="Stand">
+              {spel.eenheden.flatMap((e, i) => [
+                i > 0 ? (
+                  <span key={`streep${i}`} className="lo-streep cijfer" aria-hidden="true">
+                    –
+                  </span>
+                ) : null,
+                <div key={e.id} className="lo-stand-speler">
+                  <span className="lo-stand-naam kop" style={{ color: kleuren[i] }}>
+                    {e.naam}
+                  </span>
+                  <span className={`lo-pil ${i === winnaar ? 'lo-pil-win' : ''}`} style={{ ['--kleur' as string]: kleuren[i] }}>
+                    <span className="lo-punt" />
+                    <b className="cijfer lo-pil-getal">{spel.vorm.sets && !ms.setAf ? ms.legs[i] : spel.vorm.sets ? ms.sets[i] : ms.legsTotaal[i]}</b>
+                  </span>
+                  {spel.vorm.sets && <small className="lo-pil-legs">{ms.setAf ? 'sets' : 'legs in set'}</small>}
+                </div>,
+              ])}
+            </div>
+            <span className="lo-vorm">{vormTekst(spel.vorm)}</span>
+          </div>
+          <Oche className="lo-oche" uitdrukking="juichend" beweeg={1} />
         </header>
 
         <div className="lo-midden">
-          <div className="lo-cijfers" role="table" aria-label="Cijfers van deze leg">
-            {rijen.map((r) => {
-              const w = r.waarden.filter((x): x is number => x !== undefined);
-              const beste = w.length ? (r.hoogGoed ? Math.max(...w) : Math.min(...w)) : undefined;
-              const grootste = Math.max(1, ...w);
-              return (
-                <div key={r.naam} className="lo-rij" role="row">
-                  <span className="lo-rij-naam kop" role="rowheader">
-                    {r.naam}
-                  </span>
-                  {r.waarden.map((x, i) => (
-                    <span
-                      key={i}
-                      className={`lo-balk ${x !== undefined && x === beste && w.filter((y) => y === beste).length === 1 ? 'lo-balk-beste' : ''}`}
-                      style={{ ['--kleur' as string]: kleuren[i] }}
-                      role="cell"
-                    >
-                      <span className="lo-balk-vul" style={{ width: `${x === undefined ? 0 : Math.max(6, (x / grootste) * 100)}%` }} />
-                      <span className="lo-balk-tekst cijfer">{r.tekst(x)}</span>
+          {vlinder ? (
+            <div className="lo-cijfers lo-vlinder" role="table" aria-label="Cijfers van deze leg">
+              <div className="lo-vl-namen">
+                <span className="lo-vl-links kop" style={{ color: kleuren[0] }}>
+                  {spel.eenheden[0].naam}
+                </span>
+                <span />
+                <span className="lo-vl-rechts kop" style={{ color: kleuren[1] }}>
+                  {spel.eenheden[1].naam}
+                </span>
+              </div>
+              {rijen.map((r) => {
+                const bestw = beste(r);
+                const max = Math.max(1, ...r.waarden.filter((x): x is number => x !== undefined));
+                const staaf = r.naam !== 'Pijlen';
+                const klasse = (i: number) => (r.waarden[i] !== undefined && r.waarden[i] === bestw && r.waarden[0] !== r.waarden[1] ? 'lo-vl-beste' : '');
+                return (
+                  <div key={r.naam} className="lo-vl-rij" role="row">
+                    <div className="lo-vl-getallen">
+                      <span className={`cijfer lo-vl-links ${klasse(0)}`} role="cell">
+                        {toon(r, 0)}
+                      </span>
+                      <span className="lo-vl-label" role="rowheader">
+                        {r.naam}
+                      </span>
+                      <span className={`cijfer lo-vl-rechts ${klasse(1)}`} role="cell">
+                        {toon(r, 1)}
+                      </span>
+                    </div>
+                    {staaf && (
+                      <div className="lo-vl-balken" aria-hidden="true">
+                        <div className="lo-vl-kant lo-vl-kant-l">
+                          <span
+                            className={klasse(0)}
+                            style={{ width: `${r.waarden[0] === undefined ? 0 : Math.max(4, (r.waarden[0] / max) * 100)}%`, background: kleuren[0] }}
+                          />
+                        </div>
+                        <div />
+                        <div className="lo-vl-kant lo-vl-kant-r">
+                          <span
+                            className={klasse(1)}
+                            style={{ width: `${r.waarden[1] === undefined ? 0 : Math.max(4, (r.waarden[1] / max) * 100)}%`, background: kleuren[1] }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="lo-cijfers" role="table" aria-label="Cijfers van deze leg">
+              {rijen.map((r) => {
+                const bestw = beste(r);
+                const grootste = Math.max(1, ...r.waarden.filter((x): x is number => x !== undefined));
+                return (
+                  <div key={r.naam} className="lo-rij" role="row">
+                    <span className="lo-rij-naam kop" role="rowheader">
+                      {r.naam}
                     </span>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
+                    {r.waarden.map((x, i) => (
+                      <span
+                        key={i}
+                        className={`lo-balk ${x !== undefined && x === bestw && r.waarden.filter((y) => y === bestw).length === 1 ? 'lo-balk-beste' : ''}`}
+                        style={{ ['--kleur' as string]: kleuren[i] }}
+                        role="cell"
+                      >
+                        <span className="lo-balk-vul" style={{ width: `${x === undefined ? 0 : Math.max(6, (x / grootste) * 100)}%` }} />
+                        <span className="lo-balk-tekst cijfer">{r.tekst(x)}</span>
+                      </span>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           <div className="lo-blad" tabIndex={0} aria-label="Scoreblad van deze leg">
-            <table>
-              <thead>
-                <tr>
-                  {spel.eenheden.map((e, i) => (
-                    <th key={e.id} colSpan={2} style={{ ['--kleur' as string]: kleuren[i] }}>
-                      <span className="lo-punt" /> {e.naam}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rondes.map((r, k) => (
-                  <tr key={k}>
-                    {spel.eenheden.flatMap((_, i) => {
-                      const b = r[i];
-                      return [
-                        <td key={`${i}s`} className={`cijfer ${b && b.totaal === hoogste[i] && b.totaal > 0 ? 'lo-hoogste' : ''} ${b?.bust ? 'lo-bust' : ''}`}>
-                          {b ? b.totaal : ''}
-                        </td>,
-                        <td key={`${i}r`} className="cijfer lo-rest">
-                          {b ? b.restNa : ''}
-                        </td>,
-                      ];
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="lo-blad-kop kop">Scoreblad leg {spel.leg.leg}</div>
+            <div className="lo-blad-rij lo-blad-titels" style={{ gridTemplateColumns: kolommen }}>
+              <span style={{ textAlign: 'left' }}>#</span>
+              {spel.eenheden.flatMap((e, i) => [
+                <span key={`${e.id}n`} style={{ color: kleuren[i], fontWeight: 600 }}>
+                  {e.naam}
+                </span>,
+                <span key={`${e.id}r`}>rest</span>,
+              ])}
+            </div>
+            {rondes.map((r, k) => (
+              <div key={k} className="lo-blad-rij" style={{ gridTemplateColumns: kolommen }}>
+                <span className="lo-nr">{k + 1}</span>
+                {spel.eenheden.flatMap((e, i) => {
+                  const b = r[i];
+                  return [
+                    <span key={`${e.id}s`} className={`cijfer ${b && b.totaal === hoogste[i] && b.totaal > 0 ? 'lo-hoogste' : ''} ${b?.bust ? 'lo-bust' : ''}`}>
+                      {b ? b.totaal : ''}
+                    </span>,
+                    <span key={`${e.id}r`} className="cijfer lo-rest">
+                      {b ? b.restNa : ''}
+                    </span>,
+                  ];
+                })}
+              </div>
+            ))}
           </div>
         </div>
 
@@ -1244,26 +1312,45 @@ function LegOverzicht({ spel, stand, ms, kleuren, winnaar, wedstrijdKlaar, begin
           <button type="button" className="knop" onClick={onHerstel}>
             Herstel laatste beurt
           </button>
-          <p className="lo-hint">Sluit niet vanzelf · Enter = verder</p>
+          <p className="lo-hint">
+            Enter of klik <b>=</b> verder
+          </p>
         </footer>
       </div>
     </div>
   );
 }
 
-function Strook({ spel, kleuren, namen = false, klasse }: { spel: SpelData; kleuren: string[]; namen?: boolean; klasse: string }) {
-  const regels = `${spel.inst.in === 'straight' ? '' : spel.inst.in === 'double' ? 'DI · ' : 'MI · '}${
+function Bolletjes({ aantal, gewonnen }: { aantal: number; gewonnen: number }) {
+  return (
+    <span className="bolletjes">
+      {Array.from({ length: aantal }, (_, i) => (
+        <span key={i} className={i < gewonnen ? 'vol' : ''} />
+      ))}
+    </span>
+  );
+}
+
+/** De strook uit ontwerp D3: spelerskleur, bolletjes voor wat gewonnen is, in het midden de leg. */
+function Strook({ spel, ms, kleuren, namen = false, klasse }: { spel: SpelData; ms: MatchStand; kleuren: string[]; namen?: boolean; klasse: string }) {
+  const regels = `${spel.inst.start} · ${spel.inst.in === 'straight' ? '' : spel.inst.in === 'double' ? 'DI · ' : 'MI · '}${
     spel.inst.uit === 'straight' ? 'SO' : spel.inst.uit === 'double' ? 'DO' : 'MO'
   }`;
   const [a, ...rest] = spel.eenheden;
+  const vorm = spel.vorm;
+  const totaal = vorm.sets ? nodig(vorm.sets.formaat, vorm.sets.aantal) : nodig(vorm.formaat, vorm.legs);
+  const gewonnen = (s: number) => (vorm.sets ? ms.sets[s] : ms.legs[s]) ?? 0;
+  const metBolletjes = spel.eenheden.length === 2;
   return (
-    <div className={`strook ${klasse}`} aria-hidden="true">
+    <div className={`strook ${klasse}`} aria-hidden="true" title={`${regels} · ${vormTekst(vorm)}`}>
       <span className="strook-kleur" style={{ background: kleuren[0] }} />
-      <span className="strook-vak">{namen && <span className="kop strook-naam">{a.naam}</span>}</span>
-      <span className="strook-leg kop">
-        {spel.inst.start} · {regels}{spel.vorm.sets || spel.vorm.legs > 1 || spel.vorm.formaat === 'best' ? ` · ${vormTekst(spel.vorm)}` : ''}
+      <span className="strook-vak">
+        {namen && <span className="kop strook-naam">{a.naam}</span>}
+        {metBolletjes && <Bolletjes aantal={totaal} gewonnen={gewonnen(0)} />}
       </span>
+      <span className="strook-leg kop">{vorm.sets ? `Set ${ms.set} · Leg ${ms.leg}` : `Leg ${ms.leg}`}</span>
       <span className="strook-vak strook-rechts">
+        {metBolletjes && <Bolletjes aantal={totaal} gewonnen={gewonnen(1)} />}
         {namen && rest.length > 0 && <span className="kop strook-naam strook-naam-uit">{rest.map((e) => e.naam).join(' · ')}</span>}
       </span>
       {rest.length > 0 && <span className="strook-kleur" style={{ background: kleuren[1] }} />}

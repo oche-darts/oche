@@ -10,6 +10,27 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.007',
+    datum: '2026-12-23',
+    nieuw: [],
+    verbeterd: [
+      'Leg-overzicht na een leg nu zoals ontworpen: amberkleurig label met "Game, shot and the leg!", de winnaar in spelerskleur, de stand in pillen met kleurpunt, vlinderbalken voor twee spelers (waarden links en rechts, label in het midden) en een volledig scoreblad ernaast zonder schuifbalkjes.',
+    ],
+    opgelost: [
+      'Het amberkleurige blok in het midden is weer leesbaar: het toont alleen "Leg 2" (of "Set 1 · Leg 2"), niet meer de hele wedstrijdvorm.',
+      'De gekleurde bolletjes staan weer in het wedstrijdscherm: per speler het aantal legs (of sets) dat nodig is om te winnen, gevuld voor wat al gewonnen is.',
+    ],
+  },
+  {
+    versie: 'v.1.04.006',
+    datum: '2026-12-23',
+    nieuw: [
+      'Bull-off bij de start van een wedstrijd: tik op wie het dichtst bij de bull zat, die begint leg 1. Je ziet het schema van beginners, bij twee spelers met profiel de onderlinge stand ("Won 7 van 12"), en je kunt zonder bull-off beginnen. Vanaf 5 spelers staan de namen in twee kolommen.',
+    ],
+    verbeterd: [],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.04.005',
     datum: '2026-12-23',
     nieuw: [

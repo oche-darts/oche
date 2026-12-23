@@ -9,6 +9,7 @@ import { Proef } from './proef/Proef';
 import { Instellingen } from './screens/instellingen/Instellingen';
 import { Meldingen } from './screens/Meldingen';
 import { Nieuw } from './screens/nieuw/Nieuw';
+import { BullOff } from './screens/BullOff';
 import { Spel } from './screens/Spel';
 import { Spelers } from './screens/spelers/Spelers';
 import { Start } from './screens/Start';
@@ -89,6 +90,8 @@ export function App() {
         <Spelers deel={route.split('/')[1]} />
       ) : route === 'nieuw' || route.startsWith('nieuw/') ? (
         <Nieuw stap={route.split('/')[1]} />
+      ) : route.startsWith('bulloff/') ? (
+        <BullOff key={route} id={route.slice(8)} />
       ) : route.startsWith('spel/') ? (
         <Spel key={route} id={route.slice(5)} />
       ) : (

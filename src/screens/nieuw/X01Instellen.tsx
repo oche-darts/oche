@@ -102,7 +102,7 @@ export function X01Instellen() {
     }
     const id = await maakSpel({ ...c.inst, start: startscore }, c.deelnemers, 0, teams, c.vorm);
     wisConcept();
-    window.location.hash = `#/spel/${id}`;
+    window.location.hash = `#/bulloff/${id}`;
   }
 
   const kleurVan = (i: number) => {
