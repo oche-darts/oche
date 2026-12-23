@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MAX_SPELERS_ZONDER_TEAMS, TEAMLETTERS, concept, conceptVan, laatsteSpel, useConcept, zetConcept, type Concept } from '../../kern/concept';
 import { nieuwId } from '../../kern/db';
 import { gastKleur, initialen, KLEUREN, spelerKleuren } from '../../kern/kleuren';
@@ -6,6 +6,7 @@ import { actieveSpelers, MAX_SPELERS_TEAMS, type SpelDeelnemer } from '../../ker
 import type { Speler } from '../../kern/typen';
 import { Oche } from '../../oche/Oche';
 import { IcoKlok, IcoOmhoog, IcoOmlaag, IcoTerug, IcoVinkje, IcoWissel } from '../../ui/iconen';
+import { useFlip } from '../../ui/useFlip';
 import '../../ui/stijl.css';
 import './nieuw.css';
 
@@ -21,6 +22,8 @@ export function SpelersKiezen() {
   const [melding, setMelding] = useState('');
   const [laatste, setLaatste] = useState<string[]>([]);
   const kleuren = spelerKleuren(spelers);
+  const hoofd = useRef<HTMLElement>(null);
+  useFlip(hoofd, `${c.deelnemers.map((d) => d.id).join()}|${JSON.stringify(c.teamVan)}`);
   const max = c.metTeams ? MAX_SPELERS_TEAMS : MAX_SPELERS_ZONDER_TEAMS;
 
   useEffect(() => {
@@ -111,7 +114,7 @@ export function SpelersKiezen() {
   const heeftGast = c.deelnemers.some((d) => d.soort === 'gast');
 
   return (
-    <main className="os kiezen">
+    <main className="os kiezen" ref={hoofd}>
       <header className="kiezen-kop">
         <div>
           <h1 className="kop os-titel">Wie doet er mee?</h1>
@@ -213,7 +216,7 @@ export function SpelersKiezen() {
           {!c.metTeams && (
             <ol className="kiezen-volgorde">
               {c.deelnemers.map((d, i) => (
-                <li key={d.id} className="kiezen-rij" style={{ ['--kleur' as string]: kleurVan(d, i) }}>
+                <li key={d.id} data-flip={d.id} className="kiezen-rij" style={{ ['--kleur' as string]: kleurVan(d, i) }}>
                   <span className="cijfer kiezen-nr">{i + 1}</span>
                   <span className="avatar" style={{ background: kleurVan(d, i) }}>{initialen(d.naam)}</span>
                   <b className="kop kiezen-naam">{d.naam}</b>
@@ -251,7 +254,7 @@ export function SpelersKiezen() {
                   </div>
                   {teamLeden(t).length === 0 && <p className="os-hint">Nog niemand in dit team.</p>}
                   {teamLeden(t).map((d) => (
-                    <div key={d.id} className="kiezen-rij kiezen-rij-team" style={{ ['--kleur' as string]: kleurVan(d, c.deelnemers.indexOf(d)) }}>
+                    <div key={d.id} data-flip={d.id} className="kiezen-rij kiezen-rij-team" style={{ ['--kleur' as string]: kleurVan(d, c.deelnemers.indexOf(d)) }}>
                       <span className="avatar" style={{ background: kleurVan(d, c.deelnemers.indexOf(d)) }}>{initialen(d.naam)}</span>
                       <b className="kop kiezen-naam">{d.naam}</b>
                       {d.soort === 'gast' && <span className="tag">Gast</span>}

@@ -14,7 +14,7 @@
 .inst-groep:hover { color: var(--tekst); }
 .inst-hulp { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
 .inst-kaart { position: relative; background: var(--kaart); border: 2px solid var(--blauw); border-top-width: 12px; border-radius: var(--r-scherp); padding: 22px 26px 26px; display: flex; flex-direction: column; gap: 12px; min-height: 480px; }
-.inst-opgeslagen { position: absolute; top: -12px; right: 0; background: var(--blauw); color: #0b0f1a; font-size: 12px; letter-spacing: 1px; padding: 3px 16px 3px 22px; clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%); }
+.inst-opgeslagen { position: absolute; top: -12px; right: 0; background: var(--blauw); color: #0b0f1a; font-size: 12px; letter-spacing: 1px; padding: 3px 16px 3px 22px; clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%); }
 .inst-groepkop { margin: 0; font-size: 34px; line-height: 1; }
 .inst-uitleg { margin: 0; color: var(--gedempt); font-size: 14px; }
 .inst-rij { padding: 10px 0; border-top: 1px solid var(--rand); display: flex; flex-direction: column; gap: 8px; }

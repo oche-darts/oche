@@ -24,6 +24,7 @@ export function Meldingen({ meldBug }: { meldBug: () => void }) {
   async function exporteer() {
     try {
       const u = await exporteerMeldingen();
+      await laad();
       setBericht(
         u.plek === 'map'
           ? `${u.aantal} meldingen staan in ${u.naam} in je back-upmap. Voeg dat bestand toe aan de chat met Claude.`
@@ -42,7 +43,7 @@ export function Meldingen({ meldBug }: { meldBug: () => void }) {
       <h1 className="kop pagina-titel">Mijn meldingen</h1>
       <p className="pagina-uitleg">
         Zie je iets dat niet klopt, druk dan op Ctrl+B. Exporteer de open meldingen één keer per week, of meteen als iets
-        het spelen blokkeert.
+        het spelen blokkeert. Na een gelukte export verdwijnen ze uit deze lijst.
       </p>
       <div className="rij">
         <button type="button" className="knop knop-hoofd" disabled={aantalOpen === 0} onClick={exporteer}>
@@ -52,7 +53,7 @@ export function Meldingen({ meldBug }: { meldBug: () => void }) {
           Bug melden
         </button>
         <label className="rij gedempt">
-          <input type="checkbox" checked={alles} onChange={(e) => setAlles(e.target.checked)} /> Ook opgeloste tonen
+          <input type="checkbox" checked={alles} onChange={(e) => setAlles(e.target.checked)} /> Ook opgeloste en geëxporteerde tonen
         </label>
       </div>
       {bericht && (
@@ -69,7 +70,7 @@ export function Meldingen({ meldBug }: { meldBug: () => void }) {
             </h2>
             <span className="gedempt">
               {new Date(m.aangemaaktOp).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' })} · {m.ernst}
-              · {m.status === 'open' ? 'open' : `opgelost in ${m.opgelostIn}`}
+              · {m.status === 'open' ? 'open' : m.status === 'geëxporteerd' ? 'geëxporteerd' : `opgelost in ${m.opgelostIn}`}
             </span>
           </div>
           <p>{m.tekst}</p>

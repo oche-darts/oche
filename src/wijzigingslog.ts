@@ -10,6 +10,25 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.004',
+    datum: '2026-12-23',
+    nieuw: [
+      'Meldingen die je exporteert verdwijnen na een gelukte export uit de lijst en komen niet in de volgende export. Onder Mijn meldingen zie je ze terug met "Ook opgeloste en geëxporteerde tonen". Bij deze update gaan de meldingen die nu openstaan in één keer als geëxporteerd uit de lijst.',
+      'Aantal gegooide pijlen per speler in de leg, onder de naam in de beurtentabel (3, 6, 9, ...).',
+      'Staat je hoogste score er meer dan één keer, dan komt er een teller bij het vak Hoogste, bijvoorbeeld "100 ×2".',
+      'Bij het wijzigen van de speelvolgorde schuiven de spelers soepel naar hun nieuwe plek.',
+    ],
+    verbeterd: [
+      'Bij een bust met precies de restscore (bijvoorbeeld 16 over, 16 gegooid, niet op een double) vraagt Oche hoeveel pijlen op een double gingen (1 tot 3).',
+      'De Podium-tellers (ton, hoge ton en 180) tellen per wedstrijd: de eerste in elke wedstrijd krijgt altijd een Podium.',
+      'Het label "Direct opgeslagen" in Instellingen loopt aan de linkerkant schuin af zoals in het ontwerp.',
+    ],
+    opgelost: [
+      'Een speler houdt in het wedstrijdscherm zijn eigen profielkleur, ook als hij als tweede op het scherm staat.',
+      'De beurtentabel heeft vaste kolommen in dezelfde volgorde als de spelerskaarten, ook als de andere speler de leg begint.',
+    ],
+  },
+  {
     versie: 'v.1.04.003',
     datum: '2026-12-21',
     nieuw: [

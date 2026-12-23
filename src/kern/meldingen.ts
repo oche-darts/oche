@@ -3,7 +3,7 @@ import { VERSIE } from '../version';
 import { bestandsnaam } from './backup';
 import { download, markeerGewijzigd } from './backupDienst';
 import { nieuwId } from './db';
-import { meldingenDb, leesSysteem } from './systeem';
+import { bewaarSysteem, leesSysteem, meldingenDb } from './systeem';
 import type { Melding } from './typen';
 
 // Bugmelder (tab 9, Bug melden): schermafbeelding, laatste 10 acties, export voor Claude.
@@ -77,8 +77,26 @@ export async function exporteerMeldingen(): Promise<{ naam: string; aantal: numb
     const schrijver = await bestand.createWritable();
     await schrijver.write(tekst);
     await schrijver.close();
+    await markeerGeexporteerd(open);
     return { naam, aantal: open.length, plek: 'map' };
   }
   download(naam, tekst);
+  await markeerGeexporteerd(open);
   return { naam, aantal: open.length, plek: 'download' };
+}
+
+/** Na een gelukte export staan de tickets niet meer in de lijst en komen ze niet in de volgende export. */
+async function markeerGeexporteerd(tickets: Melding[]) {
+  const nu = new Date().toISOString();
+  await Promise.all(tickets.map((t) => meldingenDb().meldingen.update(t.id, { status: 'geëxporteerd', geexporteerdOp: nu })));
+  await markeerGewijzigd();
+}
+
+/** Eenmalig bij de update naar deze versie: tickets die al geëxporteerd zijn (Bas exporteerde alles op 23 december) gaan uit de lijst. */
+export async function ruimOudeMeldingenOp() {
+  const sleutel = 'meldingen-export-opruiming-1';
+  if (await leesSysteem<boolean>(sleutel)) return;
+  const open = await meldingenDb().meldingen.where('status').equals('open').toArray();
+  await markeerGeexporteerd(open as Melding[]);
+  await bewaarSysteem(sleutel, true);
 }

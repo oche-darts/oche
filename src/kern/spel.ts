@@ -1,6 +1,7 @@
 // Opslag van een X01-spel: elke beurt staat direct in de database (tab 3, Onderbreken; tab 8).
 import { markeerGewijzigd } from './backupDienst';
 import { nieuwId } from './db';
+import { gastKleur, spelerKleuren } from './kleuren';
 import { db } from './systeem';
 import type { Beurt, Deelnemer, Leg, Speler, Wedstrijd } from './typen';
 import { speelLeg, type Invoer, type Stand, type X01Instellingen } from './x01';
@@ -12,6 +13,8 @@ export interface SpelDeelnemer {
   /** Fonetische schrijfwijze voor de caller en bijnaam, uit het spelersprofiel. */
   uitspraak?: string;
   bijnaam?: string;
+  /** Kleur (hex) van de speler: zijn profielkleur, of voor een gast de eerstvolgende vrije. Alleen ingevuld bij een geladen spel. */
+  kleur?: string;
 }
 
 /** Een team zoals gekozen bij het starten: de leden staan op deelnemer-id. */
@@ -125,6 +128,8 @@ export async function laadSpel(wedstrijdId: string): Promise<Spel | undefined> {
           }
         : { id: gastIds[i] ?? `gast-${i}`, naam: d.naam ?? 'Gast', soort: 'gast' },
   );
+  const kleuren = spelerKleuren(await db().spelers.toArray());
+  for (const d of deelnemers) d.kleur = d.soort === 'speler' ? kleuren.get(d.id) : gastKleur(deelnemers, d.id);
   const teams = wedstrijd.instellingen.teams as TeamKeuze[] | undefined;
   const eenheden = bouwEenheden(deelnemers, teams);
   const beurten = await db().beurten.where('[leg+volgnummer]').between([leg.id, 0], [leg.id, Infinity]).toArray();

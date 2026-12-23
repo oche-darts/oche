@@ -139,3 +139,14 @@ describe('maxPijlenOpDouble', () => {
     expect(maxPijlenOpDouble(100, 26, false)).toBe(0);
   });
 });
+
+describe('hoogste score en pijlen', () => {
+  it('telt hoe vaak de hoogste score is gegooid en hoeveel pijlen er zijn gegooid', () => {
+    const stand = speelLeg(DO, 2, [{ totaal: 100 }, { totaal: 20 }, { totaal: 100 }, { totaal: 60 }, { totaal: 45 }, { totaal: 41 }]);
+    const bas = cijfers(stand, 0);
+    expect(bas.hoogste).toBe(100);
+    expect(bas.hoogsteKeer).toBe(2);
+    expect(bas.pijlen).toBe(9);
+    expect(cijfers(stand, 1).hoogsteKeer).toBe(1);
+  });
+});
