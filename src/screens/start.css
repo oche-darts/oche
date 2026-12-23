@@ -5,13 +5,13 @@
 .start-stip { width: 14px; height: 14px; border-radius: 50%; background: var(--blauw); box-shadow: 0 0 14px var(--blauw); }
 .start-merknaam { font-size: 32px; line-height: 1; }
 .start-nav { display: flex; gap: 10px; }
-.start-navknop { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--rand); background: var(--kaart); color: var(--tekst); text-decoration: none; font-weight: 500; }
+.start-navknop { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: var(--r-scherp); border: 1px solid var(--rand); background: var(--kaart); color: var(--tekst); text-decoration: none; font-weight: 500; }
 a.start-navknop:hover { border-color: var(--blauw); }
 .start-navknop-uit { opacity: 0.45; cursor: default; }
 .statusbalken { width: 100%; }
 
 .start-raster { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 0; }
-.start-paneel { position: relative; background: var(--kaart); border-radius: 6px; padding: 20px; border: 3px solid var(--paneel, var(--speler1)); box-shadow: 0 0 0 1px var(--paneel, var(--speler1)), 0 0 28px color-mix(in srgb, var(--paneel, var(--speler1)) 35%, transparent); overflow: hidden; }
+.start-paneel { position: relative; background: var(--kaart); border-radius: var(--r-scherp); padding: 20px; border: 3px solid var(--paneel, var(--speler1)); box-shadow: 0 0 0 1px var(--paneel, var(--speler1)), 0 0 28px color-mix(in srgb, var(--paneel, var(--speler1)) 35%, transparent); overflow: hidden; }
 .start-paneel::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--paneel, var(--speler1)); }
 .start-links { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding-top: 28px; }
 .start-groet { display: flex; align-items: center; gap: 16px; }
@@ -21,7 +21,7 @@ a.start-navknop:hover { border-color: var(--blauw); }
 .start-klein { font-size: 14px; color: var(--gedempt); }
 .start-hoi { margin: 0; font-size: 52px; line-height: 0.9; }
 .start-tegels { display: flex; gap: 10px; }
-.start-tegel { flex: 1; min-width: 0; height: 150px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 14px; border-radius: 6px; text-decoration: none; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
+.start-tegel { flex: 1; min-width: 0; height: 150px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 14px; border-radius: var(--r-scherp); text-decoration: none; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
 .start-tegel-blauw { background: linear-gradient(135deg, #4c8dff 0%, #2f6fe0 100%); color: #0b0f1a; }
 .start-tegel-amber { background: linear-gradient(135deg, #ffb020 0%, #e08a00 100%); color: #1a1200; }
 .start-tegel-uit { opacity: 0.5; cursor: default; filter: saturate(0.6); }
@@ -31,7 +31,7 @@ a.start-navknop:hover { border-color: var(--blauw); }
 .start-tegel-tekst { position: relative; display: flex; flex-direction: column; gap: 2px; }
 .start-tegel-titel { font-size: 30px; line-height: 0.95; }
 .start-tegel-sub { font-size: 13px; font-weight: 500; line-height: 1.2; opacity: 0.85; }
-.start-hervat { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: 6px; border: 2px dashed var(--amber); background: rgba(255, 176, 32, 0.07); color: var(--tekst); text-decoration: none; font-size: 15px; }
+.start-hervat { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: var(--r-scherp); border: 2px dashed var(--amber); background: rgba(255, 176, 32, 0.07); color: var(--tekst); text-decoration: none; font-size: 15px; }
 .start-hervat[aria-disabled='true'] { opacity: 0.55; }
 .start-hervat-actief { border-style: solid; }
 .start-hervat-actief:hover { background: rgba(255, 176, 32, 0.16); }
@@ -45,7 +45,7 @@ a.start-navknop:hover { border-color: var(--blauw); }
 .start-vanavond { --paneel: var(--speler1); display: flex; flex-direction: column; gap: 4px; padding-top: 28px; }
 .start-kopje { margin: 0 0 10px; font-size: 16px; letter-spacing: 1.5px; color: var(--gedempt); }
 .start-spellen { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.start-spel { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 8px 12px; background: var(--achtergrond); border: 1px solid var(--rand); border-radius: 4px; }
+.start-spel { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 8px 12px; background: var(--achtergrond); border: 1px solid var(--rand); border-radius: var(--r-scherp); }
 .start-spel-titel { font-size: 20px; }
 .start-spel-uitslag { font-size: 20px; text-align: right; }
 .start-spel-sub { font-size: 13px; color: var(--gedempt); }
@@ -55,7 +55,7 @@ a.start-navknop:hover { border-color: var(--blauw); }
 .start-spelerslijst li { display: flex; align-items: center; gap: 10px; }
 .start-groot { font-size: 40px; color: var(--groen); line-height: 1; }
 .start-vakjes { display: flex; gap: 8px; margin-top: 8px; }
-.start-vakjes span { flex: 1; background: var(--achtergrond); border-radius: 4px; padding: 6px 10px; display: flex; flex-direction: column; }
+.start-vakjes span { flex: 1; background: var(--achtergrond); border-radius: var(--r-scherp); padding: 6px 10px; display: flex; flex-direction: column; }
 .start-vakjes small { color: var(--gedempt); font-size: 12px; }
 .start-vakjes b { font-size: 22px; }
 .start-onder { display: none; }

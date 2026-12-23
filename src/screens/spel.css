@@ -28,7 +28,7 @@
 
 .kaart {
   position: relative; overflow: hidden;
-  border-radius: 16px; background: var(--kaart); border: 3px solid var(--rand);
+  border-radius: var(--r-zacht); background: var(--kaart); border: 3px solid var(--rand);
   padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch;
   min-height: 0;
 }
@@ -51,8 +51,8 @@
 .kaart-wacht .kaart-rest { color: var(--tegenstander); font-size: min(11dvh, 24vw); }
 .kaart { transition: flex-grow 0.35s ease; }
 .kaart-cijfers { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.tegel { display: flex; flex-direction: column; padding: 4px 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.04); min-width: 0; }
-.tegel-naam { font-size: 11px; color: var(--gedempt); }
+.tegel { display: flex; flex-direction: column; padding: 4px 8px; border-radius: var(--r-scherp); background: rgba(255, 255, 255, 0.04); min-width: 0; }
+.tegel-naam { font-size: 13px; color: var(--gedempt); }
 .tegel-waarde { font-size: 16px; white-space: nowrap; }
 .kaart-wacht .tegel-waarde { color: var(--gedempt); }
 
@@ -76,7 +76,7 @@
   .strook-boven { display: none; }
 
   .spel-kaarten { flex-direction: row; gap: 1.4vh; }
-  .kaart { border-radius: 6px; padding: 2.2vh 1.6vw; }
+  .kaart { border-radius: var(--r-scherp); padding: 2.2vh 1.6vw; }
   .kaart { flex-basis: 0; flex-shrink: 1; }
   .kaart-balk { height: 1.4vh; }
   .kaart-label { height: 4.6vh; font-size: 2.4vh; padding: 0 1.4vw 0 2.4vw; clip-path: polygon(0 0, 100% 0, 100% 100%, 1.4vw 100%); }
@@ -93,7 +93,7 @@
   .midden {
     display: flex; flex-direction: column; gap: 1vh;
     width: clamp(160px, 13vw, 240px); flex-shrink: 0;
-    border-radius: 6px; background: rgba(11, 15, 26, 0.72); border: 1px solid var(--rand);
+    border-radius: var(--r-scherp); background: rgba(11, 15, 26, 0.72); border: 1px solid var(--rand);
     padding: 1.4vh 6px; overflow: hidden;
   }
   .strook-midden { display: flex; height: 4.4vh; }
@@ -140,7 +140,7 @@
 .menu-knop { background: none; border: 0; }
 
 .beurten-schuif { overflow-y: auto; min-height: 0; }
-.beurt-knop { background: none; border: 0; padding: 0 2px; font: inherit; color: inherit; border-radius: 3px; }
+.beurt-knop { background: none; border: 0; padding: 0 2px; font: inherit; color: inherit; border-radius: var(--r-scherp); }
 .beurt-knop:hover { background: rgba(255, 255, 255, 0.08); }
 .beurt-bust { text-decoration: line-through; color: var(--rood); }
 .beurt-bewerk { outline: 2px solid var(--amber); }
@@ -148,7 +148,7 @@
 
 
 .venster-achter { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.7); display: flex; align-items: center; justify-content: center; z-index: 20; }
-.venster { background: var(--kaart); border: 1px solid var(--rand); border-radius: 12px; padding: 20px; width: min(480px, 92vw); display: flex; flex-direction: column; gap: 10px; }
+.venster { background: var(--kaart); border: 1px solid var(--rand); border-radius: var(--r-zacht); padding: 20px; width: min(480px, 92vw); display: flex; flex-direction: column; gap: 10px; }
 .venster h2 { margin: 0 0 4px; }
 .venster p { margin: 0; }
 
@@ -166,7 +166,7 @@
 .vraag-venster { align-items: center; text-align: center; border: 2px solid var(--amber); }
 .vraag-venster h2 { font-size: max(24px, 4vh); }
 .vraag-knoppen { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
-.vraag-knop { min-width: 64px; height: 72px; font-size: 40px; border-radius: 12px; }
+.vraag-knop { min-width: 64px; height: 72px; font-size: 40px; border-radius: var(--r-zacht); }
 .vraag-bust { font-size: 26px; color: var(--rood); border-color: var(--rood); padding: 0 18px; }
 .vraag-hulp { font-size: 14px; }
 
@@ -182,7 +182,7 @@
 .vraag-venster { align-items: center; text-align: center; border: 2px solid var(--amber); }
 .vraag-venster h2 { font-size: max(24px, 4vh); }
 .vraag-knoppen { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 8px 0; }
-.vraag-knop { min-width: 64px; height: 72px; font-size: 40px; border-radius: 12px; }
+.vraag-knop { min-width: 64px; height: 72px; font-size: 40px; border-radius: var(--r-zacht); }
 .vraag-bust { font-size: 26px; color: var(--rood); border-color: var(--rood); padding: 0 18px; }
 .vraag-hulp { font-size: 14px; }
 
@@ -196,7 +196,7 @@
   .vraag-knoppen { gap: 12px; }
   .vraag-knop { min-width: 84px; height: 84px; }
 }
-.vraag-annuleer { background: none; border: 0; color: var(--gedempt); text-decoration: underline; padding: 6px; }
+.vraag-annuleer { background: none; border: 0; color: var(--gedempt); text-decoration: underline; min-height: 44px; padding: 6px 14px; }
 
 /* ---------- Wedstrijdscherm D3, aangepast: invoervak en tekst van Oche ---------- */
 .kaart-bord { position: absolute; right: -16%; bottom: -22%; width: 70%; max-width: 460px; opacity: 0.07; pointer-events: none; }
@@ -213,7 +213,7 @@
 
 .invoer-vak {
   position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px;
-  border-radius: 12px; border: 3px solid var(--kleur, var(--blauw)); background: #1b2440;
+  border-radius: var(--r-zacht); border: 3px solid var(--kleur, var(--blauw)); background: #1b2440;
   box-shadow: 0 0 0 1px var(--kleur, var(--blauw)), 0 0 22px color-mix(in srgb, var(--kleur, var(--blauw)) 35%, transparent);
   padding: 0 14px; transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
@@ -242,14 +242,14 @@
 .oche-zin-nu { color: #fff; font-size: 24px; text-shadow: 0 0 16px rgba(76, 141, 255, 0.6); display: flex; align-items: baseline; justify-content: center; gap: 6px; }
 .oche-zin-nu .kop { font-size: 24px; }
 .oche-zin-vorig { font-size: 15px; opacity: 0.7; }
-.oche-zin-oud { font-size: 12px; opacity: 0.4; }
+.oche-zin-oud { font-size: 12px; opacity: 0.7; }
 .oche-zin-weg { font-size: 12px; opacity: 0; transform: translateY(-14px); position: absolute; pointer-events: none; }
 .oche-getal { font-size: 36px; }
 @keyframes zin-binnen { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .oche-zin { animation: none; } }
 
 @media (min-width: 760px) and (orientation: landscape) {
-  .invoer-vak { min-height: 66px; border-radius: 6px; }
+  .invoer-vak { min-height: 66px; border-radius: var(--r-scherp); }
   .invoer-hulp { font-size: max(12px, 1.6vh); }
 }
 @media (max-width: 759px), (orientation: portrait) {
@@ -355,16 +355,16 @@
 /* Pauzescherm (ontwerp "Pauzescherm A · Afgewerkt"): midden-dialoog met flinke blur, Oche zichtbaar en de stand erbij. */
 .venster-achter-pauze { background: rgba(5, 8, 15, 0.55); backdrop-filter: blur(12px); }
 .venster-pauze { width: min(380px, 94vw); padding: 0; border: 0; border-top: 6px solid var(--amber); border-radius: 0; background: var(--kaart); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
-.venster-stoppen { border-top-color: #ff5a5f; }
+.venster-stoppen { border-top-color: var(--rood-vol); }
 .pauze { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 20px 24px 24px; text-align: center; }
 .pauze-oche { width: 56px; height: 56px; align-self: center; }
 .pauze-titel { margin: 0; font-size: 36px; line-height: 1; }
 .pauze-stand, .pauze-uitleg { margin: 0 0 6px; color: var(--gedempt); font-size: 15px; line-height: 1.4; }
-.pauze-knop { min-height: 50px; border-radius: 3px; border: 2px solid var(--rand); background: var(--achtergrond); color: var(--tekst); font-size: 17px; cursor: pointer; }
+.pauze-knop { min-height: 50px; border-radius: var(--r-scherp); border: 2px solid var(--rand); background: var(--achtergrond); color: var(--tekst); font-size: 17px; cursor: pointer; }
 .pauze-knop:hover { border-color: var(--blauw); }
 .pauze-hoofd { background: var(--blauw); border-color: var(--blauw); color: #0b0f1a; font-size: 19px; }
-.pauze-rood { border-color: #ff5a5f; color: #ff6b6b; }
-.pauze-rood:hover { border-color: #ff8f8f; }
-.pauze-rood-vol { background: #ff5a5f; border-color: #ff5a5f; color: #0b0f1a; }
+.pauze-rood { border-color: var(--rood-vol); color: var(--rood); }
+.pauze-rood:hover { border-color: var(--rood); }
+.pauze-rood-vol { background: var(--rood-vol); border-color: var(--rood-vol); color: var(--achtergrond); }
 .pauze-hint { margin: 2px 0 0; color: var(--gedempt); font-size: 13px; }
 .geen-animaties .podium-kort { animation: none; }
