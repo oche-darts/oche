@@ -10,6 +10,18 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.003',
+    datum: '2026-12-21',
+    nieuw: [
+      'Het scherm blijft aan zolang het wedstrijdscherm openstaat, zodat je telefoon of tablet niet dimt midden in een leg (waar de browser dat toestaat).',
+    ],
+    verbeterd: [
+      'De cijfertoetsen worden hoger op hoge schermen (52 tot 68 pixels), zodat ze makkelijker te raken zijn.',
+      'Kleine knoppen (tekstlinks, keuzeknoppen, invoerkeuze en pijltjes bij het kiezen van spelers) zijn nu minstens 44 pixels hoog.',
+    ],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.04.002',
     datum: '2026-12-19',
     nieuw: [

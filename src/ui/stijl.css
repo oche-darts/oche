@@ -18,7 +18,7 @@
 .ok-amber { background: var(--amber); border-color: var(--amber); color: #1a1200; font-weight: 600; }
 .ok-gevaar { border-color: var(--rood); color: #ff8f8f; }
 .ok-gevaar-vol { background: #ff5a5f; border-color: #ff5a5f; color: #0b0f1a; font-family: var(--kop); font-weight: 800; font-style: italic; text-transform: uppercase; }
-.ok-link { background: none; border: 0; color: var(--gedempt); text-decoration: underline; min-height: 36px; padding: 0 6px; }
+.ok-link { background: none; border: 0; color: var(--gedempt); text-decoration: underline; min-height: 44px; padding: 0 6px; }
 .ok-groot { min-height: 52px; font-size: 22px; }
 
 /* Keuze uit een paar opties naast elkaar: de gekozen is blauw */

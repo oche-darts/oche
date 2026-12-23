@@ -6,6 +6,7 @@ import { benodigdeNamen, omroepBijStart, omroepNaBeurt, type Genoemd, type Omroe
 import { maakNamenOpAchtergrond } from '../kern/naamStem';
 import { podiumNaBeurt, telBeurt, type Podium } from '../kern/podium';
 import { bewaarLeg, laadSpel, stopSpel, volgendeLeg, werperVan, type IngevoerdeBeurt, type Spel as SpelData } from '../kern/spel';
+import { useSchermAan } from '../kern/schermAan';
 import { voorkeuren } from '../kern/voorkeuren';
 import { beoordeel, cijfers, maxPijlenOpDouble, minPijlen, speelLeg, type Invoer } from '../kern/x01';
 import { Oche } from '../oche/Oche';
@@ -42,6 +43,8 @@ interface OmroepToon {
 }
 
 export function Spel({ id }: { id: string }) {
+  // Het scherm blijft aan zolang dit wedstrijdscherm open staat.
+  useSchermAan(true);
   const [spel, setSpel] = useState<SpelData | null | undefined>(undefined);
   const [invoer, setInvoer] = useState<IngevoerdeBeurt[]>([]);
   const [veldWaarde, setVeldWaarde] = useState('');
