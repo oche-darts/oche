@@ -62,7 +62,7 @@
 .invoer-melding { margin: 0; font-size: 14px; color: var(--amber); text-align: center; }
 .toetsen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .toets {
-  height: 52px; border-radius: 26px; background: var(--kaart); border: 1px solid var(--rand);
+  height: clamp(52px, 8dvh, 68px); border-radius: 26px; background: var(--kaart); border: 1px solid var(--rand);
   font-size: 24px; touch-action: manipulation;
 }
 .toets:active { background: var(--rand); }
