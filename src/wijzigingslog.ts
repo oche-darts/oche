@@ -10,6 +10,15 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.006',
+    datum: '2026-12-23',
+    nieuw: [
+      'Bull-off bij de start van een wedstrijd: tik op wie het dichtst bij de bull zat, die begint leg 1. Je ziet het schema van beginners, bij twee spelers met profiel de onderlinge stand ("Won 7 van 12"), en je kunt zonder bull-off beginnen. Vanaf 5 spelers staan de namen in twee kolommen.',
+    ],
+    verbeterd: [],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.04.005',
     datum: '2026-12-23',
     nieuw: [
