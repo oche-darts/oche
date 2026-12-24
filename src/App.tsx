@@ -10,6 +10,7 @@ import { Instellingen } from './screens/instellingen/Instellingen';
 import { Meldingen } from './screens/Meldingen';
 import { Nieuw } from './screens/nieuw/Nieuw';
 import { BullOff } from './screens/BullOff';
+import { Sessie } from './screens/Sessie';
 import { Spel } from './screens/Spel';
 import { Spelers } from './screens/spelers/Spelers';
 import { Start } from './screens/Start';
@@ -92,6 +93,8 @@ export function App() {
         <Nieuw stap={route.split('/')[1]} />
       ) : route.startsWith('bulloff/') ? (
         <BullOff key={route} id={route.slice(8)} />
+      ) : route.startsWith('sessie/') ? (
+        <Sessie key={route} id={route.slice(7)} />
       ) : route.startsWith('spel/') ? (
         <Spel key={route} id={route.slice(5)} />
       ) : (

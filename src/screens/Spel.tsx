@@ -427,7 +427,7 @@ export function Spel({ id }: { id: string }) {
   function verder() {
     if (!klaar) return;
     if (wedstrijdKlaar && !uitslag) setUitslag(true);
-    else if (wedstrijdKlaar) void opRevanche();
+    else if (wedstrijdKlaar) window.location.hash = `#/sessie/${huidig.wedstrijd.id}`;
     else void nieuweLeg();
   }
 
@@ -588,7 +588,7 @@ export function Spel({ id }: { id: string }) {
   else if (vraag?.stap === 'double') hulp = `Toets 1${vraag.pijlen > 1 ? ` tot ${vraag.pijlen}` : ''} · Esc = score opnieuw typen`;
   else if (terugOp) hulp = 'Backspace of Enter = ja, terugzetten · Esc = nee';
   else if (bewerk !== null) hulp = 'Typ de nieuwe score · Enter = opslaan · Esc = annuleren';
-  else if (klaar) hulp = `Enter = ${wedstrijdKlaar ? (uitslag ? 'revanche' : 'uitslag') : 'verder'} · Backspace = leg weer openen · Esc = menu`;
+  else if (klaar) hulp = `Enter = ${wedstrijdKlaar ? (uitslag ? 'sessieoverzicht' : 'uitslag') : 'verder'} · Backspace = leg weer openen · Esc = menu`;
   else hulp = voorkeuren().hulpregel ? 'Numpad + Enter · ? = sneltoetsen' : '';
 
   const antwoorden =
@@ -823,8 +823,11 @@ export function Spel({ id }: { id: string }) {
                 </table>
               )}
               <span className="rij podium-knoppen">
-                <button type="button" className="knop knop-hoofd" onClick={() => void opRevanche()}>
-                  Revanche (Enter)
+                <a className="knop knop-hoofd" href={`#/sessie/${huidig.wedstrijd.id}`}>
+                  Sessieoverzicht (Enter)
+                </a>
+                <button type="button" className="knop" onClick={() => void opRevanche()}>
+                  Revanche
                 </button>
                 <button type="button" className="knop" aria-expanded={statistieken} onClick={() => setStatistieken((v) => !v)}>
                   {statistieken ? 'Verberg statistieken' : 'Bekijk statistieken'}
@@ -836,7 +839,7 @@ export function Spel({ id }: { id: string }) {
                   Terug naar start
                 </a>
               </span>
-              <p className="podium-hint">Sluit niet vanzelf · Enter = revanche</p>
+              <p className="podium-hint">Sluit niet vanzelf · Enter = sessieoverzicht</p>
             </div>
           </div>
         </div>
