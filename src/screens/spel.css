@@ -431,25 +431,31 @@
 .lo-bust { color: #ff7a7a !important; text-decoration: line-through; }
 .lo-voet { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .lo-hint { margin: 0 0 0 auto; color: var(--gedempt); font-size: 14px; }
-.lo-verder { display: inline-flex; align-items: stretch; border: 0; padding: 0; border-radius: 10px; overflow: hidden; cursor: pointer; font: inherit; color: #fff; min-height: 56px; }
-.lo-verder-tekst { display: flex; align-items: center; padding: 0 22px; background: var(--blauw, #4c8dff); font-size: 22px; }
-.lo-verder-begin { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 20px 0 36px; background: color-mix(in srgb, var(--kleur) 28%, #0b0f1a); border-left: 0; font-weight: 600; }
-.lo-verder-pijl { position: absolute; left: 0; top: 0; bottom: 0; width: 22px; background: var(--blauw, #4c8dff); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.lo-verder-uit { --kleur: var(--amber); padding-left: 20px; }
+.lo-verder { display: inline-flex; align-items: stretch; border: 0; padding: 0; background: none; cursor: pointer; font: inherit; min-height: 52px; width: 400px; max-width: 100%; }
+.lo-verder-tekst { flex: none; display: flex; align-items: center; padding: 0 30px 0 18px; background: var(--blauw, #4c8dff); color: #0b0f1a; font-size: 22px; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%); z-index: 2; }
+.lo-verder-begin { flex: 1; min-width: 0; margin-left: -10px; padding: 0 18px 0 30px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--kleur); color: #140a00; font-size: 18px; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 18px 50%); }
+.lo-verder-naam { display: inline-flex; align-items: center; gap: 7px; background: #0b0f1a; color: #fff; border-radius: 20px; padding: 2px 12px 2px 9px; }
+.lo-verder-naam .lo-punt { width: 10px; height: 10px; background: var(--kleur); }
+.lo-herstel { min-width: 210px; min-height: 52px; border-width: 2px; }
 .lo-verder:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @media (max-width: 760px) {
   .lo { padding: 14px; }
   .lo-kop { flex-wrap: wrap; }
   .lo-wint { font-size: 28px; }
-  .lo-oche { display: none; }
-  .lo-kop-rechts { margin-left: 0; width: 100%; flex-direction: row; justify-content: space-between; }
+  .lo-oche { width: 52px; height: 52px; flex: none; order: 2; }
+  .lo-verder-begin { font-size: 15px; padding: 0 14px 0 26px; gap: 6px; }
+  .lo-verder-tekst { font-size: 19px; padding: 0 26px 0 14px; }
+  .lo-kop-links { flex: 1; }
+  .lo-kop-rechts { order: 3; margin-left: 0; width: 100%; flex-direction: column; align-items: center; padding: 8px; border: 1px solid var(--rand); border-radius: 8px; background: var(--achtergrond, #0b0f1a); }
   .lo-pil-getal, .lo-streep { font-size: 38px; }
   .lo-vl-namen, .lo-vl-getallen { grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); }
   .lo-blad { max-height: none; }
   .lo-midden { grid-template-columns: 1fr; }
   .lo-voet { position: sticky; bottom: 0; background: var(--kaart); padding-top: 8px; }
-  .lo-hint { display: none; }
+  .lo-voet { flex-direction: column; align-items: stretch; gap: 8px; border-top: 1px solid var(--rand); }
+  .lo-hint { margin: 0; text-align: center; font-size: 13px; }
+  .lo-hint br { display: none; }
   .lo-verder { width: 100%; }
-  .lo-verder-tekst { flex: 1; justify-content: center; }
+  .lo-herstel { width: 100%; }
 }
 .minder-beweging .lo, .geen-animaties .lo { animation: none; }

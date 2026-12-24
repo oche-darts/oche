@@ -1302,21 +1302,27 @@ function LegOverzicht({ spel, stand, ms, kleuren, winnaar, wedstrijdKlaar, begin
 
         <footer className="lo-voet">
           <button type="button" className="lo-verder" autoFocus onClick={onVerder}>
-            <span className="lo-verder-tekst kop">{wedstrijdKlaar ? 'Verder naar wedstrijdwinst' : 'Verder'}</span>
-            {stap !== undefined && (
-              <span className="lo-verder-begin" style={{ ['--kleur' as string]: kleuren[stap] }}>
-                <span className="lo-verder-pijl" aria-hidden="true" />
-                <span className="lo-punt" />
-                {spel.eenheden[stap].naam} begint {spel.vorm.sets && ms.leg === 1 ? `set ${ms.set}` : `leg ${ms.leg}`}
-              </span>
-            )}
-            {wedstrijdKlaar && <span className="lo-verder-begin lo-verder-uit">Daarna: wedstrijdwinst</span>}
+            <span className="lo-verder-tekst kop">Verder</span>
+            <span className="lo-verder-begin kop" style={{ ['--kleur' as string]: stap !== undefined ? kleuren[stap] : '#F59E0B' }}>
+              {stap !== undefined ? (
+                <>
+                  <span className="lo-verder-naam">
+                    <span className="lo-punt" />
+                    {spel.eenheden[stap].naam}
+                  </span>
+                  <span>begint {spel.vorm.sets && ms.leg === 1 ? `set ${ms.set}` : `leg ${ms.leg}`}</span>
+                </>
+              ) : (
+                <span>Daarna: wedstrijdwinst</span>
+              )}
+            </span>
           </button>
-          <button type="button" className="knop" onClick={onHerstel}>
+          <button type="button" className="knop lo-herstel" onClick={onHerstel}>
             Herstel laatste beurt
           </button>
           <p className="lo-hint">
-            Enter of klik <b>=</b> verder
+            Enter of klik{' '}
+            <br />= verder
           </p>
         </footer>
       </div>
