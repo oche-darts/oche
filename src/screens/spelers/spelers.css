@@ -73,3 +73,5 @@
   .sp-ballon { font-size: 18px; }
   .sp-wiz-terug-woord { display: inline; }
 }
+
+.sp-profiel-link { align-self: flex-start; }

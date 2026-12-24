@@ -103,3 +103,19 @@ describe('sessieoverzicht', () => {
     expect(opgeslagen).toHaveLength(1);
   });
 });
+
+describe('profiel', () => {
+  it('toont niveau, titel en de kaarten van afgeronde wedstrijden', async () => {
+    const { laadProfiel } = await import('./profiel');
+    const id = await speel();
+    await bewaarXp((await bouwSessie(id))!);
+    const p = (await laadProfiel('bas'))!;
+    expect(p.xp).toBeGreaterThan(0);
+    expect(p.titel).toBe('Rookie');
+    expect(p.volgende).toEqual({ titel: 'Pijlgooier', vanaf: 5 });
+    expect(p.kaarten.length).toBeGreaterThan(0);
+    expect(p.kaarten[0].data.naam).toBe('Bas');
+    expect(p.kaarten[0].xp).toBeGreaterThan(0);
+    expect(await laadProfiel('bestaat-niet')).toBeUndefined();
+  });
+});

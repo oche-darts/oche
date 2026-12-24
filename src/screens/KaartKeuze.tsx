@@ -9,7 +9,7 @@ import './kaart/keuze.css';
 const FORMAAT_VOLGORDE: Formaat[] = ['story', 'post', 'vierkant', 'a4'];
 
 /** Keuzescherm "Deel je wedstrijd" (ontwerp 14): wie centraal staat, stijl en formaat, en dan delen of opslaan. */
-export function KaartKeuze({ id }: { id: string }) {
+export function KaartKeuze({ id, plekStart }: { id: string; plekStart?: number }) {
   const [sessie, setSessie] = useState<Sessie | null | undefined>(undefined);
   const [plek, setPlek] = useState(0);
   const [concept, setConcept] = useState<Concept>('raampje');
@@ -23,9 +23,10 @@ export function KaartKeuze({ id }: { id: string }) {
   useEffect(() => {
     void bouwSessie(id).then((s) => {
       setSessie(s ?? null);
-      if (s?.winnaar !== undefined) setPlek(s.winnaar);
+      if (plekStart !== undefined && s && plekStart < s.eenheden.length) setPlek(plekStart);
+      else if (s?.winnaar !== undefined) setPlek(s.winnaar);
     });
-  }, [id]);
+  }, [id, plekStart]);
 
   const f = FORMATEN[formaat];
   useLayoutEffect(() => {

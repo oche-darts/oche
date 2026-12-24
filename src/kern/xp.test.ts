@@ -22,3 +22,14 @@ describe('xp en niveaus', () => {
     expect(niveauVan(10 ** 9).niveau).toBe(50);
   });
 });
+
+describe('titels', () => {
+  it('geeft per vijf niveaus een titel en noemt de volgende', async () => {
+    const { titelVan, volgendeTitel } = await import('./xp');
+    expect(titelVan(1)).toBe('Rookie');
+    expect(titelVan(12)).toBe('Kroegheld');
+    expect(titelVan(50)).toBe('Oche-legende');
+    expect(volgendeTitel(12)).toEqual({ titel: 'Dubbelaar', vanaf: 15 });
+    expect(volgendeTitel(50)).toBeUndefined();
+  });
+});
