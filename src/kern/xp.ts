@@ -56,3 +56,27 @@ export function niveauVan(xp: number): Niveau {
   const binnen = niveau === MAX_NIVEAU ? duur : Math.max(0, xp - xpVoorNiveau(niveau));
   return { niveau, binnen, duur, deel: Math.min(1, binnen / duur) };
 }
+
+// Titels per vijf niveaus (ontwerpdocument, tab 6 Extra's).
+export const TITELS: { vanaf: number; titel: string }[] = [
+  { vanaf: 1, titel: 'Rookie' },
+  { vanaf: 5, titel: 'Pijlgooier' },
+  { vanaf: 10, titel: 'Kroegheld' },
+  { vanaf: 15, titel: 'Dubbelaar' },
+  { vanaf: 20, titel: 'Tonjager' },
+  { vanaf: 25, titel: 'Clubspeler' },
+  { vanaf: 30, titel: 'Finisher' },
+  { vanaf: 35, titel: 'Maximumgooier' },
+  { vanaf: 40, titel: 'Kampioen' },
+  { vanaf: 45, titel: 'Meester' },
+  { vanaf: 50, titel: 'Oche-legende' },
+];
+
+export function titelVan(niveau: number): string {
+  return [...TITELS].reverse().find((t) => niveau >= t.vanaf)!.titel;
+}
+
+/** De eerstvolgende titel en vanaf welk niveau je die krijgt; niets op het hoogste niveau. */
+export function volgendeTitel(niveau: number): { titel: string; vanaf: number } | undefined {
+  return TITELS.find((t) => t.vanaf > niveau);
+}

@@ -11,6 +11,7 @@ import { Meldingen } from './screens/Meldingen';
 import { Nieuw } from './screens/nieuw/Nieuw';
 import { BullOff } from './screens/BullOff';
 import { KaartKeuze } from './screens/KaartKeuze';
+import { Profiel } from './screens/Profiel';
 import { Sessie } from './screens/Sessie';
 import { Spel } from './screens/Spel';
 import { Spelers } from './screens/spelers/Spelers';
@@ -94,8 +95,10 @@ export function App() {
         <Nieuw stap={route.split('/')[1]} />
       ) : route.startsWith('bulloff/') ? (
         <BullOff key={route} id={route.slice(8)} />
+      ) : route.startsWith('profiel/') ? (
+        <Profiel key={route} id={route.slice(8)} />
       ) : route.startsWith('kaart/') ? (
-        <KaartKeuze key={route} id={route.slice(6)} />
+        <KaartKeuze key={route} id={route.split('/')[1]} plekStart={route.split('/')[2] === undefined ? undefined : Number(route.split('/')[2])} />
       ) : route.startsWith('sessie/') ? (
         <Sessie key={route} id={route.slice(7)} />
       ) : route.startsWith('spel/') ? (

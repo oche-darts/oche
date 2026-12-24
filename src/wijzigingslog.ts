@@ -10,6 +10,16 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.011',
+    datum: '2026-12-24',
+    nieuw: [
+      'Spelersprofielpagina (ontwerp D · Combinatie): paneel met avatar, bijnaam, niveau-ring, titel, XP en de volgende titel; filters (Alles, X01, Cricket, Training, Teams) boven een wand met de wedstrijdkaarten van de speler, met uitkomst en XP per wedstrijd. Tik op een kaart om de wedstrijdkaart te openen, delen of op te slaan. Op de telefoon staan de kaarten in een swipe-rij met stippen. Badgekast en Kerncijfers staan er al als vakken met "Komt later". Open het profiel via "Bekijk profiel" bij de spelers.',
+      'Titels per vijf niveaus: Rookie, Pijlgooier, Kroegheld, Dubbelaar, Tonjager, Clubspeler, Finisher, Maximumgooier, Kampioen, Meester en Oche-legende.',
+    ],
+    verbeterd: [],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.04.010',
     datum: '2026-12-24',
     nieuw: [],

@@ -178,6 +178,9 @@ export function Spelers({ deel }: { deel?: string }) {
               <a className="sp-kaart-terug os-terug" href="#/spelers">
                 <IcoTerug /> Spelers
               </a>
+              <a className="sp-profiel-link ok" href={`#/profiel/${toon.id}`}>
+                Bekijk profiel
+              </a>
               <header className="sp-kaart-kop">
                 <span className="avatar avatar-groot" style={{ background: kleurHex(bewerk.kleur) }}>{initialen(bewerk.naam)}</span>
                 <label className="sp-naam">
