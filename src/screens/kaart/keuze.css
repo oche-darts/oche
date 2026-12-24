@@ -4,23 +4,23 @@
 .kz-kop { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
 .kz-kop h1 { margin: 0; font-size: 34px; line-height: 1; }
 .kz-sub { margin: 6px 0 0; color: var(--gedempt); font-size: 14px; }
-.kz-terug { display: none; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1px solid var(--rand); border-radius: 10px; font-size: 28px; color: #fff; text-decoration: none; flex-shrink: 0; }
+.kz-terug { display: none; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1px solid var(--rand); border-radius: var(--r-zacht); font-size: 28px; color: #fff; text-decoration: none; flex-shrink: 0; }
 .kz-label { margin: 10px 0 2px; font-size: 12px; letter-spacing: 3px; color: var(--gedempt); font-weight: 400; text-transform: uppercase; }
 .kz-wie { display: flex; flex-direction: column; gap: 8px; }
-.kz-wie button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--rand); background: var(--kaart); text-align: left; }
+.kz-wie button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: var(--r-zacht); border: 1px solid var(--rand); background: var(--kaart); text-align: left; }
 .kz-wie button b { font-size: 20px; }
 .kz-wie button small { color: var(--gedempt); font-size: 14px; }
 .kz-wie .kz-wie-aan { border-color: var(--blauw); background: #111b36; }
 .kz-tabs-wie { display: none; }
-.kz-formaat, .kz-tabs-wie { gap: 0; padding: 3px; border: 1px solid var(--rand); border-radius: 10px; background: var(--kaart); }
+.kz-formaat, .kz-tabs-wie { gap: 0; padding: 3px; border: 1px solid var(--rand); border-radius: var(--r-zacht); background: var(--kaart); }
 .kz-formaat { display: grid; grid-template-columns: repeat(4, 1fr); }
 .kz-formaat button, .kz-tabs-wie button { border: 0; background: transparent; padding: 11px 6px; border-radius: 7px; color: var(--gedempt); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
 .kz-tab-aan { background: var(--blauw) !important; color: #fff !important; }
 .kz-vul { flex: 1; }
 .kz-melding { margin: 0; color: var(--amber); font-size: 13px; }
 .kz-knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.kz-deel { grid-column: 1 / -1; min-height: 56px; border: 0; border-radius: 10px; background: var(--blauw); color: #fff; font-size: 20px; letter-spacing: 1px; text-transform: uppercase; }
-.kz-knop { min-height: 56px; border: 1px solid var(--rand); border-radius: 10px; background: #070b14; color: #fff; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; }
+.kz-deel { grid-column: 1 / -1; min-height: 56px; border: 0; border-radius: var(--r-zacht); background: var(--blauw); color: #fff; font-size: 20px; letter-spacing: 1px; text-transform: uppercase; }
+.kz-knop { min-height: 56px; border: 1px solid var(--rand); border-radius: var(--r-zacht); background: #070b14; color: #fff; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; }
 .kz-knoppen button:disabled { opacity: 0.6; cursor: progress; }
 .kz-midden { height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0; padding: 12px; }
 .kz-schaal { position: relative; flex-shrink: 0; }
@@ -28,7 +28,7 @@
 .kz-rechts .kz-label { align-self: flex-start; }
 .kz-stijlen { display: flex; flex-direction: column; gap: 16px; align-items: center; }
 .kz-stijlen button { display: flex; flex-direction: column; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: var(--gedempt); }
-.kz-mini { display: block; overflow: hidden; border-radius: 4px; border: 2px solid transparent; }
+.kz-mini { display: block; overflow: hidden; border-radius: var(--r-scherp); border: 2px solid transparent; }
 .kz-stijl-aan .kz-mini { border-color: var(--amber); }
 .kz-stijl-aan .kz-stijl-naam { color: var(--amber); }
 .kz-stijl-naam { font-size: 14px; letter-spacing: 1px; }
