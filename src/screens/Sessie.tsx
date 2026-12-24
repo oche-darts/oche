@@ -108,22 +108,6 @@ export function Sessie({ id }: { id: string }) {
             </ul>
           </div>
           <Lijn sessie={sessie} />
-          <ol className="se-hoogtepunten" aria-label="Hoogtepunten">
-            {sessie.hoogtepunten.map((h, i) => (
-              <li key={h.nummer} className={`se-hoog se-hoog-${h.soort}`} style={{ ['--kleur' as string]: eenheden[h.eenheid].kleur, ['--i' as string]: i }}>
-                <span className="se-nr kop">{h.nummer}</span>
-                <span className="se-hoog-tekst">
-                  <span className="se-hoog-kop">
-                    <b className="kop">{SOORT[h.soort]}</b> {plekTekst(h, metSets)}
-                  </span>
-                  <span className="se-hoog-titel">{h.titel}</span>
-                  {h.detail && <span className="se-klein">{h.detail}</span>}
-                  <span className="se-hoog-naam">{eenheden[h.eenheid].naam}</span>
-                </span>
-              </li>
-            ))}
-            {sessie.hoogtepunten.length === 0 && <li className="se-klein">Geen hoogtepunten in deze wedstrijd.</li>}
-          </ol>
         </section>
 
         {alle ? (
@@ -139,6 +123,25 @@ export function Sessie({ id }: { id: string }) {
             {viertal ? <KernTabel sessie={sessie} /> : <KernDuel sessie={sessie} />}
           </section>
         )}
+        <section className="se-kaart se-hoogblok">
+          <h2 className="se-hoog-kop-h kop">Hoogtepunten</h2>
+          <ol className="se-hoogtepunten" aria-label="Hoogtepunten">
+              {sessie.hoogtepunten.map((h, i) => (
+                <li key={h.nummer} className={`se-hoog se-hoog-${h.soort}`} style={{ ['--kleur' as string]: eenheden[h.eenheid].kleur, ['--i' as string]: i }}>
+                  <span className="se-nr kop">{h.nummer}</span>
+                  <span className="se-hoog-tekst">
+                    <span className="se-hoog-kop">
+                      <b className="kop">{SOORT[h.soort]}</b> {plekTekst(h, metSets)}
+                    </span>
+                    <span className="se-hoog-titel">{h.titel}</span>
+                    {h.detail && <span className="se-klein">{h.detail}</span>}
+                    <span className="se-hoog-naam">{eenheden[h.eenheid].naam}</span>
+                  </span>
+                </li>
+              ))}
+              {sessie.hoogtepunten.length === 0 && <li className="se-klein">Geen hoogtepunten in deze wedstrijd.</li>}
+            </ol>
+        </section>
       </div>
 
       <footer className="se-voet">
@@ -199,6 +202,7 @@ export function Sessie({ id }: { id: string }) {
             });
           })}
         </div>
+        <div className="se-acties">
         <a className="se-kaartje" href={`#/kaart/${spel.wedstrijd.id}`}>
           <span className="se-kaartje-plaatje kop">{score.join('–')}</span>
           <small>Wedstrijdkaart</small>
@@ -210,6 +214,7 @@ export function Sessie({ id }: { id: string }) {
           <a className="se-klaar kop" href="#/">
             Klaar ↵
           </a>
+        </div>
         </div>
       </footer>
 

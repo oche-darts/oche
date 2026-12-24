@@ -10,6 +10,19 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.010',
+    datum: '2026-12-24',
+    nieuw: [],
+    verbeterd: [
+      'Bull-off volledig naar het ontwerp: balk met "501 · Best of 5 legs", link terug naar instellingen, stap 2 van 3, dartbord met de onderlinge stand, kaarten met toetsaanduiding en de knop "Zat het dichtst bij de bull", de hoek "Begint" en een groen "Begint leg 1" met vinkje, schema-chips naast de kop (op de telefoon als één zin) en Oche met zijn zin.',
+      'Leg-overzicht: de knop "Verder" is gevuld in de kleur van wie de volgende leg begint, met een zwart pilletje; bij de beslissende leg staat "Daarna: wedstrijdwinst" in amber in de knop. Op de telefoon scrollt de inhoud en blijven de knoppen onderin staan.',
+      'Sessieoverzicht op de telefoon: eerst de uitslag met Oche, dan de lijn, de kerncijfers en de hoogtepunten, onderin vaste knoppen voor kaart, revanche en klaar.',
+    ],
+    opgelost: [
+      'Oche kon leeg (zonder kleur) getekend worden zodra er twee van hem op de pagina stonden, bijvoorbeeld in het leg-overzicht op de telefoon. Elke tekening heeft nu eigen kleurverlopen.',
+    ],
+  },
+  {
     versie: 'v.1.04.009',
     datum: '2026-12-24',
     nieuw: [
