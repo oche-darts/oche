@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { OCHE_SVG, type Uitdrukking } from './uitdrukkingen';
 import './oche.css';
 
@@ -24,6 +24,9 @@ interface Props {
  */
 export function Oche({ uitdrukking = 'blij', beweeg, className = '' }: Props) {
   const [knipper, setKnipper] = useState(0);
+  // Elke tekening heeft eigen id's voor zijn kleurverlopen; anders pakt een verborgen kopie op de pagina ze over.
+  const uniek = 'o' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const tekening = useMemo(() => OCHE_SVG[uitdrukking].split(`x${uitdrukking}`).join(`${uniek}${uitdrukking}`), [uitdrukking, uniek]);
   const tijd = useRef<number | undefined>(undefined);
 
   useEffect(() => {
@@ -46,7 +49,7 @@ export function Oche({ uitdrukking = 'blij', beweeg, className = '' }: Props) {
       role="img"
       aria-label={`Oche, ${NAMEN[uitdrukking]}`}
       data-knipper={knipper}
-      dangerouslySetInnerHTML={{ __html: OCHE_SVG[uitdrukking] }}
+      dangerouslySetInnerHTML={{ __html: tekening }}
     />
   );
 }

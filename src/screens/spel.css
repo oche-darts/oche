@@ -377,7 +377,7 @@
 /* ---------- Leg-overzicht (stap 4, ontwerp 12) ---------- */
 .kaart-legs { display: block; font-family: var(--tekstletter); font-style: normal; text-transform: none; font-weight: 600; font-size: 0.5em; color: var(--gedempt); letter-spacing: 0.02em; }
 .podium-stand { font-size: max(20px, 4vh); color: var(--amber); }
-.lo { width: min(960px, 96vw); max-height: 96dvh; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 22px; border-radius: 6px; background: var(--kaart); border: 3px solid var(--amber); animation: podium-in 0.22s ease-out; }
+.lo { width: min(960px, 96vw); max-height: 96dvh; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 22px; border-radius: var(--r-scherp); background: var(--kaart); border: 3px solid var(--amber); animation: podium-in 0.22s ease-out; }
 .lo-kop { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .lo-kop-links { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .lo-tag { display: inline-block; white-space: nowrap; transform: skewX(-12deg); background: var(--amber); padding: 5px 18px; font-size: var(--t-m); color: #1a1200; }
@@ -396,10 +396,10 @@
 .lo-streep { font-size: var(--t-3xl); line-height: 1; color: var(--gedempt); padding-bottom: 4px; }
 .lo-vorm { font-size: var(--t-xs); color: var(--gedempt); }
 .lo-midden { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.lo-cijfers { display: flex; flex-direction: column; gap: 14px; background: var(--achtergrond, #0b0f1a); border: 1px solid var(--rand); border-radius: 6px; padding: 10px 18px; }
+.lo-cijfers { display: flex; flex-direction: column; gap: 14px; background: var(--achtergrond, #0b0f1a); border: 1px solid var(--rand); border-radius: var(--r-scherp); padding: 10px 18px; }
 .lo-rij { display: grid; gap: 6px; }
 .lo-rij-naam { font-size: var(--t-m); color: var(--gedempt); text-transform: uppercase; letter-spacing: 0.06em; }
-.lo-balk { position: relative; display: flex; align-items: center; min-height: 40px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); overflow: hidden; }
+.lo-balk { position: relative; display: flex; align-items: center; min-height: 40px; border-radius: var(--r-scherp); background: rgba(255, 255, 255, 0.05); overflow: hidden; }
 .lo-balk-vul { position: absolute; inset: 0 auto 0 0; background: var(--kleur); opacity: 0.32; }
 .lo-balk-beste .lo-balk-vul { opacity: 0.95; }
 .lo-balk-tekst { position: relative; padding: 0 12px; font-size: var(--t-xl); color: #fff; opacity: 0.6; }
@@ -420,7 +420,7 @@
 .lo-vl-kant-l { display: flex; justify-content: flex-end; }
 .lo-vl-kant-l span { border-radius: 6px 0 0 6px; }
 .lo-vl-kant-r span { border-radius: 0 6px 6px 0; }
-.lo-blad { max-height: min(54dvh, 420px); overflow: auto; background: var(--achtergrond, #0b0f1a); border: 1px solid var(--rand); border-radius: 6px; padding: 10px 14px; }
+.lo-blad { max-height: min(54dvh, 420px); overflow: auto; background: var(--achtergrond, #0b0f1a); border: 1px solid var(--rand); border-radius: var(--r-scherp); padding: 10px 14px; }
 .lo-blad-kop { font-size: var(--t-m); padding-bottom: 4px; }
 .lo-blad-rij { display: grid; align-items: center; height: 24px; border-top: 1px solid var(--rand); text-align: right; }
 .lo-blad-rij .cijfer { font-size: var(--t-m); color: #fff; }
@@ -431,25 +431,31 @@
 .lo-bust { color: #ff7a7a !important; text-decoration: line-through; }
 .lo-voet { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .lo-hint { margin: 0 0 0 auto; color: var(--gedempt); font-size: var(--t-s); }
-.lo-verder { display: inline-flex; align-items: stretch; border: 0; padding: 0; border-radius: 10px; overflow: hidden; cursor: pointer; font: inherit; color: #fff; min-height: 56px; }
-.lo-verder-tekst { display: flex; align-items: center; padding: 0 22px; background: var(--blauw, #4c8dff); font-size: var(--t-l); }
-.lo-verder-begin { position: relative; display: flex; align-items: center; gap: 8px; padding: 0 20px 0 36px; background: color-mix(in srgb, var(--kleur) 28%, #0b0f1a); border-left: 0; font-weight: 600; }
-.lo-verder-pijl { position: absolute; left: 0; top: 0; bottom: 0; width: 22px; background: var(--blauw, #4c8dff); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.lo-verder-uit { --kleur: var(--amber); padding-left: 20px; }
+.lo-verder { display: inline-flex; align-items: stretch; border: 0; padding: 0; background: none; cursor: pointer; font: inherit; min-height: 52px; width: 400px; max-width: 100%; }
+.lo-verder-tekst { flex: none; display: flex; align-items: center; padding: 0 30px 0 18px; background: var(--blauw, #4c8dff); color: #0b0f1a; font-size: var(--t-l); clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%); z-index: 2; }
+.lo-verder-begin { flex: 1; min-width: 0; margin-left: -10px; padding: 0 18px 0 30px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--kleur); color: #140a00; font-size: var(--t-m); white-space: nowrap; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 18px 50%); }
+.lo-verder-naam { display: inline-flex; align-items: center; gap: 7px; background: #0b0f1a; color: #fff; border-radius: 20px; padding: 2px 12px 2px 9px; }
+.lo-verder-naam .lo-punt { width: 10px; height: 10px; background: var(--kleur); }
+.lo-herstel { min-width: 210px; min-height: 52px; border-width: 2px; }
 .lo-verder:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @media (max-width: 760px) {
   .lo { padding: 14px; }
   .lo-kop { flex-wrap: wrap; }
   .lo-wint { font-size: var(--t-xl); }
-  .lo-oche { display: none; }
-  .lo-kop-rechts { margin-left: 0; width: 100%; flex-direction: row; justify-content: space-between; }
+  .lo-oche { width: 52px; height: 52px; flex: none; order: 2; }
+  .lo-verder-begin { font-size: var(--t-s); padding: 0 14px 0 26px; gap: 6px; }
+  .lo-verder-tekst { font-size: var(--t-l); padding: 0 26px 0 14px; }
+  .lo-kop-links { flex: 1; }
+  .lo-kop-rechts { order: 3; margin-left: 0; width: 100%; flex-direction: column; align-items: center; padding: 8px; border: 1px solid var(--rand); border-radius: var(--r-zacht); background: var(--achtergrond, #0b0f1a); }
   .lo-pil-getal, .lo-streep { font-size: var(--t-2xl); }
   .lo-vl-namen, .lo-vl-getallen { grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); }
   .lo-blad { max-height: none; }
   .lo-midden { grid-template-columns: 1fr; }
   .lo-voet { position: sticky; bottom: 0; background: var(--kaart); padding-top: 8px; }
-  .lo-hint { display: none; }
+  .lo-voet { flex-direction: column; align-items: stretch; gap: 8px; border-top: 1px solid var(--rand); }
+  .lo-hint { margin: 0; text-align: center; font-size: var(--t-xs); }
+  .lo-hint br { display: none; }
   .lo-verder { width: 100%; }
-  .lo-verder-tekst { flex: 1; justify-content: center; }
+  .lo-herstel { width: 100%; }
 }
 .minder-beweging .lo, .geen-animaties .lo { animation: none; }
