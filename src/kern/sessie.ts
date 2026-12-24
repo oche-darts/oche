@@ -387,13 +387,16 @@ export async function bouwSessie(wedstrijdId: string): Promise<Sessie | undefine
           const d = spel.deelnemers[li];
           const eigen = alleBeurten.filter((b) => b.speler === d.id && b.team === e.id);
           // Elke leg waarin dit lid zelf gooide telt; de winst van een leg geldt voor het hele team.
+          const gast = d.soort === 'gast';
+          // Records en badges tellen alleen bij eigen worpen: de hoogste finish en de eerste 140+ van dit lid.
+          const vorige = gast ? undefined : await voorgeschiedenis(d.id, wedstrijdId);
+          const beste = eigen.filter((b) => b.restNa === 0 && !b.bust).reduce((m, b) => Math.max(m, b.restVoor), 0);
           const onderdelen: XpOnderdelen = {
             legs: legs.filter((l) => eigen.some((b) => b.leg === l.leg.id)).length,
             gewonnen: legs.filter((l) => l.winnaar === i).length,
-            records: 0,
-            badges: 0,
+            records: vorige && beste > 0 && (vorige.hoogsteFinish ?? 0) < beste && vorige.hoogsteFinish !== undefined ? 1 : 0,
+            badges: vorige && !vorige.heeft140 && eigen.some((b) => !b.bust && b.totaal >= 140) ? 1 : 0,
           };
-          const gast = d.soort === 'gast';
           const voor = gast ? 0 : await xpVoor(d.id, wedstrijdId);
           const nieuw = totaalXp(onderdelen);
           return { id: d.id, naam: d.naam, gast, onderdelen, regels: xpRegels(onderdelen), nieuw, voor, van: niveauVan(voor), naar: niveauVan(voor + nieuw), alsProfiel: gast };
@@ -456,6 +459,7 @@ export async function bewaarXp(sessie: Sessie): Promise<void> {
   for (const lid of sessie.ledenXp.flat()) {
     if (lid.gast || bestaand.some((g) => (g.gegevens as OpgeslagenXp).speler === lid.id)) continue;
     await db().spelgebeurtenissen.add({ id: nieuwId(), wedstrijd: spel.wedstrijd.id, soort: 'xp', gegevens: { speler: lid.id, onderdelen: lid.onderdelen } satisfies OpgeslagenXp, tijdstip: nu });
+    if (lid.onderdelen.badges > 0) await db().badges.add({ id: nieuwId(), speler: lid.id, badge: 'ton-40', niveau: 'brons', behaaldOp: nu, wedstrijd: spel.wedstrijd.id });
   }
   void markeerGewijzigd();
 }

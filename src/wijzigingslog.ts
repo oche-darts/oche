@@ -14,7 +14,7 @@ export const WIJZIGINGSLOG: Versie[] = [
     datum: '2026-12-24',
     nieuw: [
       'Wedstrijdkaart (ontwerp "Deel je wedstrijd"): kies wie centraal staat (speler of team, ook de verliezer), een stijl (Raampje, Stralen of Ticket) en een formaat (Story, Post, Vierkant of A4). Delen via het deelmenu van je apparaat, of opslaan als PNG of PDF. Open hem vanuit het sessieoverzicht.',
-      'XP bij teamspel: elk teamlid krijgt XP voor de legs waarin hij zelf gooide, en de bonus voor een gewonnen leg geldt voor het hele team.',
+      'XP bij teamspel: elk teamlid krijgt XP voor de legs waarin hij zelf gooide en voor zijn eigen records en badges (eigen worpen). De bonus voor een gewonnen leg geldt voor het hele team.',
     ],
     verbeterd: [],
     opgelost: [],
