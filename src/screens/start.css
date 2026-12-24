@@ -22,7 +22,7 @@ a.start-navknop:hover { border-color: var(--blauw); }
 .start-hoi { margin: 0; font-size: 52px; line-height: 0.9; }
 .start-tegels { display: flex; gap: 10px; }
 .start-tegel { flex: 1; min-width: 0; height: 150px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 14px; border-radius: var(--r-scherp); text-decoration: none; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
-.start-tegel-blauw { background: linear-gradient(135deg, #4c8dff 0%, #2f6fe0 100%); color: #0b0f1a; }
+.start-tegel-blauw { background: linear-gradient(135deg, #4c8dff 0%, #3a7bf0 100%); color: #0b0f1a; }
 .start-tegel-amber { background: linear-gradient(135deg, #ffb020 0%, #e08a00 100%); color: #1a1200; }
 .start-tegel-uit { opacity: 0.5; cursor: default; filter: saturate(0.6); }
 .start-tegel:not(.start-tegel-uit):hover { filter: brightness(1.08); }
@@ -30,7 +30,7 @@ a.start-navknop:hover { border-color: var(--blauw); }
 .start-tegel-icoon { position: relative; width: 38px; height: 38px; border-radius: 50%; background: rgba(11, 15, 26, 0.88); color: #fff; display: flex; align-items: center; justify-content: center; }
 .start-tegel-tekst { position: relative; display: flex; flex-direction: column; gap: 2px; }
 .start-tegel-titel { font-size: 30px; line-height: 0.95; }
-.start-tegel-sub { font-size: 13px; font-weight: 500; line-height: 1.2; opacity: 0.85; }
+.start-tegel-sub { font-size: 13px; font-weight: 500; line-height: 1.2; }
 .start-hervat { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: var(--r-scherp); border: 2px dashed var(--amber); background: rgba(255, 176, 32, 0.07); color: var(--tekst); text-decoration: none; font-size: 15px; }
 .start-hervat[aria-disabled='true'] { opacity: 0.55; }
 .start-hervat-actief { border-style: solid; }
