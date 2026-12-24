@@ -459,3 +459,19 @@
   .lo-herstel { width: 100%; }
 }
 .minder-beweging .lo, .geen-animaties .lo { animation: none; }
+
+/* ---------- Telefoon: restscore past in de kaart ----------
+   Het cijfer volgt de hoogte van de kaart (die overhoudt na het invoerblok), niet alleen de schermgrootte.
+   Anders wordt het op een telefoon met browserbalk afgesneden. De wachtende kaart zet naam en cijfer naast elkaar. */
+@media (max-width: 759px), (orientation: portrait) {
+  .kaart { container-type: size; }
+  .toets { height: min(52px, 6.4dvh); }
+  .kaart-actief .kaart-rest { font-size: min(22dvh, 44vw, calc((100cqh - 40px) / 0.9)); }
+  .kaart-wacht { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--s3); }
+  .kaart-wacht .kaart-naam { margin-top: 0; min-width: 0; }
+  .kaart-wacht .kaart-rest { font-size: min(11dvh, 24vw, calc(100cqh / 1.1)); text-align: right; }
+  .spel-veel .kaart-actief { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--s3); }
+  .spel-veel .kaart-actief .kaart-naam { margin-top: 0; min-width: 0; }
+  .spel-veel .kaart-actief .kaart-rest { font-size: min(14dvh, 28vw, calc(100cqh / 1.1)); text-align: right; margin-top: 12px; }
+  .spel-veel .kaart-wacht .kaart-rest { font-size: min(9dvh, 20vw, calc(100cqh / 1.1)); }
+}
