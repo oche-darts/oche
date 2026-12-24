@@ -78,4 +78,28 @@ describe('sessieoverzicht', () => {
     expect(s.xp[1]!.alsProfiel).toBe(false);
     expect(s.score).toEqual([2, 1]);
   });
+
+  it('geeft bij teamspel elk lid XP voor de eigen legs en het hele team de winstbonus', async () => {
+    const dl: SpelDeelnemer[] = [
+      { id: 'bas', naam: 'Bas', soort: 'speler' },
+      { id: 'gast-b1', naam: 'Tim', soort: 'gast' },
+      { id: 'gast-a2', naam: 'Sanne', soort: 'gast' },
+      { id: 'gast-b2', naam: 'Joep', soort: 'gast' },
+    ];
+    const teams = [
+      { id: 'tA', naam: 'De Pijlers', leden: ['bas', 'gast-a2'] },
+      { id: 'tB', naam: 'Trippel Twintig', leden: ['gast-b1', 'gast-b2'] },
+    ];
+    const id = await maakSpel({ start: 101, in: 'straight', uit: 'straight' }, dl, 0, teams, { formaat: 'first', legs: 1 });
+    // Beurten: Bas 60, Tim 20, Sanne 41 (uit). Joep gooit niet.
+    await bewaarLeg((await laadSpel(id))!, inv([60, 20, 41], { pijlen: 3 }));
+    const s = (await bouwSessie(id))!;
+    expect(s.xp[0]).toBeUndefined();
+    expect(s.ledenXp[0].map((l) => [l.naam, l.nieuw])).toEqual([['Bas', 15], ['Sanne', 15]]);
+    expect(s.ledenXp[1].map((l) => [l.naam, l.nieuw])).toEqual([['Tim', 10], ['Joep', 0]]);
+    await bewaarXp(s);
+    const opgeslagen = await db().spelgebeurtenissen.where('wedstrijd').equals(id).filter((g) => g.soort === 'xp').toArray();
+    // Alleen Bas heeft een profiel.
+    expect(opgeslagen).toHaveLength(1);
+  });
 });

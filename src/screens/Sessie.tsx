@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { initialen } from '../kern/kleuren';
-import { bewaarXp, bouwSessie, maakGastVast, type Hoogtepunt, type Kerncijfers, type Sessie as SessieData, type SessieEenheid } from '../kern/sessie';
+import { bewaarXp, bouwSessie, maakGastVast, type Hoogtepunt, type Kerncijfers, type Sessie as SessieData, type SessieEenheid, type SessieXp } from '../kern/sessie';
 import { revanche } from '../kern/spel';
 import { vormTekst } from '../kern/wedstrijd';
 import { niveauVan } from '../kern/xp';
@@ -70,7 +70,7 @@ export function Sessie({ id }: { id: string }) {
       </main>
     );
 
-  const { spel, eenheden } = sessie;
+  const { spel, eenheden, score } = sessie;
   const metSets = !!spel.vorm.sets;
   const datum = new Date(spel.wedstrijd.start).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
   const winnaar = sessie.winnaar;
@@ -143,13 +143,15 @@ export function Sessie({ id }: { id: string }) {
 
       <footer className="se-voet">
         <div className={`se-xp ${viertal ? 'se-xp-veel' : ''}`}>
-          {eenheden.map((e, i) => {
-            const x = sessie.xp[i];
-            if (!x) return null;
+          {eenheden.flatMap((eh, i) => {
+            const rij = sessie.xp[i]
+              ? [{ sleutel: eh.id, e: eh, x: sessie.xp[i]!, gastKnop: true }]
+              : sessie.ledenXp[i].map((l) => ({ sleutel: l.id, e: { ...eh, naam: l.naam, gast: l.gast }, x: l as SessieXp, gastKnop: false }));
+            return rij.map(({ sleutel, e, x, gastKnop }) => {
             const omhoog = x.naar.niveau > x.van.niveau;
             const van = omhoog ? 0 : x.van.deel;
             return (
-              <div key={e.id} className="se-xp-speler" style={{ ['--kleur' as string]: e.kleur }}>
+              <div key={sleutel} className="se-xp-speler" style={{ ['--kleur' as string]: e.kleur }}>
                 <div className="se-xp-naam">
                   <span className="se-punt" /> {e.naam}
                   {e.gast && <span className="se-gast">Gast</span>}
@@ -177,7 +179,7 @@ export function Sessie({ id }: { id: string }) {
                   <span className="se-balk-oud" style={{ width: `${van * 100}%` }} />
                   <span className="se-balk-nieuw" style={{ left: `${van * 100}%`, width: balk ? `${Math.max(0, x.naar.deel - van) * 100}%` : '0%' }} />
                 </div>
-                {e.gast ? (
+                {e.gast && !gastKnop ? null : e.gast ? (
                   <button type="button" className="se-knopje se-knopje-groen" onClick={() => setGastPaneel(i)}>
                     Maak vast profiel
                   </button>
@@ -194,12 +196,13 @@ export function Sessie({ id }: { id: string }) {
                 )}
               </div>
             );
+            });
           })}
         </div>
-        <span className="se-kaartje" aria-disabled="true" title="De wedstrijdkaart volgt in de volgende bouwstap">
-          <span className="se-kaartje-plaatje kop">3 – 2</span>
-          <small>Wedstrijdkaart · volgt</small>
-        </span>
+        <a className="se-kaartje" href={`#/kaart/${spel.wedstrijd.id}`}>
+          <span className="se-kaartje-plaatje kop">{score.join('–')}</span>
+          <small>Wedstrijdkaart</small>
+        </a>
         <div className="se-knoppen">
           <button type="button" className="se-revanche kop" onClick={() => void opRevanche()}>
             Revanche ↻

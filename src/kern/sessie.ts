@@ -74,6 +74,25 @@ export interface Sessie {
   hoogtepunten: Hoogtepunt[];
   /** XP-onderdelen per eenheid; leeg bij een teamspel. */
   xp: (SessieXp | undefined)[];
+  /** Bij teamspel: XP per teamlid (eigen legs en worpen, winst telt voor het hele team). */
+  ledenXp: SessieLidXp[][];
+  /** Bij een team: de cijfers van elk lid apart. Anders leeg. */
+  leden: SessieLid[][];
+  /** Volgnummer voor op de kaart, bijvoorbeeld OCHE-501-0007. */
+  nummer: string;
+}
+
+export interface SessieLid {
+  naam: string;
+  gemiddelde?: number;
+  honderdTachtig: number;
+}
+
+export interface SessieLidXp extends SessieXp {
+  /** Deelnemers-id van het teamlid. */
+  id: string;
+  naam: string;
+  gast: boolean;
 }
 
 export interface SessieXp {
@@ -334,7 +353,6 @@ export async function bouwSessie(wedstrijdId: string): Promise<Sessie | undefine
     }));
   const stand = matchStand(spel.vorm, n, legs.filter((l) => l.winnaar !== undefined && l.winnaar >= 0).map((l) => ({ set: l.leg.set, leg: l.leg.leg, winnaar: l.winnaar! })));
   const cijfers = rekenCijfers(legs, n);
-  const teams = spel.eenheden.some((e) => e.team);
   const eenheden: SessieEenheid[] = spel.eenheden.map((e) => {
     const d = spel.deelnemers[e.leden[0]];
     return { id: e.id, naam: e.naam, kleur: d?.kleur ?? '#B57BFF', gast: !e.team && d?.soort === 'gast' };
@@ -351,7 +369,7 @@ export async function bouwSessie(wedstrijdId: string): Promise<Sessie | undefine
   const klaar = spel.wedstrijd.status === 'klaar';
   const xp: (SessieXp | undefined)[] = await Promise.all(
     spel.eenheden.map(async (e, i): Promise<SessieXp | undefined> => {
-      if (teams || !klaar) return undefined;
+      if (e.team || !klaar) return undefined;
       const records = hoogtepunten.filter((h) => h.eenheid === i && h.soort === 'record').length;
       const badges = hoogtepunten.filter((h) => h.eenheid === i && h.soort === 'nieuw').length;
       const onderdelen = onderdelenVan(legs, i, records, badges);
@@ -361,9 +379,45 @@ export async function bouwSessie(wedstrijdId: string): Promise<Sessie | undefine
       return { onderdelen, regels: xpRegels(onderdelen), nieuw, voor, van: niveauVan(voor), naar: niveauVan(voor + nieuw), alsProfiel: gast };
     }),
   );
+  const ledenXp: SessieLidXp[][] = await Promise.all(
+    spel.eenheden.map(async (e, i): Promise<SessieLidXp[]> => {
+      if (!e.team || !klaar) return [];
+      return Promise.all(
+        e.leden.map(async (li) => {
+          const d = spel.deelnemers[li];
+          const eigen = alleBeurten.filter((b) => b.speler === d.id && b.team === e.id);
+          // Elke leg waarin dit lid zelf gooide telt; de winst van een leg geldt voor het hele team.
+          const onderdelen: XpOnderdelen = {
+            legs: legs.filter((l) => eigen.some((b) => b.leg === l.leg.id)).length,
+            gewonnen: legs.filter((l) => l.winnaar === i).length,
+            records: 0,
+            badges: 0,
+          };
+          const gast = d.soort === 'gast';
+          const voor = gast ? 0 : await xpVoor(d.id, wedstrijdId);
+          const nieuw = totaalXp(onderdelen);
+          return { id: d.id, naam: d.naam, gast, onderdelen, regels: xpRegels(onderdelen), nieuw, voor, van: niveauVan(voor), naar: niveauVan(voor + nieuw), alsProfiel: gast };
+        }),
+      );
+    }),
+  );
+  const leden: SessieLid[][] = spel.eenheden.map((e) =>
+    e.team
+      ? e.leden.map((i) => {
+          const d = spel.deelnemers[i];
+          const eigen = alleBeurten.filter((b) => b.speler === d.id && b.team === e.id);
+          const pijlen = eigen.reduce((t, b) => t + b.pijlen, 0);
+          const punten = eigen.reduce((t, b) => t + (b.bust ? 0 : b.restVoor - b.restNa), 0);
+          return { naam: d.naam, gemiddelde: pijlen ? (punten / pijlen) * 3 : undefined, honderdTachtig: eigen.filter((b) => !b.bust && b.totaal === 180).length };
+        })
+      : [],
+  );
+  const eerderGespeeld = await db().wedstrijden.where('start').belowOrEqual(spel.wedstrijd.start).count();
   return {
     spel,
     eenheden,
+    leden,
+    nummer: `OCHE-${spel.inst.start}-${String(eerderGespeeld).padStart(4, '0')}`,
     score: spel.vorm.sets ? stand.sets : stand.legsTotaal,
     legsTotaal: stand.legsTotaal,
     sets: stand.gespeeldeSets,
@@ -372,6 +426,7 @@ export async function bouwSessie(wedstrijdId: string): Promise<Sessie | undefine
     cijfers,
     hoogtepunten,
     xp,
+    ledenXp,
   };
 }
 
@@ -397,6 +452,10 @@ export async function bewaarXp(sessie: Sessie): Promise<void> {
       const badge: Badge = { id: nieuwId(), speler: e.id, badge: 'ton-40', niveau: 'brons', behaaldOp: nu, wedstrijd: spel.wedstrijd.id };
       await db().badges.add(badge);
     }
+  }
+  for (const lid of sessie.ledenXp.flat()) {
+    if (lid.gast || bestaand.some((g) => (g.gegevens as OpgeslagenXp).speler === lid.id)) continue;
+    await db().spelgebeurtenissen.add({ id: nieuwId(), wedstrijd: spel.wedstrijd.id, soort: 'xp', gegevens: { speler: lid.id, onderdelen: lid.onderdelen } satisfies OpgeslagenXp, tijdstip: nu });
   }
   void markeerGewijzigd();
 }
