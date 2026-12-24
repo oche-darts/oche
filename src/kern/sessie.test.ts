@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { bewaarLeg, laadSpel, maakSpel, volgendeLeg, type SpelDeelnemer } from './spel';
-import { bewaarXp, bouwSessie, maakGastVast } from './sessie';
+import { bewaarXp, bouwSessie, maakGastVast, nieuweSessieCache } from './sessie';
 import { db, startOpslag } from './systeem';
 
 vi.mock('./backupDienst', () => ({ markeerGewijzigd: async () => undefined }));
@@ -52,6 +52,19 @@ describe('sessieoverzicht', () => {
     expect(s.xp[0]!.onderdelen).toMatchObject({ legs: 3, gewonnen: 2 });
     expect(s.xp[1]!.alsProfiel).toBe(true);
     expect(s.xp[1]!.voor).toBe(0);
+  });
+
+  it('geeft met een gedeelde cache dezelfde sessies (profielpagina)', async () => {
+    const eerste = await speel();
+    await bewaarXp((await bouwSessie(eerste))!);
+    const tweede = await speel();
+    const cache = nieuweSessieCache();
+    for (const id of [eerste, tweede]) {
+      const zonder = (await bouwSessie(id))!;
+      const met = (await bouwSessie(id, cache))!;
+      expect(met.xp).toEqual(zonder.xp);
+      expect(met.hoogtepunten).toEqual(zonder.hoogtepunten);
+    }
   });
 
   it('bewaart XP één keer en laat het niveau doorlopen', async () => {

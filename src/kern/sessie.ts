@@ -314,8 +314,26 @@ export function standVanBeurten(spel: Spel, leg: Leg, beurten: Beurt[]): Stand {
   );
 }
 
-async function voorgeschiedenis(spelerId: string, wedstrijdId: string): Promise<Voorgeschiedenis> {
-  const beurten = await db().beurten.where('speler').equals(spelerId).toArray();
+/** Gedeelde opzoekgegevens voor meerdere sessies achter elkaar (bijv. de profielpagina), zodat elke tabel maar één keer wordt gelezen. */
+export interface SessieCache {
+  beurtenVan: Map<string, Promise<Beurt[]>>;
+  xp?: Promise<{ wedstrijd: string; gegevens: unknown }[]>;
+}
+
+export const nieuweSessieCache = (): SessieCache => ({ beurtenVan: new Map() });
+
+function beurtenVan(spelerId: string, cache?: SessieCache): Promise<Beurt[]> {
+  if (!cache) return db().beurten.where('speler').equals(spelerId).toArray();
+  let p = cache.beurtenVan.get(spelerId);
+  if (!p) {
+    p = db().beurten.where('speler').equals(spelerId).toArray();
+    cache.beurtenVan.set(spelerId, p);
+  }
+  return p;
+}
+
+async function voorgeschiedenis(spelerId: string, wedstrijdId: string, cache?: SessieCache): Promise<Voorgeschiedenis> {
+  const beurten = await beurtenVan(spelerId, cache);
   const eerder = beurten.filter((b) => b.wedstrijd !== wedstrijdId);
   return {
     hoogsteFinish: eerder.reduce<number | undefined>((m, b) => (b.restNa === 0 && !b.bust ? Math.max(m ?? 0, b.restVoor) : m), undefined),
@@ -328,15 +346,17 @@ interface OpgeslagenXp {
   onderdelen: XpOnderdelen;
 }
 
-async function xpVoor(spelerId: string, wedstrijdId: string): Promise<number> {
-  const gebeurtenissen = await db().spelgebeurtenissen.where('wedstrijd').notEqual(wedstrijdId).filter((g) => g.soort === 'xp').toArray();
+async function xpVoor(spelerId: string, wedstrijdId: string, cache?: SessieCache): Promise<number> {
+  const gebeurtenissen = cache
+    ? (await (cache.xp ??= db().spelgebeurtenissen.filter((g) => g.soort === 'xp').toArray())).filter((g) => g.wedstrijd !== wedstrijdId)
+    : await db().spelgebeurtenissen.where('wedstrijd').notEqual(wedstrijdId).filter((g) => g.soort === 'xp').toArray();
   return gebeurtenissen.reduce((t, g) => {
     const x = g.gegevens as OpgeslagenXp;
     return x.speler === spelerId ? t + totaalXp(x.onderdelen) : t;
   }, 0);
 }
 
-export async function bouwSessie(wedstrijdId: string): Promise<Sessie | undefined> {
+export async function bouwSessie(wedstrijdId: string, cache?: SessieCache): Promise<Sessie | undefined> {
   const spel = await laadSpel(wedstrijdId);
   if (!spel) return undefined;
   const n = spel.eenheden.length;
@@ -360,7 +380,7 @@ export async function bouwSessie(wedstrijdId: string): Promise<Sessie | undefine
 
   // Geschiedenis van profielspelers: voor records en de eerste 140+.
   const eerder: (Voorgeschiedenis | undefined)[] = await Promise.all(
-    spel.eenheden.map((e) => (e.team || eenheden[spel.eenheden.indexOf(e)].gast ? undefined : voorgeschiedenis(e.id, wedstrijdId))),
+    spel.eenheden.map((e) => (e.team || eenheden[spel.eenheden.indexOf(e)].gast ? undefined : voorgeschiedenis(e.id, wedstrijdId, cache))),
   );
   const vormTekstLegs = legs.length ? `${spel.vorm.sets ? `Set ${legs[legs.length - 1].leg.set} in de ${rangTelwoord(legs[legs.length - 1].leg.leg)} leg` : `Wedstrijd in leg ${legs.length}`}` : '';
   const hoogtepunten = zoekHoogtepunten(legs, cijfers, eerder, vormTekstLegs, spel.vorm);
@@ -374,7 +394,7 @@ export async function bouwSessie(wedstrijdId: string): Promise<Sessie | undefine
       const badges = hoogtepunten.filter((h) => h.eenheid === i && h.soort === 'nieuw').length;
       const onderdelen = onderdelenVan(legs, i, records, badges);
       const gast = eenheden[i].gast;
-      const voor = gast ? 0 : await xpVoor(e.id, wedstrijdId);
+      const voor = gast ? 0 : await xpVoor(e.id, wedstrijdId, cache);
       const nieuw = totaalXp(onderdelen);
       return { onderdelen, regels: xpRegels(onderdelen), nieuw, voor, van: niveauVan(voor), naar: niveauVan(voor + nieuw), alsProfiel: gast };
     }),
