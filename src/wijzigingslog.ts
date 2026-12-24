@@ -10,6 +10,17 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.008',
+    datum: '2026-12-24',
+    nieuw: [
+      'Sessieoverzicht na een wedstrijd (ontwerp Wedstrijdlijn): de uitslag in één blok, een lijn met het gemiddelde per leg en genummerde vlaggen voor de hoogtepunten (beste leg, eerste 140+, record, beslissende leg), kerncijfers, en "Alle cijfers" als tabel of radar met spelerskeuze. Enter op de uitslag brengt je er heen; Revanche en Klaar staan onderaan.',
+      'XP en niveaus: elke leg is 10 XP, een gewonnen leg 5 erbij, een record en een nieuwe badge elk 25. Van niveau n naar n+1 kost n × 100 XP. Na de wedstrijd loopt de XP-balk op en zie je of je een niveau omhoog gaat.',
+      'Gast omzetten naar een vast profiel vanuit het sessieoverzicht (zijpaneel rechts): zijn legs, beurten, cijfers en XP verhuizen met terugwerkende kracht mee.',
+    ],
+    verbeterd: [],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.04.007',
     datum: '2026-12-23',
     nieuw: [],
