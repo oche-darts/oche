@@ -12,6 +12,7 @@ import './bulloff.css';
 export function BullOff({ id }: { id: string }) {
   const [spel, setSpel] = useState<Spel | null | undefined>(undefined);
   const [keuze, setKeuze] = useState<number | null>(null);
+  const [toetsen, setToetsen] = useState(false);
   const [stand, setStand] = useState<Record<string, { won: number; van: number }>>({});
 
   useEffect(() => {
@@ -49,6 +50,8 @@ export function BullOff({ id }: { id: string }) {
   const opToets = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') void start();
     else if (e.key === 'Backspace' && keuze !== null) setKeuze(null);
+    else if (e.key === '?') setToetsen((t) => !t);
+    else if (e.key === 'Escape') setToetsen(false);
     else if (/^[1-8]$/.test(e.key) && Number(e.key) <= n) setKeuze(Number(e.key) - 1);
   };
 
@@ -194,7 +197,19 @@ export function BullOff({ id }: { id: string }) {
         {keuze === null
           ? `${spel.eenheden.map((e, i) => `${i + 1} = ${e.naam}`).join(' · ')} · Enter = bevestigen`
           : 'Enter = start leg 1 · Backspace = andere kiezen'}
+        {' · ? = sneltoetsen'}
       </p>
+      {toetsen && (
+        <div className="bo-toetsen" role="dialog" aria-label="Sneltoetsen">
+          <b className="kop">Sneltoetsen</b>
+          <ul>
+            <li><kbd>1</kbd>–<kbd>{n}</kbd> kies wie het dichtst zat</li>
+            <li><kbd>Enter</kbd> start leg 1</li>
+            <li><kbd>Backspace</kbd> andere kiezen</li>
+            <li><kbd>?</kbd> of <kbd>Esc</kbd> sluit dit venster</li>
+          </ul>
+        </div>
+      )}
     </main>
   );
 }
