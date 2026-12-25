@@ -327,8 +327,14 @@ function Lijn({ sessie }: { sessie: SessieData }) {
   const n = lijn.length;
   const x = (i: number) => (n <= 1 ? (links + B - rechts) / 2 : links + (i / (n - 1)) * (B - links - rechts));
   const y = (w: number) => boven + (1 - (w - lo) / (hi - lo)) * (H - boven - onder);
+  // Hulplijnen: minimaal 2, maximaal 5. Bij een groot bereik wordt de stap groter.
   const ticks: number[] = [];
-  for (let t = lo; t <= hi; t += 10) ticks.push(t);
+  for (const stap of [10, 20, 25, 50, 100, 200, 500]) {
+    ticks.length = 0;
+    for (let t = Math.ceil(lo / stap) * stap; t <= hi; t += stap) ticks.push(t);
+    if (ticks.length <= 5) break;
+  }
+  if (ticks.length < 2) ticks.splice(0, ticks.length, lo, hi);
 
   // Banden per set, met de naam eronder.
   // Zonder sets en met weinig legs (een fijne lijn met meer punten per leg) zijn de banden de legs zelf.

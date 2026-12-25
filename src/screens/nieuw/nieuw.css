@@ -120,7 +120,9 @@
   .nieuw-andere-kop { order: 2; }
   .nieuw-familie-naam { font-size: 32px; }
   .kiezen-raster { grid-template-columns: 1fr; gap: 18px; }
-  .kiezen-invoerkeuze { width: 150px; }
+  /* Smalle schermen: de invoerkeuze krijgt een eigen regel onder naam en pijltjes, zodat er niets buiten beeld valt. */
+  .kiezen-rij { flex-wrap: wrap; row-gap: 8px; }
+  .kiezen-invoerkeuze { order: 1; flex: 1 1 100%; width: 100%; }
   .kiezen-invoerkeuze > button { padding: 0 6px; }
   .kiezen-vorm { max-width: none; }
   .x01 { grid-template-columns: 1fr; padding-bottom: 8px; }

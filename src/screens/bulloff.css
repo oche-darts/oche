@@ -120,3 +120,8 @@
   .bo-knoppen ~ .bo-zonder { display: none; }
   .bo-hint { display: none; }
 }
+
+.bo-toetsen { position: fixed; right: 24px; bottom: 56px; z-index: 5; background: #141a2c; border: 1px solid #ffb020; border-radius: 12px; padding: 14px 18px; color: #fff; font-size: 14px; }
+.bo-toetsen .kop { display: block; margin-bottom: 8px; font-size: 18px; }
+.bo-toetsen ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.bo-toetsen kbd { background: #26304a; border-radius: 4px; padding: 1px 6px; font: inherit; }
