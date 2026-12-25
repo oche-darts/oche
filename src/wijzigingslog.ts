@@ -17,6 +17,8 @@ export const WIJZIGINGSLOG: Versie[] = [
       'Sessieoverzicht: bij een wedstrijd zonder sets staan naast de uitslag nu bolletjes met wie welke leg won, zoals de setbolletjes in het ontwerp.',
     ],
     verbeterd: [
+      'Na de beslissende leg ga je met Enter of "Verder" rechtstreeks naar het sessieoverzicht; het tussenscherm "Game, shot and the match" met de vijf knoppen is vervallen, want het leg-overzicht en het sessieoverzicht tonen hetzelfde.',
+      'Spelers: een tik op een speler opent nu het profiel. Daar staat "Profiel bewerken" voor naam, uitspraak, bijnaam, kleur en invoer. De knop "Bekijk profiel" is daardoor weg.',
       'Sessieoverzicht: de lijn heeft bij weinig legs (minder dan vijf) een punt na elke ronde in plaats van één per leg, zodat het verloop te volgen is. De punten bij de hoogtepunten zijn nu een lichte ring met de spelerskleur en een donkere kern, en de lijn eindigt in een gevulde stip.',
       'Sessieoverzicht: de knoppen Revanche en Klaar hebben de afgeknipte hoek, de gewijzigde letters en de pictogrammen uit het ontwerp.',
       'Wedstrijdkaart: er staat nu altijd een Terug-knop (ook op de laptop) die terugkeert naar waar je vandaan kwam.',

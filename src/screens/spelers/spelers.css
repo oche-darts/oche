@@ -11,7 +11,7 @@
 .sp-rij-tekst small { color: #A7B0C2; }
 .sp-archief-knop { display: inline-flex; gap: 8px; align-items: center; background: none; border: 0; color: #A7B0C2; font: inherit; min-height: 44px; cursor: pointer; }
 .sp-kaart { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-.sp-kaart-terug { display: none; }
+.sp-kaart-terug { display: inline-flex; margin-bottom: 8px; }
 .sp-kaart-kop { display: flex; align-items: center; gap: 16px; }
 .sp-naam { display: flex; align-items: center; gap: 8px; flex: 1; color: #A7B0C2; }
 .sp-veld { width: 100%; min-height: 48px; padding: 8px 12px; background: #0B0F1A; border: 2px solid #26304A; border-radius: var(--r-zacht); color: #fff; font: inherit; font-size: 18px; }
@@ -66,7 +66,6 @@
 @media (max-width: 760px) {
   .sp-raster, .sp-wiz-raster { grid-template-columns: 1fr; }
   .sp-lijst-weg, .sp-kaart-weg { display: none; }
-  .sp-kaart-terug { display: inline-flex; }
   .sp-stappen { display: none; }
   .sp-veld-naam { font-size: 26px; }
   .sp-oche { width: 80px; }
