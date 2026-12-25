@@ -10,6 +10,15 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.014',
+    datum: '2026-12-25',
+    nieuw: [],
+    verbeterd: [],
+    opgelost: [
+      'Spelers kiezen op de telefoon: bij "Speelvolgorde en invoer" viel "Per pijl" (en bij smalle schermen ook de pijltjes) buiten beeld. De invoerkeuze staat nu op een eigen regel onder de naam.',
+    ],
+  },
+  {
     versie: 'v.1.04.013',
     datum: '2026-12-25',
     nieuw: ['Bull-off: onderaan staat nu "? = sneltoetsen"; met ? open of sluit je een lijstje met de toetsen.'],
