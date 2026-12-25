@@ -11,9 +11,9 @@ import { useSchermAan } from '../kern/schermAan';
 import { voorkeuren } from '../kern/voorkeuren';
 import { eenheidKleuren } from '../kern/kleuren';
 import { beoordeel, cijfers, cijfersOverLegs, maxPijlenOpDouble, minPijlen, speelLeg, type Invoer, type Stand } from '../kern/x01';
-import { isAfgeweken, routeWeergave } from '../kern/checkout';
+import { routeWeergave } from '../kern/checkout';
 import { pijlenNaarBeurt } from '../kern/beurtPijlen';
-import { leesPijl, waardeVan } from '../kern/pijlen';
+import { leesPijl } from '../kern/pijlen';
 import { Oche } from '../oche/Oche';
 import { KlikBord, PijlenRij, PijlKnoppen, RouteBlok, RoutesVenster, ToetsenVenster, type PijlToets } from './PijlPaneel';
 import type { Uitdrukking } from '../oche/uitdrukkingen';
@@ -143,6 +143,13 @@ export function Spel({ id }: { id: string }) {
       telBeurt({ naam: d.naam, totaal: b.totaal, bust: b.bust, uitgegooid: b.uit }, 1);
     });
   }, [spel]);
+
+  // De rode kleur na een bust of foute invoer verdwijnt na de animatie; zo komt hij niet terug als de kaart later opnieuw wordt getekend.
+  useEffect(() => {
+    if (!rood) return;
+    const t = window.setTimeout(() => setRood(null), 4000);
+    return () => window.clearTimeout(t);
+  }, [rood]);
 
   const focus = useCallback(() => window.setTimeout(() => veld.current?.focus(), 0), []);
   useEffect(() => {
@@ -656,7 +663,6 @@ export function Spel({ id }: { id: string }) {
   const voorkeurDouble = werper(aanBeurt, invoer.length).voorkeursdouble;
   const toonRouteBlok = !klaar && huidig.inst.uit === 'double' && huidigeStand.binnen[aanBeurt];
   const routeNu = toonRouteBlok ? routeWeergave(restOnderweg, 3 - pijlen.length, voorkeurDouble) : { soort: 'niets' as const };
-  const afgeweken = isAfgeweken(restAan, pijlen, waardeVan, voorkeurDouble);
 
   // Voorbeeld van de restscore terwijl je typt; pas bij Enter wordt de beurt opgeslagen.
   let voorbeeld: { speler: number; rest: number; was: number; soort: 'score' | 'uit' | 'bust' | 'fout'; getal: number } | null = null;
@@ -739,16 +745,19 @@ export function Spel({ id }: { id: string }) {
           const actief = !klaar && s === aanBeurt;
           // De gemiddelden lopen door over de hele wedstrijd, ze beginnen niet opnieuw bij elke leg.
           const c = cijfersOverLegs([...huidig.eerderStanden, huidigeStand], s);
+          // Groot: de hele wedstrijd. Klein eronder: alleen deze leg.
+          const cl = cijfers(huidigeStand, s);
           const tegels = [
-            { naam: 'Gem.', waarde: getal(c.gemiddelde) },
-            { naam: 'First-9', waarde: getal(c.first9) },
-            { naam: 'Checkout', waarde: c.dubbelPijlen ? `${c.uitgooien}/${c.dubbelPijlen} · ${Math.round((c.uitgooien / c.dubbelPijlen) * 100)}%` : '–' },
-            { naam: 'Hoogste', waarde: c.hoogste === undefined ? '–' : c.hoogste > 0 && c.hoogsteKeer > 1 ? `${c.hoogste} ×${c.hoogsteKeer}` : String(c.hoogste) },
+            { naam: 'Gem.', waarde: getal(c.gemiddelde), leg: getal(cl.gemiddelde) },
+            { naam: 'First-9', waarde: getal(c.first9), leg: getal(cl.first9) },
+            { naam: 'Checkout', waarde: c.dubbelPijlen ? `${c.uitgooien}/${c.dubbelPijlen} · ${Math.round((c.uitgooien / c.dubbelPijlen) * 100)}%` : '–', leg: cl.dubbelPijlen ? `${cl.uitgooien}/${cl.dubbelPijlen}` : '–' },
+            { naam: 'Hoogste', waarde: c.hoogste === undefined ? '–' : c.hoogste > 0 && c.hoogsteKeer > 1 ? `${c.hoogste} ×${c.hoogsteKeer}` : String(c.hoogste), leg: cl.hoogste === undefined ? '–' : String(cl.hoogste) },
           ];
+          const metBord = actief && perPijl && bord;
           return (
             <section
               key={d.id}
-              className={`kaart ${actief || (klaar && s === winnaar) ? 'kaart-actief' : 'kaart-wacht'} ${omroep?.podium ? 'kaart-wissel' : ''}`}
+              className={`kaart ${actief || (klaar && s === winnaar) ? 'kaart-actief' : 'kaart-wacht'} ${omroep?.podium ? 'kaart-wissel' : ''} ${metBord ? 'kaart-met-bord' : ''}`}
               style={{ ['--kleur' as string]: kleuren[s], order: n > 2 ? s : s === 0 ? 0 : 2, flexGrow: groei(s) }}
               aria-label={`${d.naam}, rest ${huidigeStand.rest[s]}`}
             >
@@ -797,11 +806,17 @@ export function Spel({ id }: { id: string }) {
               </span>
               {actief && (
                 <>
-                  <RouteBlok weergave={routeNu} afgeweken={afgeweken} />
+                  <RouteBlok weergave={routeNu} />
                   {perPijl && <PijlenRij codes={pijlen} />}
                 </>
               )}
-              {actief && perPijl && bord && (
+              {!actief && !klaar && huidig.inst.uit === 'double' && huidigeStand.binnen[s] && (
+                <RouteBlok
+                  kort
+                  weergave={routeWeergave(huidigeStand.rest[s], 3, werper(s, invoer.length + ((s - aanBeurt + n) % n)).voorkeursdouble)}
+                />
+              )}
+              {metBord && (
                 <div className="kaart-bordslot">
                   <KlikBord onPijl={voegPijl} />
                 </div>
@@ -811,6 +826,7 @@ export function Spel({ id }: { id: string }) {
                   <span key={t.naam} className="tegel">
                     <span className="tegel-naam">{t.naam}</span>
                     <span className="cijfer tegel-waarde">{t.waarde}</span>
+                    <span className="tegel-leg">leg {t.leg}</span>
                   </span>
                 ))}
               </span>

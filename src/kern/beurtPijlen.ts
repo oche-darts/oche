@@ -50,8 +50,10 @@ export function pijlenNaarBeurt(inst: X01Instellingen, restVoorBeurt: number, bi
     if (bust || uit || gegooid >= 3) break;
     gegooid++;
     restVoor.push(rest);
-    if (inst.uit === 'double' && rest >= 2 && rest <= 50) opDouble++;
-    if (inst.uit === 'master' && rest >= 2 && rest <= 60) opDouble++;
+    // Een pijl telt als pijl op een double als hij op een double kan worden gericht om uit te gooien (rest even tot 40, of 50),
+    // of als hij zelf op een double viel. Een pijl bij rest 42 of 45 is een voorbereidende pijl en telt niet mee.
+    if (inst.uit === 'double' && ((rest >= 2 && rest <= 40 && rest % 2 === 0) || rest === 50 || (rest <= 50 && isDouble(code)))) opDouble++;
+    if (inst.uit === 'master' && rest >= 2 && rest <= 60 && (rest % 2 === 0 || rest % 3 === 0 || rest === 50)) opDouble++;
     if (!binnen) {
       if (!komtBinnen(inst.in, code)) continue; // telt nog niet mee
       binnen = true;

@@ -7,16 +7,26 @@ import { toonCode } from '../kern/pijlen';
 
 export const toonRoute = (route: string[]) => route.map(toonCode).join(' · ');
 
-/** De uitgooiroute in het groen onder de restscore, kleiner het alternatief. Voor de eerste misser staat het alternatief gedempt. */
-export function RouteBlok({ weergave, afgeweken }: { weergave: RouteWeergave; afgeweken: boolean }) {
-  if (weergave.soort === 'niets') return <div className="route route-leeg" aria-hidden="true" />;
+/** De uitgooiroute in het groen onder de restscore, kleiner het alternatief: wat je doet als de eerste pijl geen triple raakt. */
+export function RouteBlok({ weergave, kort = false }: { weergave: RouteWeergave; kort?: boolean }) {
+  if (weergave.soort === 'niets') return <div className={`route route-leeg ${kort ? 'route-kort' : ''}`} aria-hidden="true" />;
+  if (kort) {
+    // Wachtende speler: alleen de route, of niets als er met drie pijlen geen finish is.
+    return weergave.soort === 'route' && weergave.route ? (
+      <div className="route route-kort">
+        <span className="route-hoofd kop">{toonRoute(weergave.route)}</span>
+      </div>
+    ) : (
+      <div className="route route-leeg route-kort" aria-hidden="true" />
+    );
+  }
   return (
     <div className="route" aria-live="polite">
       {weergave.soort === 'route' && weergave.route && (
         <>
           <span className="route-hoofd kop">{toonRoute(weergave.route)}</span>
           {weergave.alternatief && (
-            <span className={`route-alt ${afgeweken ? 'route-alt-fel' : ''}`}>
+            <span className="route-alt route-alt-fel">
               Alternatief <b>{toonRoute(weergave.alternatief)}</b>
             </span>
           )}
