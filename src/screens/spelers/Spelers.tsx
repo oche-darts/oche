@@ -20,6 +20,7 @@ interface Bewerk {
   bijnaam: string;
   kleur: string;
   double: string | undefined;
+  invoer: 'beurt' | 'pijl';
 }
 
 const naarBewerk = (s: Speler, plek: number): Bewerk => ({
@@ -28,6 +29,7 @@ const naarBewerk = (s: Speler, plek: number): Bewerk => ({
   bijnaam: s.bijnaam ?? '',
   kleur: s.kleur ?? KLEUREN[plek % KLEUREN.length].id,
   double: s.voorkeursdouble ?? STANDAARD_DOUBLE,
+  invoer: s.invoerX01 ?? 'beurt',
 });
 
 export function Spelers({ deel }: { deel?: string }) {
@@ -66,7 +68,7 @@ export function Spelers({ deel }: { deel?: string }) {
 
   const wijzigingen =
     toon && bewerk
-      ? bewerk.naam.trim() !== toon.naam || bewerk.uitspraak.trim() !== (toon.uitspraak ?? '') || bewerk.bijnaam.trim() !== (toon.bijnaam ?? '') || bewerk.kleur !== (toon.kleur ?? KLEUREN[plek % KLEUREN.length].id) || bewerk.double !== (toon.voorkeursdouble ?? STANDAARD_DOUBLE)
+      ? bewerk.naam.trim() !== toon.naam || bewerk.uitspraak.trim() !== (toon.uitspraak ?? '') || bewerk.bijnaam.trim() !== (toon.bijnaam ?? '') || bewerk.kleur !== (toon.kleur ?? KLEUREN[plek % KLEUREN.length].id) || bewerk.double !== (toon.voorkeursdouble ?? STANDAARD_DOUBLE) || bewerk.invoer !== (toon.invoerX01 ?? 'beurt')
       : false;
   const dubbel = toon && bewerk ? lijst.some((s) => s.id !== toon.id && s.naam.trim().toLowerCase() === bewerk.naam.trim().toLowerCase()) : false;
 
@@ -76,7 +78,7 @@ export function Spelers({ deel }: { deel?: string }) {
     if (!n || dubbel) return;
     const uitspraak = bewerk.uitspraak.trim() || undefined;
     const bijnaam = bewerk.bijnaam.trim() || undefined;
-    await db().spelers.update(toon.id, { naam: n, uitspraak, bijnaam, kleur: bewerk.kleur, voorkeursdouble: bewerk.double });
+    await db().spelers.update(toon.id, { naam: n, uitspraak, bijnaam, kleur: bewerk.kleur, voorkeursdouble: bewerk.double, invoerX01: bewerk.invoer });
     maakNamenOpAchtergrond(benodigdeNamen([{ naam: n, uitspraak, bijnaam }]));
     void markeerGewijzigd();
     setMelding(`${n} is opgeslagen.`);
@@ -217,8 +219,8 @@ export function Spelers({ deel }: { deel?: string }) {
                   <div>
                     <span className="os-label">Standaard invoer</span>
                     <div className="seg seg-zacht" role="group" aria-label="Standaard invoer">
-                      <button type="button" aria-pressed="true">Per beurt</button>
-                      <button type="button" disabled title="Invoer per pijl komt in stap 5">Per pijl</button>
+                      <button type="button" aria-pressed={bewerk.invoer === 'beurt'} onClick={() => setBewerk({ ...bewerk, invoer: 'beurt' })}>Per beurt</button>
+                      <button type="button" aria-pressed={bewerk.invoer === 'pijl'} onClick={() => setBewerk({ ...bewerk, invoer: 'pijl' })}>Per pijl</button>
                     </div>
                   </div>
                   <div>

@@ -3,7 +3,8 @@ import { markeerGewijzigd } from './backupDienst';
 import { nieuwId } from './db';
 import { gastKleur, spelerKleuren } from './kleuren';
 import { db } from './systeem';
-import type { Beurt, Deelnemer, Leg, Speler, Wedstrijd } from './typen';
+import { waardeVan } from './pijlen';
+import type { Beurt, Deelnemer, Leg, Pijl, Speler, Wedstrijd } from './typen';
 import { beginnerVan, EEN_LEG, matchStand, type GespeeldeLeg, type MatchStand, type Vorm } from './wedstrijd';
 import { speelLeg, type Invoer, type Stand, type X01Instellingen } from './x01';
 
@@ -14,6 +15,10 @@ export interface SpelDeelnemer {
   /** Fonetische schrijfwijze voor de caller en bijnaam, uit het spelersprofiel. */
   uitspraak?: string;
   bijnaam?: string;
+  /** Hoe deze speler zijn pijlen invoert; per beurt wisselen kan met de + toets. */
+  invoer?: 'beurt' | 'pijl';
+  /** Voorkeursdouble uit het profiel (bijvoorbeeld D16), voor de checkout-routes. */
+  voorkeursdouble?: string;
   /** Kleur (hex) van de speler: zijn profielkleur, of voor een gast de eerstvolgende vrije. Alleen ingevuld bij een geladen spel. */
   kleur?: string;
 }
@@ -57,6 +62,8 @@ export function werperVan(eenheid: Eenheid, beurtNummer: number, aantalEenheden:
 export interface IngevoerdeBeurt extends Invoer {
   id: string;
   tijdstip: string;
+  /** Bij invoer per pijl: de pijlen van deze beurt als codes (T20, D16, 5, 25, Bull, 0). Leeg bij invoer per beurt. */
+  pijlCodes?: string[];
 }
 
 export interface Spel {
@@ -116,6 +123,7 @@ export async function maakSpel(
   const leg: Leg = { id: nieuwId(), wedstrijd: wedstrijd.id, set: 1, leg: 1, beginner: eenheden[beginner].id, start: nu };
   // Gasten krijgen binnen dit spel een eigen id, zodat hun beurten te volgen zijn.
   wedstrijd.instellingen.gastIds = deelnemers.map((d) => (d.soort === 'gast' ? d.id : null));
+  wedstrijd.instellingen.invoer = deelnemers.map((d) => d.invoer ?? 'beurt');
   if (teams?.length) wedstrijd.instellingen.teams = teams;
   await db().transaction('rw', db().wedstrijden, db().legs, db().instellingen, async () => {
     await db().wedstrijden.add(wedstrijd);
@@ -134,17 +142,21 @@ export async function laadSpel(wedstrijdId: string): Promise<Spel | undefined> {
   const { start, in: inRegel, uit } = wedstrijd.instellingen as unknown as X01Instellingen;
   const gastIds = (wedstrijd.instellingen.gastIds as (string | null)[] | undefined) ?? [];
   const spelers = await db().spelers.bulkGet(wedstrijd.deelnemers.map((d) => d.spelerId ?? ''));
+  const invoerKeuze = (wedstrijd.instellingen.invoer as ('beurt' | 'pijl')[] | undefined) ?? [];
   const deelnemers = wedstrijd.deelnemers.map(
-    (d, i): SpelDeelnemer =>
-      d.soort === 'speler'
+    (d, i): SpelDeelnemer => ({
+      ...(d.soort === 'speler'
         ? {
             id: d.spelerId!,
             naam: spelers[i]?.naam ?? 'Onbekend',
             soort: 'speler',
             uitspraak: spelers[i]?.uitspraak,
             bijnaam: spelers[i]?.bijnaam,
+            voorkeursdouble: spelers[i]?.voorkeursdouble,
           }
-        : { id: gastIds[i] ?? `gast-${i}`, naam: d.naam ?? 'Gast', soort: 'gast' },
+        : { id: gastIds[i] ?? `gast-${i}`, naam: d.naam ?? 'Gast', soort: 'gast' as const }),
+      invoer: invoerKeuze[i] ?? 'beurt',
+    }),
   );
   const kleuren = spelerKleuren(await db().spelers.toArray());
   for (const d of deelnemers) d.kleur = d.soort === 'speler' ? kleuren.get(d.id) : gastKleur(deelnemers, d.id);
@@ -164,6 +176,7 @@ export async function laadSpel(wedstrijdId: string): Promise<Spel | undefined> {
       Math.max(0, eenheden.findIndex((e) => e.id === l.beginner)),
     ),
   );
+  const pijlRijen = beurten.length ? await db().pijlen.where('beurt').anyOf(beurten.map((b) => b.id)).toArray() : [];
   const eersteBeginner = alleLegs[0].beginner;
   const startBeginner = (wedstrijd.instellingen.startBeginner as number | undefined) ?? Math.max(0, eenheden.findIndex((e) => e.id === eersteBeginner));
   return {
@@ -184,6 +197,10 @@ export async function laadSpel(wedstrijdId: string): Promise<Spel | undefined> {
       uitgegooid: b.bust && b.restVoor === b.totaal ? false : undefined,
       pijlen: b.restNa === 0 ? b.pijlen : undefined,
       pijlenOpDouble: b.pijlenOpDouble,
+      pijlCodes:
+        b.invoermodus === 'pijl'
+          ? pijlRijen.filter((p) => p.beurt === b.id).sort((x, y) => x.volgnummer - y.volgnummer).map((p) => p.segment)
+          : undefined,
     })),
   };
 }
@@ -207,7 +224,7 @@ export async function bewaarLeg(spel: Spel, invoer: IngevoerdeBeurt[]): Promise<
     speler: spel.deelnemers[werperVan(spel.eenheden[b.speler], i, n)].id,
     team: spel.eenheden[b.speler].team ? spel.eenheden[b.speler].id : undefined,
     volgnummer: i + 1,
-    invoermodus: 'beurt',
+    invoermodus: invoer[i].pijlCodes?.length ? 'pijl' : 'beurt',
     totaal: b.totaal,
     restVoor: b.restVoor,
     restNa: b.restNa,
@@ -222,9 +239,23 @@ export async function bewaarLeg(spel: Spel, invoer: IngevoerdeBeurt[]): Promise<
   const wedstrijdStand = standVan(spel, stand.winnaar);
   const wedstrijdWinnaar = wedstrijdStand.winnaar === undefined ? undefined : spel.eenheden[wedstrijdStand.winnaar].id;
   const wedstrijdEinde = wedstrijdWinnaar ? einde : undefined;
-  await db().transaction('rw', db().beurten, db().legs, db().wedstrijden, async () => {
+  const pijlRijen: Pijl[] = beurten.flatMap((b, i) =>
+    (invoer[i].pijlCodes ?? []).map((code, k) => ({
+      id: `${b.id}-${k + 1}`,
+      beurt: b.id,
+      speler: b.speler,
+      volgnummer: (k + 1) as 1 | 2 | 3,
+      segment: code,
+      waarde: waardeVan(code),
+      tijdstip: b.tijdstip,
+    })),
+  );
+  await db().transaction('rw', [db().beurten, db().pijlen, db().legs, db().wedstrijden], async () => {
+    const oud = await db().beurten.where('[leg+volgnummer]').between([spel.leg.id, 0], [spel.leg.id, Infinity]).toArray();
+    await db().pijlen.where('beurt').anyOf(oud.map((b) => b.id)).delete();
     await db().beurten.where('[leg+volgnummer]').between([spel.leg.id, 0], [spel.leg.id, Infinity]).delete();
     await db().beurten.bulkAdd(beurten);
+    await db().pijlen.bulkAdd(pijlRijen);
     await db().legs.update(spel.leg.id, { winnaar, einde });
     await db().wedstrijden.update(spel.wedstrijd.id, {
       winnaar: wedstrijdWinnaar,

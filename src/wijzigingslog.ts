@@ -10,6 +10,20 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.05.001',
+    datum: '2026-12-25',
+    nieuw: [
+      'Invoer per pijl: typ elke pijl met een code (*20 = triple 20, /16 = double 16, 25 = single bull, . = bullseye, 0 = mis) en Enter. Na de derde pijl, een uitgooi of een bust gaat Oche zelf door.',
+      'Met + wissel je voor één beurt tussen per pijl en per beurt. Met de knoppen onder het invoervak doe je hetzelfde zonder toetsenbord.',
+      'Checkout-route in het groen onder de restscore, met het alternatief kleiner eronder. Na een pijl die niet op de route zat, wordt het alternatief fel; is er dan geen finish meer, dan staat er "Geen finish mogelijk" met de route voor de volgende beurt.',
+      'Toets C toont de zes beste uitgooiroutes, met of een misser de finish kost. Toets ? toont alle toetsen in drie groepen.',
+      'Klikbaar dartbord (toets B) als alternatief voor de codes. "Per pijl" staat nu aan bij het profiel, het nieuwe profiel en Spelers kiezen.',
+      'De routes volgen Bas\' regels: minste pijlen, goede rest bij een misser op elke pijl, voorkeursdouble, grote vakken eerst, geen bull tussendoor. De zeven bogey-getallen (159, 162, 163, 165, 166, 168 en 169) geven "Geen finish mogelijk".',
+    ],
+    verbeterd: ['Op de telefoon blijft bij invoer per pijl alles in beeld: de spelers die wachten worden smalle rijen en de tekst van Oche staat dan even uit.'],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.04.015',
     datum: '2026-12-25',
     nieuw: [],

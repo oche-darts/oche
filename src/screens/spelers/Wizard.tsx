@@ -29,6 +29,7 @@ export function Wizard({ spelers }: { spelers: Speler[] }) {
   const [uitspraak, setUitspraak] = useState('');
   const [kleur, setKleur] = useState(KLEUREN[spelers.length % KLEUREN.length].id);
   const [double, setDouble] = useState<string | undefined>(STANDAARD_DOUBLE);
+  const [invoer, setInvoer] = useState<'beurt' | 'pijl'>('beurt');
   const [melding, setMelding] = useState('');
   const [bezig, setBezig] = useState(false);
   const n = naam.trim();
@@ -52,7 +53,7 @@ export function Wizard({ spelers }: { spelers: Speler[] }) {
       naam: n,
       uitspraak: uitspraakOpgeschoond,
       kleur,
-      invoerX01: 'beurt',
+      invoerX01: invoer,
       voorkeursdouble: double,
       status: 'actief',
       gamification: true,
@@ -164,10 +165,10 @@ export function Wizard({ spelers }: { spelers: Speler[] }) {
               <>
                 <h2 className="kop sp-kaartkop">Standaard invoer</h2>
                 <div className="seg seg-zacht" role="group" aria-label="Standaard invoer">
-                  <button type="button" aria-pressed="true">Per beurt</button>
-                  <button type="button" disabled title="Invoer per pijl komt in stap 5">Per pijl</button>
+                  <button type="button" aria-pressed={invoer === 'beurt'} onClick={() => setInvoer('beurt')}>Per beurt</button>
+                  <button type="button" aria-pressed={invoer === 'pijl'} onClick={() => setInvoer('pijl')}>Per pijl</button>
                 </div>
-                <p className="os-hint">Invoer per pijl komt in een volgende versie (stap 5).</p>
+                <p className="os-hint">Per beurt typ je de score van drie pijlen. Per pijl typ je elke pijl met een code, zoals *20 voor triple 20. Je kunt dit tijdens het spel per beurt wisselen met de + toets.</p>
               </>
             )}
             {stap === 4 && (
