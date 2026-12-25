@@ -39,9 +39,14 @@ describe('beurt uit pijlen', () => {
   });
   it('uitgooien met één pijl en dubbel tellen vanaf rest 50', () => {
     const b = pijlenNaarBeurt(STANDAARD_X01, 45, true, ['5', 'D20']);
-    expect(b.invoer).toMatchObject({ totaal: 45, pijlen: 2, pijlenOpDouble: 2 });
+    expect(b.invoer).toMatchObject({ totaal: 45, pijlen: 2, pijlenOpDouble: 1 });
     const c = pijlenNaarBeurt(STANDAARD_X01, 40, true, ['0', '0', 'D20']);
     expect(c.invoer).toMatchObject({ pijlen: 3, pijlenOpDouble: 3 });
+  });
+  it('een voorbereidende pijl bij rest 42 telt niet als pijl op een double', () => {
+    const b = pijlenNaarBeurt(STANDAARD_X01, 42, true, ['0', '0', '0']);
+    expect(b.invoer.pijlenOpDouble).toBe(0);
+    expect(pijlenNaarBeurt(STANDAARD_X01, 24, true, ['0', '0', '0']).invoer.pijlenOpDouble).toBe(3);
   });
   it('bust: te veel, rest 1 en niet op een double', () => {
     expect(pijlenNaarBeurt(STANDAARD_X01, 40, true, ['T20'])).toMatchObject({ bust: true, rest: 40, klaar: true });

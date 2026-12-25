@@ -103,7 +103,10 @@ export function uitgooiroutes(rest: number, aantal: number, voorkeursdouble?: st
       for (let i = 0; i < a.s.length; i++) if (a.s[i] !== b.s[i]) return a.s[i] - b.s[i];
       return 0;
     })
-    .map((x) => ({ pijlen: x.r.map((p) => p.code), risico: straf(x.r) }));
+    .map((x) => ({ pijlen: x.r.map((p) => p.code), risico: straf(x.r), punten: x.r.map((p) => p.waarde).join() }))
+    // T1 · D16 en 3 · D16 zijn dezelfde route in punten: alleen de beste van de twee blijft staan.
+    .filter((r, i, alle) => alle.findIndex((a) => a.punten === r.punten) === i)
+    .map(({ pijlen, risico }) => ({ pijlen, risico }));
   geheugen.set(sl, lijst);
   return lijst;
 }

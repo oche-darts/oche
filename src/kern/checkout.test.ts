@@ -57,6 +57,16 @@ describe('uitgooiroutes: alle resten', () => {
   });
 });
 
+describe('alternatieven zonder dubbelen', () => {
+  it('toont geen route die in punten gelijk is aan een andere', () => {
+    for (const rest of [35, 41, 57, 100]) {
+      const punten = uitgooiroutes(rest, 2).map((r) => r.pijlen.map(waardeVan).join());
+      expect(new Set(punten).size).toBe(punten.length);
+    }
+    expect(routeWeergave(35, 2, 'D16').alternatief).not.toEqual(['T1', 'D16']);
+  });
+});
+
 describe('weergave onder de restscore', () => {
   it('toont route en alternatief', () => {
     expect(routeWeergave(130, 3)).toMatchObject({ soort: 'route', route: ['T20', 'T20', 'D5'], alternatief: ['T20', '20', 'Bull'] });

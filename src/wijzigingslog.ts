@@ -10,6 +10,23 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.05.002',
+    datum: '2026-12-25',
+    nieuw: [
+      'De statistiekblokken tonen groot de cijfers van de hele wedstrijd en klein eronder die van de huidige leg.',
+      'Ook wie wacht ziet de uitgooiroute onder zijn restscore.',
+    ],
+    verbeterd: [
+      'Klikbaar bord (B) volgt nu het ontwerp: groot rechts in de kaart, de rest en de route links.',
+      'Het leg-overzicht na een gewonnen leg is groter op laptop en grote schermen.',
+      'Het alternatief is nu een echt andere route: T1 · D16 en 3 · D16 gelden als dezelfde route en komen niet allebei voor.',
+    ],
+    opgelost: [
+      'De restscore van wie niet aan de beurt is kleurde rood terwijl er niets mis was; dat kwam terug na een eerdere bust.',
+      'Checkout-percentage bij invoer per pijl: een voorbereidende pijl (bijvoorbeeld bij rest 42) telt niet meer als pijl op een double.',
+    ],
+  },
+  {
     versie: 'v.1.05.001',
     datum: '2026-12-25',
     nieuw: [
