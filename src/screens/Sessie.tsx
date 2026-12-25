@@ -209,10 +209,18 @@ export function Sessie({ id }: { id: string }) {
         </a>
         <div className="se-knoppen">
           <button type="button" className="se-revanche kop" onClick={() => void opRevanche()}>
-            Revanche ↻
+            Revanche
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 12a8 8 0 1 1-2.4-5.7" />
+              <path d="M20 3v5h-5" />
+            </svg>
           </button>
           <a className="se-klaar kop" href="#/">
-            Klaar ↵
+            Klaar
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 5v7H5" />
+              <path d="M10 7l-5 5 5 5" />
+            </svg>
           </a>
         </div>
         </div>
@@ -262,6 +270,18 @@ function Uitslag({ sessie, winnaar }: { sessie: SessieData; winnaar: number | un
           </span>
         ))}
       </div>
+      {!metSets && sessie.legWinnaars.length > 0 && (
+        <div className="se-sets">
+          <ul>
+            {sessie.legWinnaars.map((w, i) => (
+              <li key={i} className="cijfer" style={{ ['--kleur' as string]: eenheden[w].kleur }}>
+                <span className="se-setnr">{i + 1}</span> {eenheden[w].naam}
+              </li>
+            ))}
+          </ul>
+          <small>Winnaar per leg</small>
+        </div>
+      )}
       {metSets && (
         <div className="se-sets">
           <ul>
@@ -311,17 +331,26 @@ function Lijn({ sessie }: { sessie: SessieData }) {
   for (let t = lo; t <= hi; t += 10) ticks.push(t);
 
   // Banden per set, met de naam eronder.
+  // Zonder sets en met weinig legs (een fijne lijn met meer punten per leg) zijn de banden de legs zelf.
+  const fijn = lijn.length > new Set(lijn.map((p) => p.leg)).size;
+  const metBanden = metSets || fijn;
+  const sleutel = (p: (typeof lijn)[number]) => (metSets ? p.set : p.leg + 1);
   const groepen: { set: number; van: number; tot: number }[] = [];
   lijn.forEach((p, i) => {
     const laatste = groepen[groepen.length - 1];
-    if (laatste && laatste.set === p.set) laatste.tot = i;
-    else groepen.push({ set: p.set, van: i, tot: i });
+    if (laatste && laatste.set === sleutel(p)) laatste.tot = i;
+    else groepen.push({ set: sleutel(p), van: i, tot: i });
   });
+  /** Plek in de lijn van het laatste punt van een leg: daar hoort de vlag. */
+  const vlagPlek = (leg: number) => {
+    const plek = lijn.findIndex((p) => p.leg === leg && p.legEinde);
+    return plek < 0 ? leg : plek;
+  };
   const kant = (i: number, richting: -1 | 1) => (n <= 1 ? (richting < 0 ? links : B - rechts) : x(i) + richting * ((B - links - rechts) / (n - 1) / 2));
 
   return (
     <svg className="se-svg" viewBox={`0 0 ${B} ${H}`} role="img" aria-label={`Lijn van het gemiddelde per leg van ${eenheden.map((e) => e.naam).join(', ')}`}>
-      {metSets &&
+      {metBanden &&
         groepen.map((g, k) => (
           <rect key={g.set} x={kant(g.van, -1)} y={boven - 6} width={kant(g.tot, 1) - kant(g.van, -1)} height={H - boven - onder + 6} fill={k % 2 ? 'rgba(255,255,255,0.0)' : 'rgba(255,255,255,0.045)'} />
         ))}
@@ -333,10 +362,10 @@ function Lijn({ sessie }: { sessie: SessieData }) {
           </text>
         </g>
       ))}
-      {metSets
+      {metBanden
         ? groepen.map((g) => (
             <text key={g.set} x={(kant(g.van, -1) + kant(g.tot, 1)) / 2} y={H - 6} textAnchor="middle" className="se-as">
-              set {g.set}
+              {metSets ? 'set' : 'leg'} {g.set}
             </text>
           ))
         : n <= 12 &&
@@ -345,33 +374,50 @@ function Lijn({ sessie }: { sessie: SessieData }) {
               leg {i + 1}
             </text>
           ))}
-      {eenheden.map((e, k) => {
-        const punten = lijn.map((p, i) => (p.waarden[k] === undefined ? null : [x(i), y(p.waarden[k]!)] as const)).filter((p): p is readonly [number, number] => p !== null);
-        if (!punten.length) return null;
-        const einde = punten[punten.length - 1];
-        const slot = lijn[lijn.length - 1].waarden[k]!;
-        return (
-          <g key={e.id} className="se-lijntje" style={{ ['--kleur' as string]: e.kleur }}>
-            <polyline points={punten.map((p) => p.join(',')).join(' ')} fill="none" stroke={e.kleur} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" pathLength={1} />
-            <text x={einde[0] + 6} y={einde[1] + 4} fill={e.kleur} className="se-eind">
-              {komma(slot)}
-            </text>
-          </g>
-        );
-      })}
+      {(() => {
+        // De eindcijfers komen naast elkaar te staan als de lijnen dicht bij elkaar eindigen: schuif ze uit elkaar.
+        const eindY = eenheden.map((_, k) => {
+          const w = lijn[lijn.length - 1].waarden[k];
+          return w === undefined ? undefined : y(w);
+        });
+        const volgorde = eindY.map((v, k) => ({ v, k })).filter((o): o is { v: number; k: number } => o.v !== undefined).sort((a, b) => a.v - b.v);
+        const label: Record<number, number> = {};
+        volgorde.forEach((o, i) => {
+          label[o.k] = i > 0 && o.v - label[volgorde[i - 1].k] < 14 ? label[volgorde[i - 1].k] + 14 : o.v;
+        });
+        return eenheden.map((e, k) => {
+          const punten = lijn.map((p, i) => (p.waarden[k] === undefined ? null : [x(i), y(p.waarden[k]!)] as const)).filter((p): p is readonly [number, number] => p !== null);
+          if (!punten.length) return null;
+          const einde = punten[punten.length - 1];
+          const slot = lijn[lijn.length - 1].waarden[k]!;
+          return (
+            <g key={e.id} className="se-lijntje" style={{ ['--kleur' as string]: e.kleur }}>
+              <polyline points={punten.map((p) => p.join(',')).join(' ')} fill="none" stroke={e.kleur} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" pathLength={1} />
+              <circle cx={einde[0]} cy={einde[1]} r="4" fill={e.kleur} />
+              <text x={einde[0] + 8} y={(label[k] ?? einde[1]) + 4} fill={e.kleur} className="se-eind">
+                {komma(slot)}
+              </text>
+            </g>
+          );
+        });
+      })()}
       {hoogtepunten.map((h, i) => {
-        const w = lijn[h.leg]?.waarden[h.eenheid];
+        const plek = vlagPlek(h.leg);
+        const w = lijn[plek]?.waarden[h.eenheid];
         if (w === undefined) return null;
         const kleur = eenheden[h.eenheid].kleur;
         // Vlaggen op dezelfde leg staan naast elkaar, zodat er geen onder een ander verdwijnt.
         const zelfde = hoogtepunten.filter((o) => o.leg === h.leg);
-        const vx = x(h.leg) + (zelfde.indexOf(h) - (zelfde.length - 1) / 2) * 20;
+        const vx = x(plek) + (zelfde.indexOf(h) - (zelfde.length - 1) / 2) * 22;
         return (
           <g key={h.nummer} className="se-vlag" style={{ ['--i' as string]: i }}>
-            <line x1={vx} x2={x(h.leg)} y1={boven - 8} y2={y(w)} stroke={kleur} strokeDasharray="2 3" />
-            <circle cx={x(h.leg)} cy={y(w)} r="5.5" fill="#0b0f1a" stroke="#fff" strokeWidth="2" />
-            <circle cx={vx} cy={boven - 14} r="9" fill={kleur} stroke="#0b0f1a" strokeWidth="2" />
-            <text x={vx} y={boven - 10.5} textAnchor="middle" className="se-vlagnr">
+            <line x1={vx} x2={x(plek)} y1={boven - 8} y2={y(w)} stroke={kleur} strokeWidth="1.5" strokeDasharray="1.5 3" strokeLinecap="round" />
+            {/* Het punt zoals ontworpen: een lichte ring, de spelerskleur en een donkere kern. */}
+            <circle cx={x(plek)} cy={y(w)} r="8" fill="none" stroke="rgba(255,255,255,0.65)" strokeWidth="1.5" />
+            <circle cx={x(plek)} cy={y(w)} r="6" fill={kleur} />
+            <circle cx={x(plek)} cy={y(w)} r="3.2" fill="#0b0f1a" />
+            <circle cx={vx} cy={boven - 14} r="10" fill={kleur} stroke="#0b0f1a" strokeWidth="2.5" />
+            <text x={vx} y={boven - 10.2} textAnchor="middle" className="se-vlagnr">
               {h.nummer}
             </text>
           </g>

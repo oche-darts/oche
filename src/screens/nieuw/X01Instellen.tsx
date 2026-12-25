@@ -39,6 +39,18 @@ function pasAan(formaat: Telling, aantal: number): number {
 }
 
 function Aantalkeuze({ titel, formaat, aantal, op }: { titel: string; formaat: Telling; aantal: number; op: (f: Telling, n: number) => void }) {
+  // "Anders": een eigen aantal, naast de vaste keuzes. Best of blijft oneven; dat regelen we als het veld loslaat.
+  const eigenWaarde = AANTALLEN[formaat].includes(aantal) ? '' : String(aantal);
+  const [tekst, setTekst] = useState(eigenWaarde);
+  useEffect(() => setTekst(eigenWaarde), [eigenWaarde]);
+  const klaarMet = () => {
+    const n = Number(tekst);
+    if (!Number.isInteger(n) || n < 1) return setTekst(eigenWaarde);
+    const nieuw = pasAan(formaat, Math.min(n, 99));
+    op(formaat, nieuw);
+    // Past het getal bij een vaste tegel (bijvoorbeeld 8 wordt bij Best of 9), dan licht die tegel op en blijft het veld leeg.
+    setTekst(AANTALLEN[formaat].includes(nieuw) ? '' : String(nieuw));
+  };
   return (
     <div className="x01-legs-blok" role="group" aria-label={titel}>
       <span className="os-hint x01-legs-titel">{titel}</span>
@@ -53,6 +65,19 @@ function Aantalkeuze({ titel, formaat, aantal, op }: { titel: string; formaat: T
             {n}
           </button>
         ))}
+        <label className={`x01-tegel x01-tegel-getal x01-tegel-anders ${eigenWaarde ? 'x01-tegel-aan' : ''}`}>
+          <small>Anders</small>
+          <input
+            className="cijfer"
+            inputMode="numeric"
+            value={tekst}
+            placeholder="Eigen"
+            aria-label={`${titel}: eigen aantal`}
+            onChange={(e) => setTekst(e.target.value.replace(/\D/g, '').slice(0, 2))}
+            onBlur={klaarMet}
+            onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.currentTarget.blur())}
+          />
+        </label>
       </div>
     </div>
   );

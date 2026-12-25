@@ -216,16 +216,23 @@ export interface Cijfers {
 }
 
 export function cijfers(stand: Stand, speler: number): Cijfers {
-  const eigen = stand.beurten.filter((b) => b.speler === speler);
+  return cijfersOverLegs([stand], speler);
+}
+
+/** Cijfers over meerdere legs samen, zoals het gemiddelde van de hele wedstrijd tot nu toe. First-9 telt per leg de eerste drie beurten. */
+export function cijfersOverLegs(standen: Stand[], speler: number): Cijfers {
+  const perLeg = standen.map((st) => st.beurten.filter((b) => b.speler === speler));
+  const eigen = perLeg.flat();
   const punten = eigen.reduce((t, b) => t + b.telt, 0);
   const pijlen = eigen.reduce((t, b) => t + b.pijlen, 0);
-  const eerste = eigen.slice(0, 3);
+  const eerste = perLeg.flatMap((l) => l.slice(0, 3));
   const pijlen9 = eerste.reduce((t, b) => t + b.pijlen, 0);
+  const hoogste = eigen.length ? Math.max(...eigen.map((b) => b.telt)) : undefined;
   return {
     gemiddelde: pijlen ? (punten / pijlen) * 3 : undefined,
     first9: pijlen9 ? (eerste.reduce((t, b) => t + b.telt, 0) / pijlen9) * 3 : undefined,
-    hoogste: eigen.length ? Math.max(...eigen.map((b) => b.telt)) : undefined,
-    hoogsteKeer: eigen.length ? eigen.filter((b) => b.telt === Math.max(...eigen.map((x) => x.telt))).length : 0,
+    hoogste,
+    hoogsteKeer: eigen.length ? eigen.filter((b) => b.telt === hoogste).length : 0,
     uitgooien: eigen.filter((b) => b.uit).length,
     kansen: eigen.filter((b) => b.kans).length,
     pijlen,

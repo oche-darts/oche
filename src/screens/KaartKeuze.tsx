@@ -79,8 +79,19 @@ export function KaartKeuze({ id, plekStart }: { id: string; plekStart?: number }
     <main className="kz">
       <aside className="kz-links">
         <header className="kz-kop">
-          <a className="kz-terug" href={`#/sessie/${id}`} aria-label="Terug naar het sessieoverzicht">
-            ‹
+          <a
+            className="kz-terug"
+            href={`#/sessie/${id}`}
+            aria-label="Terug"
+            onClick={(e) => {
+              // Je komt uit het sessieoverzicht of uit een profiel: ga terug naar waar je vandaan kwam.
+              if (window.history.length > 1) {
+                e.preventDefault();
+                window.history.back();
+              }
+            }}
+          >
+            ‹ <span className="kz-terug-tekst">Terug</span>
           </a>
           <div>
             <h1 className="kop">Deel je wedstrijd</h1>

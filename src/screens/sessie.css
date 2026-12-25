@@ -108,8 +108,9 @@
 .se-kaartje:hover .se-kaartje-plaatje { border-color: #fff; }
 .se-kaartje-plaatje { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 66px; border: 2px solid var(--amber); border-radius: var(--r-zacht); background: #0b0f1a; font-size: 18px; transform: rotate(-4deg); }
 .se-kaartje small { font-size: 11px; color: var(--gedempt); }
-.se-knoppen { display: flex; flex-direction: column; gap: 8px; width: 190px; }
-.se-revanche, .se-klaar { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 48px; padding: 0 20px; border: 0; font-size: 20px; text-decoration: none; clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+.se-knoppen { display: flex; flex-direction: column; gap: 8px; width: 210px; }
+.se-revanche, .se-klaar { display: flex; align-items: center; justify-content: center; flex: 1; gap: 10px; min-height: 52px; padding: 0 20px; border: 0; font-size: 26px; font-style: italic; text-decoration: none; text-transform: uppercase; cursor: pointer; /* de afgeknipte hoek rechtsboven uit het ontwerp */ clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); }
+.se-revanche svg, .se-klaar svg { width: 26px; height: 26px; flex: none; }
 .se-revanche { background: var(--amber); color: #1a1200; }
 .se-klaar { background: var(--blauw); color: #fff; }
 
@@ -164,7 +165,8 @@
   .se-kaartje-plaatje { display: none; }
   .se-kaartje small { font-size: 15px; color: #fff; }
   .se-voet { display: contents; }
-  .se-revanche, .se-klaar { font-size: 17px; white-space: nowrap; padding: 0 10px; gap: 6px; }
+  .se-revanche, .se-klaar { font-size: 20px; white-space: nowrap; padding: 0 10px; gap: 6px; clip-path: none; border-radius: 14px; }
+  .se-revanche svg, .se-klaar svg { width: 20px; height: 20px; }
   .se-kaartje { white-space: nowrap; }
   .se-kaartje small { font-size: 14px; }
   .se-xp { flex: none; width: 100%; box-sizing: border-box; }

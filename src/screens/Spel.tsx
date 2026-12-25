@@ -10,7 +10,7 @@ import { beginnerVan, nodig, vormTekst, type MatchStand } from '../kern/wedstrij
 import { useSchermAan } from '../kern/schermAan';
 import { voorkeuren } from '../kern/voorkeuren';
 import { eenheidKleuren } from '../kern/kleuren';
-import { beoordeel, cijfers, maxPijlenOpDouble, minPijlen, speelLeg, type Invoer, type Stand } from '../kern/x01';
+import { beoordeel, cijfers, cijfersOverLegs, maxPijlenOpDouble, minPijlen, speelLeg, type Invoer, type Stand } from '../kern/x01';
 import { Oche } from '../oche/Oche';
 import type { Uitdrukking } from '../oche/uitdrukkingen';
 import './spel.css';
@@ -232,7 +232,7 @@ export function Spel({ id }: { id: string }) {
         totaal: laatste.totaal,
         bust: laatste.bust,
         uitgegooid: laatste.uit,
-        wedstrijd: true, // één leg per wedstrijd; vanaf stap 4 hangt dit af van de legs in de wedstrijd
+        wedstrijd: s.winnaar !== undefined && standVan(huidig, s.winnaar).winnaar !== undefined, // alleen de beslissende leg is "the match"
         speler: genoemd(werper(laatste.speler, aantal - 1)),
         volgende: s.winnaar === undefined ? genoemd(werper(volgendeEenheid, aantal)) : undefined,
         requireRest: volgendeKanUit ? s.rest[volgendeEenheid] : undefined,
@@ -622,7 +622,8 @@ export function Spel({ id }: { id: string }) {
       <div className="spel-kaarten">
         {huidig.eenheden.map((d, s) => {
           const actief = !klaar && s === aanBeurt;
-          const c = cijfers(huidigeStand, s);
+          // De gemiddelden lopen door over de hele wedstrijd, ze beginnen niet opnieuw bij elke leg.
+          const c = cijfersOverLegs([...huidig.eerderStanden, huidigeStand], s);
           const tegels = [
             { naam: 'Gem.', waarde: getal(c.gemiddelde) },
             { naam: 'First-9', waarde: getal(c.first9) },

@@ -33,8 +33,10 @@ export interface Kerncijfers {
 }
 
 export interface LijnPunt {
-  /** Plek van de leg in de wedstrijd (vanaf 0). */
+  /** Plek van de leg in de wedstrijd (vanaf 0). Bij een fijne lijn staan er meer punten op dezelfde leg. */
   leg: number;
+  /** Is dit het laatste punt van zijn leg? Daar komt de vlag van een hoogtepunt. */
+  legEinde: boolean;
   set: number;
   legInSet: number;
   /** Gemiddelde van elke eenheid over de wedstrijd tot en met deze leg. */
@@ -68,6 +70,8 @@ export interface Sessie {
   score: number[];
   legsTotaal: number[];
   sets: SetUitslag[];
+  /** Wie elke afgeronde leg won (plek in de eenheden), op volgorde van spelen. */
+  legWinnaars: number[];
   winnaar?: number;
   lijn: LijnPunt[];
   cijfers: Kerncijfers[];
@@ -176,22 +180,29 @@ export function rekenCijfers(legs: LegGegevens[], aantal: number): Kerncijfers[]
   });
 }
 
-/** Het gemiddelde van elke eenheid over de wedstrijd tot en met elke leg, voor de lijn. */
-export function rekenLijn(legs: LegGegevens[], aantal: number): LijnPunt[] {
+/** Zo weinig legs dat de lijn met één punt per leg te kaal is: dan krijgt de lijn een punt na elke ronde. */
+export const FIJNE_LIJN_TOT = 5;
+
+/**
+ * Het gemiddelde van elke eenheid over de wedstrijd, voor de lijn. Standaard één punt per leg;
+ * bij `fijn` na elke ronde (alle eenheden één keer aan de beurt) en aan het eind van elke leg.
+ */
+export function rekenLijn(legs: LegGegevens[], aantal: number, fijn = legs.length < FIJNE_LIJN_TOT): LijnPunt[] {
   const punten = Array<number>(aantal).fill(0);
   const pijlen = Array<number>(aantal).fill(0);
-  return legs.map(({ leg, stand }, i) => {
-    for (const b of stand.beurten) {
+  const waarden = () => punten.map((p, e) => (pijlen[e] ? (p / pijlen[e]) * 3 : undefined));
+  const uit: LijnPunt[] = [];
+  legs.forEach(({ leg, stand }, i) => {
+    const punt = (legEinde: boolean): LijnPunt => ({ leg: i, legEinde, set: leg.set, legInSet: leg.leg, waarden: waarden() });
+    stand.beurten.forEach((b, k) => {
       punten[b.speler] += b.telt;
       pijlen[b.speler] += b.pijlen;
-    }
-    return {
-      leg: i,
-      set: leg.set,
-      legInSet: leg.leg,
-      waarden: punten.map((p, e) => (pijlen[e] ? (p / pijlen[e]) * 3 : undefined)),
-    };
+      const laatste = k === stand.beurten.length - 1;
+      if (fijn && !laatste && (k + 1) % aantal === 0) uit.push(punt(false));
+    });
+    uit.push(punt(true));
   });
+  return uit;
 }
 
 /** Wat eerder in een speler zijn geschiedenis stond: nodig om records en nieuwe badges te herkennen. */
@@ -424,6 +435,7 @@ export async function bouwSessie(wedstrijdId: string): Promise<Sessie | undefine
     score: spel.vorm.sets ? stand.sets : stand.legsTotaal,
     legsTotaal: stand.legsTotaal,
     sets: stand.gespeeldeSets,
+    legWinnaars: legs.filter((l) => l.winnaar !== undefined && l.winnaar >= 0).map((l) => l.winnaar!),
     winnaar: stand.winnaar,
     lijn: rekenLijn(legs, n),
     cijfers,

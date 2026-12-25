@@ -75,6 +75,8 @@ export interface Spel {
   startBeginner: number;
   /** De legs die vóór de huidige leg zijn afgerond, op volgorde. */
   eerder: GespeeldeLeg[];
+  /** De stand van elke afgeronde leg, voor cijfers over de hele wedstrijd (het gemiddelde loopt door). */
+  eerderStanden: Stand[];
 }
 
 /** Stand van de wedstrijd, met de huidige leg erbij zodra die een winnaar heeft. */
@@ -150,6 +152,18 @@ export async function laadSpel(wedstrijdId: string): Promise<Spel | undefined> {
   const eenheden = bouwEenheden(deelnemers, teams);
   const beurten = await db().beurten.where('[leg+volgnummer]').between([leg.id, 0], [leg.id, Infinity]).toArray();
   const eerder = gespeeldeLegs(alleLegs.slice(0, -1), eenheden);
+  const eerdereBeurten = await db().beurten.where('wedstrijd').equals(wedstrijdId).toArray();
+  const eerderStanden = alleLegs.slice(0, -1).map((l) =>
+    speelLeg(
+      { start, in: inRegel, uit },
+      eenheden.length,
+      eerdereBeurten
+        .filter((b) => b.leg === l.id)
+        .sort((a, b) => a.volgnummer - b.volgnummer)
+        .map((b) => ({ totaal: b.totaal, uitgegooid: b.bust && b.restVoor === b.totaal ? false : undefined, pijlen: b.restNa === 0 ? b.pijlen : undefined, pijlenOpDouble: b.pijlenOpDouble })),
+      Math.max(0, eenheden.findIndex((e) => e.id === l.beginner)),
+    ),
+  );
   const eersteBeginner = alleLegs[0].beginner;
   const startBeginner = (wedstrijd.instellingen.startBeginner as number | undefined) ?? Math.max(0, eenheden.findIndex((e) => e.id === eersteBeginner));
   return {
@@ -161,6 +175,7 @@ export async function laadSpel(wedstrijdId: string): Promise<Spel | undefined> {
     vorm,
     startBeginner,
     eerder,
+    eerderStanden,
     beginner: Math.max(0, eenheden.findIndex((e) => e.id === leg.beginner)),
     invoer: beurten.map((b) => ({
       id: b.id,
