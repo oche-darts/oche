@@ -10,6 +10,15 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.05.003',
+    datum: '2026-12-25',
+    nieuw: [],
+    verbeterd: [
+      'Het alternatief staat nu vast onder de route, al vóór je gooit: wat je doet als je de triple van de eerste pijl mist. Bij 78 is dat T18 · D12 met alternatief 18 · 20 · D20; bij 130 is dat 20 · T20 · Bull.',
+    ],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.05.002',
     datum: '2026-12-25',
     nieuw: [

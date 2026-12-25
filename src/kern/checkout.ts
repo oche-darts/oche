@@ -138,6 +138,12 @@ export interface RouteWeergave {
 export function routeWeergave(rest: number, links: number, voorkeursdouble?: string): RouteWeergave {
   if (rest < 2 || rest > 170 || links < 1) return { soort: 'niets' };
   const lijst = uitgooiroutes(rest, links, voorkeursdouble);
-  if (lijst.length) return { soort: 'route', route: lijst[0].pijlen, alternatief: lijst[1]?.pijlen };
+  if (lijst.length) {
+    // Vast alternatief, al vóór de pijl: mis je de triple van de eerste pijl (dan is het de single), dan de beste route daarna.
+    const eerste = lijst[0].pijlen[0];
+    const naMisser = /^T\d+$/.test(eerste) && links > 1 ? uitgooiroutes(rest - Number(eerste.slice(1)), links - 1, voorkeursdouble)[0] : undefined;
+    const alternatief = naMisser ? [eerste.slice(1), ...naMisser.pijlen] : lijst[1]?.pijlen;
+    return { soort: 'route', route: lijst[0].pijlen, alternatief };
+  }
   return { soort: 'geen', volgende: links < 3 ? uitgooiroutes(rest, 3, voorkeursdouble)[0]?.pijlen : undefined };
 }

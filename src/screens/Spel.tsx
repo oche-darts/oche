@@ -11,9 +11,9 @@ import { useSchermAan } from '../kern/schermAan';
 import { voorkeuren } from '../kern/voorkeuren';
 import { eenheidKleuren } from '../kern/kleuren';
 import { beoordeel, cijfers, cijfersOverLegs, maxPijlenOpDouble, minPijlen, speelLeg, type Invoer, type Stand } from '../kern/x01';
-import { isAfgeweken, routeWeergave } from '../kern/checkout';
+import { routeWeergave } from '../kern/checkout';
 import { pijlenNaarBeurt } from '../kern/beurtPijlen';
-import { leesPijl, waardeVan } from '../kern/pijlen';
+import { leesPijl } from '../kern/pijlen';
 import { Oche } from '../oche/Oche';
 import { KlikBord, PijlenRij, PijlKnoppen, RouteBlok, RoutesVenster, ToetsenVenster, type PijlToets } from './PijlPaneel';
 import type { Uitdrukking } from '../oche/uitdrukkingen';
@@ -663,7 +663,6 @@ export function Spel({ id }: { id: string }) {
   const voorkeurDouble = werper(aanBeurt, invoer.length).voorkeursdouble;
   const toonRouteBlok = !klaar && huidig.inst.uit === 'double' && huidigeStand.binnen[aanBeurt];
   const routeNu = toonRouteBlok ? routeWeergave(restOnderweg, 3 - pijlen.length, voorkeurDouble) : { soort: 'niets' as const };
-  const afgeweken = isAfgeweken(restAan, pijlen, waardeVan, voorkeurDouble);
 
   // Voorbeeld van de restscore terwijl je typt; pas bij Enter wordt de beurt opgeslagen.
   let voorbeeld: { speler: number; rest: number; was: number; soort: 'score' | 'uit' | 'bust' | 'fout'; getal: number } | null = null;
@@ -807,14 +806,13 @@ export function Spel({ id }: { id: string }) {
               </span>
               {actief && (
                 <>
-                  <RouteBlok weergave={routeNu} afgeweken={afgeweken} />
+                  <RouteBlok weergave={routeNu} />
                   {perPijl && <PijlenRij codes={pijlen} />}
                 </>
               )}
               {!actief && !klaar && huidig.inst.uit === 'double' && huidigeStand.binnen[s] && (
                 <RouteBlok
                   kort
-                  afgeweken={false}
                   weergave={routeWeergave(huidigeStand.rest[s], 3, werper(s, invoer.length + ((s - aanBeurt + n) % n)).voorkeursdouble)}
                 />
               )}

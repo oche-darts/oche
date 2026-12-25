@@ -69,7 +69,12 @@ describe('alternatieven zonder dubbelen', () => {
 
 describe('weergave onder de restscore', () => {
   it('toont route en alternatief', () => {
-    expect(routeWeergave(130, 3)).toMatchObject({ soort: 'route', route: ['T20', 'T20', 'D5'], alternatief: ['T20', '20', 'Bull'] });
+    expect(routeWeergave(130, 3)).toMatchObject({ soort: 'route', route: ['T20', 'T20', 'D5'], alternatief: ['20', 'T20', 'Bull'] });
+  });
+  it('het alternatief is de route na een gemiste triple van de eerste pijl', () => {
+    expect(routeWeergave(78, 3).alternatief).toEqual(['18', '20', 'D20']);
+    expect(routeWeergave(78, 3).route).toEqual(['T18', 'D12']);
+    expect(routeWeergave(100, 3).alternatief).toBeDefined();
   });
   it('zegt geen finish met de route voor de volgende beurt', () => {
     expect(routeWeergave(130, 1)).toEqual({ soort: 'geen', volgende: ['T20', 'T20', 'D5'] });
