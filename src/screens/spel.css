@@ -108,7 +108,7 @@
   }
   .midden-kop { text-align: center; font-size: max(13px, 2.1vh); color: var(--gedempt); }
   .beurten { width: 100%; border-collapse: collapse; font-size: max(12px, 2.1vh); }
-  .beurten th { font-size: max(10px, 1.6vh); letter-spacing: 1px; color: var(--gedempt); font-weight: 400; text-transform: uppercase; text-align: right; padding: 0 4px 0.6vh; border-bottom: 1px solid var(--rand); }
+  .beurten th { font-size: max(12px, 1.6vh); letter-spacing: 1px; color: var(--gedempt); font-weight: 400; text-transform: uppercase; text-align: right; padding: 0 4px 0.6vh; border-bottom: 1px solid var(--rand); }
   .beurten td { text-align: right; padding: 0.3vh 4px; }
   .beurten td:nth-child(even) { color: var(--gedempt); font-size: 0.85em; }
   .beurten tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
@@ -294,7 +294,7 @@
 /* Bevestiging voor terugzetten: het vak krijgt een rode rand. */
 .invoer-vak-terug { border-color: var(--rood) !important; box-shadow: 0 0 0 1px var(--rood), 0 0 22px rgba(255, 107, 107, 0.4) !important; }
 .invoer-vak-terug .invoer-label { color: var(--rood); }
-.terug-knop:disabled { opacity: 0.35; cursor: default; }
+.terug-knop:disabled { opacity: var(--uit); cursor: default; }
 
 /* ---------- Stap 3: Oche, omroepmoment en teams ---------- */
 .kaart-leden { display: block; font-family: var(--tekstletter); font-style: normal; text-transform: none; font-weight: 500; font-size: 0.5em; color: var(--gedempt); letter-spacing: 0; margin-top: 2px; }

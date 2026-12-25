@@ -22,7 +22,7 @@
 .kz-knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .kz-deel { grid-column: 1 / -1; min-height: 56px; border: 0; border-radius: var(--r-zacht); background: var(--blauw); color: #fff; font-size: 20px; letter-spacing: 1px; text-transform: uppercase; }
 .kz-knop { min-height: 56px; border: 1px solid var(--rand); border-radius: var(--r-zacht); background: #070b14; color: #fff; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; }
-.kz-knoppen button:disabled { opacity: 0.6; cursor: progress; }
+.kz-knoppen button:disabled { opacity: var(--uit); cursor: progress; }
 .kz-midden { height: 100dvh; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0; padding: 12px; }
 .kz-schaal { position: relative; flex-shrink: 0; }
 .kz-rechts { padding: 24px 20px; border-left: 1px solid var(--rand); display: flex; flex-direction: column; gap: 14px; align-items: center; overflow-y: auto; max-height: 100dvh; }

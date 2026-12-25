@@ -10,6 +10,17 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.015',
+    datum: '2026-12-25',
+    nieuw: [],
+    verbeterd: [
+      'Kleine teksten (10 en 11 px) in het sessieoverzicht, de beurtentabel, X01 "Anders" en de spelers zijn nu minimaal 12 px.',
+      'Uitgeschakelde knoppen en tegels hebben overal dezelfde dekking (één token, 0,5) in plaats van zes verschillende.',
+      'Sessieoverzicht: de knoppen (Alle cijfers, gast vastzetten, sluiten) zijn 44 px hoog, zodat ze op een telefoon makkelijker te raken zijn.',
+    ],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.04.014',
     datum: '2026-12-25',
     nieuw: [],

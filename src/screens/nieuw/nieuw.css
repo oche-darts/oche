@@ -44,7 +44,7 @@
 .kiezen-vink { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #5b667e; display: inline-flex; align-items: center; justify-content: center; color: #0b0f1a; }
 .kiezen-speler-aan .kiezen-vink { background: var(--kleur); border-color: var(--kleur); }
 .kiezen-doos { border: 1px dashed var(--rand); border-radius: var(--r-scherp); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-.kiezen-doos-uit { opacity: 0.6; }
+.kiezen-doos-uit { opacity: var(--uit); }
 .kiezen-gast { display: flex; gap: 10px; }
 .kiezen-invoer { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; background: var(--achtergrond); border: 1px solid var(--rand); border-radius: var(--r-scherp); color: var(--tekst); font: 16px var(--tekstletter); }
 .kiezen-invoer:focus { border-color: var(--blauw); outline: none; }
@@ -57,9 +57,9 @@
 .kiezen-spacer { flex: 1; }
 .kiezen-invoerkeuze { width: 220px; flex-shrink: 0; }
 .kiezen-invoerkeuze > button { min-height: 44px; font-size: 14px; }
-.kiezen-invoerkeuze > button:disabled { opacity: 0.4; cursor: default; }
+.kiezen-invoerkeuze > button:disabled { opacity: var(--uit); cursor: default; }
 .kiezen-pijl { width: 44px; height: 44px; border: 1px solid var(--rand); background: var(--achtergrond); color: var(--tekst); border-radius: var(--r-scherp); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
-.kiezen-pijl:disabled { opacity: 0.35; cursor: default; }
+.kiezen-pijl:disabled { opacity: var(--uit); cursor: default; }
 .kiezen-leeg { border: 1px dashed var(--rand); border-radius: var(--r-scherp); background: none; color: var(--gedempt); padding: 14px; text-align: center; cursor: pointer; font: 15px var(--tekstletter); }
 .kiezen-leeg-tekst { cursor: default; margin: 0; }
 .kiezen-teams { display: flex; flex-direction: column; gap: 10px; }
@@ -84,7 +84,7 @@
 .x01-tegel:hover:not(.x01-tegel-uit) { border-color: var(--blauw); }
 .x01-tegel-aan { border-color: var(--blauw); background: #101c38; }
 .x01-tegel-aan > svg { position: absolute; top: 6px; right: 8px; color: var(--blauw); }
-.x01-tegel-uit { border-style: dashed; opacity: 0.55; cursor: default; }
+.x01-tegel-uit { border-style: dashed; opacity: var(--uit); cursor: default; }
 .x01-tegel-score { flex-direction: column; gap: 0; min-height: 80px; }
 .x01-tegel-score b { font-size: 38px; line-height: 1; }
 .x01-tegel-score small { color: var(--gedempt); font-size: 13px; }
@@ -97,7 +97,7 @@
 .x01-tegel-getal { width: 54px; min-height: 52px; font-size: 24px; padding: 0; }
 .x01-legs .x01-tegel-regel { min-height: 52px; padding: 0 16px; }
 .x01-tegel-anders { flex-direction: column; width: 84px; gap: 0; cursor: text; }
-.x01-tegel-anders small { color: var(--gedempt); font-size: 11px; line-height: 1; margin-top: 4px; }
+.x01-tegel-anders small { color: var(--gedempt); font-size: var(--t-xs); line-height: 1; margin-top: 4px; }
 .x01-tegel-anders input { width: 100%; background: none; border: 0; color: var(--tekst); text-align: center; font-size: 24px; line-height: 1.1; outline: none; padding: 0; }
 .x01-tegel-anders input::placeholder { font-size: 15px; color: var(--gedempt); font-style: italic; }
 .x01-potje { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 20px; background: var(--kaart); border: 3px solid var(--blauw); border-top-width: 12px; border-radius: var(--r-scherp); box-shadow: 0 0 30px rgba(76, 141, 255, 0.25); }
