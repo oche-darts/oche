@@ -10,6 +10,26 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.012',
+    datum: '2026-12-25',
+    nieuw: [
+      'X01 instellen: bij het aantal legs (en sets) staat nu een tegel "Anders" om een eigen aantal in te typen, zoals in het ontwerp. Bij Best of maakt Oche er zelf een oneven aantal van.',
+      'Sessieoverzicht: bij een wedstrijd zonder sets staan naast de uitslag nu bolletjes met wie welke leg won, zoals de setbolletjes in het ontwerp.',
+    ],
+    verbeterd: [
+      'Na de beslissende leg ga je met Enter of "Verder" rechtstreeks naar het sessieoverzicht; het tussenscherm "Game, shot and the match" met de vijf knoppen is vervallen, want het leg-overzicht en het sessieoverzicht tonen hetzelfde.',
+      'Spelers: een tik op een speler opent nu het profiel. Daar staat "Profiel bewerken" voor naam, uitspraak, bijnaam, kleur en invoer. De knop "Bekijk profiel" is daardoor weg.',
+      'Sessieoverzicht: de lijn heeft bij weinig legs (minder dan vijf) een punt na elke ronde in plaats van één per leg, zodat het verloop te volgen is. De punten bij de hoogtepunten zijn nu een lichte ring met de spelerskleur en een donkere kern, en de lijn eindigt in een gevulde stip.',
+      'Sessieoverzicht: de knoppen Revanche en Klaar hebben de afgeknipte hoek, de gewijzigde letters en de pictogrammen uit het ontwerp.',
+      'Wedstrijdkaart: er staat nu altijd een Terug-knop (ook op de laptop) die terugkeert naar waar je vandaan kwam.',
+      'Profiel: Badgekast en Kerncijfers staan boven de wedstrijden, zodat je er niet naar hoeft te scrollen.',
+    ],
+    opgelost: [
+      'De omroeper riep na elke leg "Game, shot and the match". Dat gebeurt nu alleen bij de beslissende leg; anders hoor je "Game, shot and the leg".',
+      'De gemiddelden en de First-9 op het spelscherm begonnen na elke leg opnieuw. Ze lopen nu door over de hele wedstrijd; het leg-overzicht blijft de cijfers van die ene leg tonen.',
+    ],
+  },
+  {
     versie: 'v.1.04.011',
     datum: '2026-12-24',
     nieuw: [

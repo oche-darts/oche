@@ -96,6 +96,10 @@
 .x01-legs-titel { display: block; margin-bottom: 6px; }
 .x01-tegel-getal { width: 54px; min-height: 52px; font-size: 24px; padding: 0; }
 .x01-legs .x01-tegel-regel { min-height: 52px; padding: 0 16px; }
+.x01-tegel-anders { flex-direction: column; width: 84px; gap: 0; cursor: text; }
+.x01-tegel-anders small { color: var(--gedempt); font-size: 11px; line-height: 1; margin-top: 4px; }
+.x01-tegel-anders input { width: 100%; background: none; border: 0; color: var(--tekst); text-align: center; font-size: 24px; line-height: 1.1; outline: none; padding: 0; }
+.x01-tegel-anders input::placeholder { font-size: 15px; color: var(--gedempt); font-style: italic; }
 .x01-potje { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 20px; background: var(--kaart); border: 3px solid var(--blauw); border-top-width: 12px; border-radius: var(--r-scherp); box-shadow: 0 0 30px rgba(76, 141, 255, 0.25); }
 .x01-groot { margin: 0; font-size: 56px; line-height: 0.95; }
 .x01-groot-blauw { color: var(--blauw); }

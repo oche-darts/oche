@@ -5,12 +5,12 @@ import { isStilGezet, spreek, stopOmroep, voorladen, zetStil } from '../kern/cal
 import { benodigdeNamen, omroepBijStart, omroepNaBeurt, type Genoemd, type Omroep } from '../kern/omroepen';
 import { maakNamenOpAchtergrond } from '../kern/naamStem';
 import { podiumNaBeurt, telBeurt, wisSessieTellers, type Podium } from '../kern/podium';
-import { bewaarLeg, laadSpel, revanche, standVan, stopSpel, volgendeLeg, werperVan, type IngevoerdeBeurt, type Spel as SpelData } from '../kern/spel';
+import { bewaarLeg, laadSpel, standVan, stopSpel, volgendeLeg, werperVan, type IngevoerdeBeurt, type Spel as SpelData } from '../kern/spel';
 import { beginnerVan, nodig, vormTekst, type MatchStand } from '../kern/wedstrijd';
 import { useSchermAan } from '../kern/schermAan';
 import { voorkeuren } from '../kern/voorkeuren';
 import { eenheidKleuren } from '../kern/kleuren';
-import { beoordeel, cijfers, maxPijlenOpDouble, minPijlen, speelLeg, type Invoer, type Stand } from '../kern/x01';
+import { beoordeel, cijfers, cijfersOverLegs, maxPijlenOpDouble, minPijlen, speelLeg, type Invoer, type Stand } from '../kern/x01';
 import { Oche } from '../oche/Oche';
 import type { Uitdrukking } from '../oche/uitdrukkingen';
 import './spel.css';
@@ -53,7 +53,6 @@ export function Spel({ id }: { id: string }) {
   /** Restscore die even rood kleurt na een bust of ongeldige invoer; teller herstart de animatie. */
   const [rood, setRood] = useState<{ speler: number; teller: number } | null>(null);
   const [omroep, setOmroep] = useState<OmroepToon | null>(null);
-  const [statistieken, setStatistieken] = useState(false);
   const [vraag, setVraag] = useState<Vraag | null>(null);
   const [bewerk, setBewerk] = useState<number | null>(null);
   const [venster, setVenster] = useState<Venster>(null);
@@ -61,8 +60,6 @@ export function Spel({ id }: { id: string }) {
   const [opnieuwLijst, setOpnieuwLijst] = useState<IngevoerdeBeurt[]>([]);
   /** Eerste Backspace op een leeg veld: het vak kleurt rood en wacht op een tweede Backspace. */
   const [terugOp, setTerugOp] = useState(false);
-  /** Na de beslissende leg: eerst het leg-overzicht, daarna de uitslag van de wedstrijd. */
-  const [uitslag, setUitslag] = useState(false);
   const terugTimer = useRef<number | undefined>(undefined);
   const veld = useRef<HTMLInputElement>(null);
   const omroepTimer = useRef<number | undefined>(undefined);
@@ -79,7 +76,6 @@ export function Spel({ id }: { id: string }) {
     void laadSpel(id).then((s) => {
       setSpel(s ?? null);
       setInvoer(s?.invoer ?? []);
-      setUitslag(s?.wedstrijd.status === 'klaar');
     });
     return () => {
       window.clearTimeout(omroepTimer.current);
@@ -160,7 +156,6 @@ export function Spel({ id }: { id: string }) {
   /** Stand van de wedstrijd: legs en sets, met de leg die nu is afgerond erbij. */
   const ms = standVan(huidig, winnaar);
   const wedstrijdKlaar = ms.winnaar !== undefined;
-  const toonUitslag = wedstrijdKlaar && uitslag;
   const aanBeurt = huidigeStand.aanBeurt;
   /** Naam van een speler of team. */
   const naam = (i: number) => huidig.eenheden[i].naam;
@@ -232,7 +227,7 @@ export function Spel({ id }: { id: string }) {
         totaal: laatste.totaal,
         bust: laatste.bust,
         uitgegooid: laatste.uit,
-        wedstrijd: true, // één leg per wedstrijd; vanaf stap 4 hangt dit af van de legs in de wedstrijd
+        wedstrijd: s.winnaar !== undefined && standVan(huidig, s.winnaar).winnaar !== undefined, // alleen de beslissende leg is "the match"
         speler: genoemd(werper(laatste.speler, aantal - 1)),
         volgende: s.winnaar === undefined ? genoemd(werper(volgendeEenheid, aantal)) : undefined,
         requireRest: volgendeKanUit ? s.rest[volgendeEenheid] : undefined,
@@ -411,23 +406,16 @@ export function Spel({ id }: { id: string }) {
   async function nieuweLeg() {
     await volgendeLeg(huidig);
     const s = await laadSpel(huidig.wedstrijd.id);
-    setStatistieken(false);
     setOpnieuwLijst([]);
     setMelding('');
     setSpel(s ?? null);
     setInvoer(s?.invoer ?? []);
   }
 
-  async function opRevanche() {
-    const nieuwId = await revanche(huidig);
-    window.location.hash = `#/spel/${nieuwId}`;
-  }
-
-  /** Enter op het leg-overzicht: volgende leg, of na de beslissende leg eerst de uitslag, daarna revanche. */
+  /** Enter op het leg-overzicht: de volgende leg, of na de beslissende leg naar het sessieoverzicht. */
   function verder() {
     if (!klaar) return;
-    if (wedstrijdKlaar && !uitslag) setUitslag(true);
-    else if (wedstrijdKlaar) window.location.hash = `#/sessie/${huidig.wedstrijd.id}`;
+    if (wedstrijdKlaar) window.location.hash = `#/sessie/${huidig.wedstrijd.id}`;
     else void nieuweLeg();
   }
 
@@ -451,9 +439,7 @@ export function Spel({ id }: { id: string }) {
   }
 
   function heropen() {
-    setUitslag(false);
     setVenster(null);
-    setStatistieken(false);
     noteerActie('leg heropend');
     setOpnieuwLijst((l) => [...l, invoer[invoer.length - 1]]);
     void bewaar(invoer.slice(0, -1));
@@ -588,7 +574,7 @@ export function Spel({ id }: { id: string }) {
   else if (vraag?.stap === 'double') hulp = `Toets 1${vraag.pijlen > 1 ? ` tot ${vraag.pijlen}` : ''} · Esc = score opnieuw typen`;
   else if (terugOp) hulp = 'Backspace of Enter = ja, terugzetten · Esc = nee';
   else if (bewerk !== null) hulp = 'Typ de nieuwe score · Enter = opslaan · Esc = annuleren';
-  else if (klaar) hulp = `Enter = ${wedstrijdKlaar ? (uitslag ? 'sessieoverzicht' : 'uitslag') : 'verder'} · Backspace = leg weer openen · Esc = menu`;
+  else if (klaar) hulp = `Enter = ${wedstrijdKlaar ? 'sessieoverzicht' : 'verder'} · Backspace = leg weer openen · Esc = menu`;
   else hulp = voorkeuren().hulpregel ? 'Numpad + Enter · ? = sneltoetsen' : '';
 
   const antwoorden =
@@ -622,7 +608,8 @@ export function Spel({ id }: { id: string }) {
       <div className="spel-kaarten">
         {huidig.eenheden.map((d, s) => {
           const actief = !klaar && s === aanBeurt;
-          const c = cijfers(huidigeStand, s);
+          // De gemiddelden lopen door over de hele wedstrijd, ze beginnen niet opnieuw bij elke leg.
+          const c = cijfersOverLegs([...huidig.eerderStanden, huidigeStand], s);
           const tegels = [
             { naam: 'Gem.', waarde: getal(c.gemiddelde) },
             { naam: 'First-9', waarde: getal(c.first9) },
@@ -761,7 +748,7 @@ export function Spel({ id }: { id: string }) {
         </aside>
       </div>
 
-      {klaar && leg && !toonUitslag && (
+      {klaar && leg && (
         <LegOverzicht
           spel={huidig}
           stand={huidigeStand}
@@ -778,71 +765,6 @@ export function Spel({ id }: { id: string }) {
           onVerder={verder}
           onHerstel={heropen}
         />
-      )}
-
-      {klaar && leg && toonUitslag && (
-        <div className="podium podium-winst" role="dialog" aria-labelledby="podium-winst-titel">
-          <div className="podium-kader">
-            <Oche className="podium-oche" uitdrukking="extatisch" beweeg={1} />
-            <div className="podium-tekst">
-              <p className="podium-kop kop" id="podium-winst-titel">
-                Game, shot and the match!
-              </p>
-              <p className="podium-sub">
-                {naam(ms.winnaar!)} wint de wedstrijd · {vormTekst(huidig.vorm)}
-              </p>
-              <p className="podium-stand">{standTekst(huidig, ms)}</p>
-              <p className="podium-cijfers">
-                Uitgooi {huidigeStand.beurten.at(-1)?.totaal} · {leg.pijlen} pijlen · gemiddelde {getal(leg.gemiddelde)}
-              </p>
-              {statistieken && (
-                <table className="podium-stats">
-                  <thead>
-                    <tr>
-                      <th />
-                      <th>Gem.</th>
-                      <th>First-9</th>
-                      <th>Hoogste</th>
-                      <th>Pijlen</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {huidig.eenheden.map((_, i) => {
-                      const c = cijfers(huidigeStand, i);
-                      return (
-                        <tr key={i}>
-                          <th>{naam(i)}</th>
-                          <td>{getal(c.gemiddelde)}</td>
-                          <td>{getal(c.first9)}</td>
-                          <td>{c.hoogste ?? '–'}</td>
-                          <td>{c.pijlen}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              )}
-              <span className="rij podium-knoppen">
-                <a className="knop knop-hoofd" href={`#/sessie/${huidig.wedstrijd.id}`}>
-                  Sessieoverzicht (Enter)
-                </a>
-                <button type="button" className="knop" onClick={() => void opRevanche()}>
-                  Revanche
-                </button>
-                <button type="button" className="knop" aria-expanded={statistieken} onClick={() => setStatistieken((v) => !v)}>
-                  {statistieken ? 'Verberg statistieken' : 'Bekijk statistieken'}
-                </button>
-                <button type="button" className="knop" onClick={heropen}>
-                  Herstel laatste beurt
-                </button>
-                <a className="knop" href="#/">
-                  Terug naar start
-                </a>
-              </span>
-              <p className="podium-hint">Sluit niet vanzelf · Enter = sessieoverzicht</p>
-            </div>
-          </div>
-        </div>
       )}
 
       {omroep?.podium && (
@@ -1108,12 +1030,6 @@ export function Spel({ id }: { id: string }) {
       )}
     </main>
   );
-}
-
-/** "2 – 1" of, met sets, "3 – 2 in sets". Bij meer dan twee spelers staan alle standen achter elkaar. */
-function standTekst(spel: SpelData, ms: MatchStand): string {
-  const reeks = spel.vorm.sets ? ms.sets : ms.legsTotaal;
-  return reeks.join(' – ') + (spel.vorm.sets ? ' in sets' : '');
 }
 
 interface LegOverzichtProps {

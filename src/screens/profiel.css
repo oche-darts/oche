@@ -47,6 +47,8 @@
 .pf-stippen i { width: 9px; height: 9px; border-radius: 50%; background: #3a4560; }
 .pf-stippen i.aan { width: 24px; border-radius: 5px; background: var(--blauw); }
 .pf-vakken { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+/* Badges en kerncijfers staan boven de wedstrijden, zodat ze niet wegscrollen als er veel wedstrijden zijn. */
+.pf-vakken-boven { margin: 0 0 14px; }
 .pf-vak { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border: 2px dashed #26304a; border-radius: var(--r-scherp); }
 .pf-vak p { margin: 4px 0 0; color: var(--gedempt); font-size: 14px; }
 .pf-vak b { font-size: 18px; }

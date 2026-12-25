@@ -4,7 +4,8 @@
 .kz-kop { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
 .kz-kop h1 { margin: 0; font-size: 34px; line-height: 1; }
 .kz-sub { margin: 6px 0 0; color: var(--gedempt); font-size: 14px; }
-.kz-terug { display: none; align-items: center; justify-content: center; width: 46px; height: 46px; border: 1px solid var(--rand); border-radius: var(--r-zacht); font-size: 28px; color: #fff; text-decoration: none; flex-shrink: 0; }
+.kz-terug { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 46px; height: 46px; padding: 0 14px; border: 1px solid var(--rand); border-radius: var(--r-zacht); font-size: 28px; color: #fff; text-decoration: none; flex-shrink: 0; }
+.kz-terug-tekst { font-size: 16px; }
 .kz-label { margin: 10px 0 2px; font-size: 12px; letter-spacing: 3px; color: var(--gedempt); font-weight: 400; text-transform: uppercase; }
 .kz-wie { display: flex; flex-direction: column; gap: 8px; }
 .kz-wie button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: var(--r-zacht); border: 1px solid var(--rand); background: var(--kaart); text-align: left; }
@@ -38,7 +39,8 @@
   .kz { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto; padding: 16px; gap: 12px; }
   .kz-links { display: contents; }
   .kz-kop { order: 1; }
-  .kz-terug { display: inline-flex; }
+  .kz-terug { padding: 0; width: 46px; }
+  .kz-terug-tekst { display: none; }
   .kz-kop h1 { font-size: 26px; }
   .kz-wie, .kz-wie ~ .kz-label:not(.kz-label-formaat) { display: none; }
   .kz-tabs-wie { display: flex; order: 2; }

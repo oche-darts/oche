@@ -50,8 +50,8 @@ export function Spelers({ deel }: { deel?: string }) {
   const archief = lijst.filter((s) => s.status === 'gearchiveerd').sort((a, b) => a.naam.localeCompare(b.naam, 'nl'));
   const gekozenId = deel && deel !== 'nieuw' ? deel : undefined;
   const gekozen = gekozenId ? lijst.find((s) => s.id === gekozenId) : undefined;
-  // Op de laptop staat altijd een profiel open (de eerste speler); op de telefoon alleen na een tik.
-  const toon = gekozen ?? (gekozenId ? undefined : actief[0]);
+  // Een tik op een speler opent het profiel; het bewerken (dit scherm met een speler open) bereik je via "Profiel bewerken".
+  const toon = gekozen;
   const plek = toon ? lijst.indexOf(toon) : 0;
 
   useEffect(() => {
@@ -64,9 +64,6 @@ export function Spelers({ deel }: { deel?: string }) {
   if (spelers === null) return null;
   if (deel === 'nieuw') return <Wizard spelers={lijst} />;
 
-  const open = (id: string) => {
-    window.location.hash = `#/spelers/${id}`;
-  };
   const wijzigingen =
     toon && bewerk
       ? bewerk.naam.trim() !== toon.naam || bewerk.uitspraak.trim() !== (toon.uitspraak ?? '') || bewerk.bijnaam.trim() !== (toon.bijnaam ?? '') || bewerk.kleur !== (toon.kleur ?? KLEUREN[plek % KLEUREN.length].id) || bewerk.double !== (toon.voorkeursdouble ?? STANDAARD_DOUBLE)
@@ -128,7 +125,7 @@ export function Spelers({ deel }: { deel?: string }) {
       <ul className="sp-rijen">
         {actief.map((s) => (
           <li key={s.id}>
-            <button type="button" className={`sp-rij ${toon?.id === s.id ? 'sp-rij-nu' : ''}`} onClick={() => open(s.id)} aria-current={toon?.id === s.id}>
+            <button type="button" className={`sp-rij ${toon?.id === s.id ? 'sp-rij-nu' : ''}`} onClick={() => { window.location.hash = `#/profiel/${s.id}`; }}>
               <span className="avatar" style={{ background: kleurHex(s.kleur, lijst.indexOf(s)) }}>{initialen(s.naam)}</span>
               <span className="sp-rij-tekst">
                 <b className="kop">{s.naam}</b>
@@ -172,14 +169,11 @@ export function Spelers({ deel }: { deel?: string }) {
         {lijstDeel}
         <section className={`sp-kaart os-kaart ${gekozenId ? '' : 'sp-kaart-weg'}`}>
           {!toon || !bewerk ? (
-            <p className="os-hint">{gekozenId ? 'Deze speler bestaat niet (meer).' : 'Kies links een speler, of maak een nieuw profiel.'}</p>
+            <p className="os-hint">{gekozenId ? 'Deze speler bestaat niet (meer).' : 'Kies links een speler om het profiel te openen, of maak een nieuw profiel.'}</p>
           ) : (
             <>
-              <a className="sp-kaart-terug os-terug" href="#/spelers">
-                <IcoTerug /> Spelers
-              </a>
-              <a className="sp-profiel-link ok" href={`#/profiel/${toon.id}`}>
-                Bekijk profiel
+              <a className="sp-kaart-terug os-terug" href={`#/profiel/${toon.id}`}>
+                <IcoTerug /> Profiel
               </a>
               <header className="sp-kaart-kop">
                 <span className="avatar avatar-groot" style={{ background: kleurHex(bewerk.kleur) }}>{initialen(bewerk.naam)}</span>

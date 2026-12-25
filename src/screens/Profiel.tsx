@@ -109,6 +109,22 @@ export function Profiel({ id }: { id: string }) {
         </aside>
 
         <section className="pf-wand" aria-label="Wedstrijden">
+          <div className="pf-vakken pf-vakken-boven">
+            <div className="pf-vak">
+              <span className="pf-vak-icoon" aria-hidden="true">🏅</span>
+              <div>
+                <b className="kop">Badgekast</b> <span className="pf-later">Komt later</span>
+                <p>Je uitgelichte badges.</p>
+              </div>
+            </div>
+            <div className="pf-vak">
+              <span className="pf-vak-icoon" aria-hidden="true">📈</span>
+              <div>
+                <b className="kop">Kerncijfers</b> <span className="pf-later">Komt later</span>
+                <p>Gemiddelde, checkout-% en meer.</p>
+              </div>
+            </div>
+          </div>
           <div className="pf-filters" role="group" aria-label="Filter op soort wedstrijd">
             {FILTERS.map((f) => (
               <button key={f.id} type="button" className={filter === f.id ? 'pf-chip pf-chip-aan' : 'pf-chip'} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
@@ -144,22 +160,6 @@ export function Profiel({ id }: { id: string }) {
             </div>
           )}
 
-          <div className="pf-vakken">
-            <div className="pf-vak">
-              <span className="pf-vak-icoon" aria-hidden="true">🏅</span>
-              <div>
-                <b className="kop">Badgekast</b> <span className="pf-later">Komt later</span>
-                <p>Je uitgelichte badges.</p>
-              </div>
-            </div>
-            <div className="pf-vak">
-              <span className="pf-vak-icoon" aria-hidden="true">📈</span>
-              <div>
-                <b className="kop">Kerncijfers</b> <span className="pf-later">Komt later</span>
-                <p>Gemiddelde, checkout-% en meer.</p>
-              </div>
-            </div>
-          </div>
         </section>
       </div>
     </main>

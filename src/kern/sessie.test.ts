@@ -41,7 +41,10 @@ describe('sessieoverzicht', () => {
     const s = (await bouwSessie(id))!;
     expect(s.winnaar).toBe(0);
     expect(s.score).toEqual([2, 1]);
-    expect(s.lijn).toHaveLength(3);
+    // Drie legs is weinig: de lijn krijgt dan een punt na elke ronde, en het laatste punt van elke leg draagt de vlag.
+    expect(s.lijn.filter((p) => p.legEinde)).toHaveLength(3);
+    expect(s.lijn.length).toBeGreaterThan(3);
+    expect(s.lijn.map((p) => p.leg)).toEqual([...s.lijn.map((p) => p.leg)].sort());
     expect(s.cijfers[0].legsGewonnen).toBe(2);
     expect(s.cijfers[0].hoogsteFinish).toBe(41);
     expect(s.cijfers[1].hoogsteFinish).toBe(40);
