@@ -7,7 +7,7 @@
 .start-nav { display: flex; gap: 10px; }
 .start-navknop { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: var(--r-scherp); border: 1px solid var(--rand); background: var(--kaart); color: var(--tekst); text-decoration: none; font-weight: 500; }
 a.start-navknop:hover { border-color: var(--blauw); }
-.start-navknop-uit { opacity: 0.45; cursor: default; }
+.start-navknop-uit { opacity: var(--uit); cursor: default; }
 .statusbalken { width: 100%; }
 
 .start-raster { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 0; }
@@ -24,7 +24,7 @@ a.start-navknop:hover { border-color: var(--blauw); }
 .start-tegel { flex: 1; min-width: 0; height: 150px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 14px; border-radius: var(--r-scherp); text-decoration: none; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%); }
 .start-tegel-blauw { background: linear-gradient(135deg, #4c8dff 0%, #3a7bf0 100%); color: #0b0f1a; }
 .start-tegel-amber { background: linear-gradient(135deg, #ffb020 0%, #e08a00 100%); color: #1a1200; }
-.start-tegel-uit { opacity: 0.5; cursor: default; filter: saturate(0.6); }
+.start-tegel-uit { opacity: var(--uit); cursor: default; filter: saturate(0.6); }
 .start-tegel:not(.start-tegel-uit):hover { filter: brightness(1.08); }
 .start-cirkels { position: absolute; right: -42px; bottom: -56px; width: 170px; height: 170px; opacity: 0.2; }
 .start-tegel-icoon { position: relative; width: 38px; height: 38px; border-radius: 50%; background: rgba(11, 15, 26, 0.88); color: #fff; display: flex; align-items: center; justify-content: center; }
@@ -32,7 +32,7 @@ a.start-navknop:hover { border-color: var(--blauw); }
 .start-tegel-titel { font-size: 30px; line-height: 0.95; }
 .start-tegel-sub { font-size: 13px; font-weight: 500; line-height: 1.2; }
 .start-hervat { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: var(--r-scherp); border: 2px dashed var(--amber); background: rgba(255, 176, 32, 0.07); color: var(--tekst); text-decoration: none; font-size: 15px; }
-.start-hervat[aria-disabled='true'] { opacity: 0.55; }
+.start-hervat[aria-disabled='true'] { opacity: var(--uit); }
 .start-hervat-actief { border-style: solid; }
 .start-hervat-actief:hover { background: rgba(255, 176, 32, 0.16); }
 .start-hervat-tekst { flex: 1; min-width: 0; }

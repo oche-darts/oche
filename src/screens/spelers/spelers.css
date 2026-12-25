@@ -28,7 +28,7 @@
 .sp-kleur-rond { position: relative; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #0B0F1A; border: 3px solid transparent; }
 .sp-kleur-aan .sp-kleur-rond { border-color: #fff; box-shadow: 0 0 0 3px #4C8DFF; }
 .sp-kleur-aan { color: #fff; }
-.sp-kleur-bezet { position: absolute; right: -6px; bottom: -6px; font-size: 10px; font-weight: 800; background: #0B0F1A; color: #fff; border: 2px solid #26304A; border-radius: var(--r-zacht); padding: 0 4px; }
+.sp-kleur-bezet { position: absolute; right: -6px; bottom: -6px; font-size: var(--t-xs); font-weight: 800; background: #0B0F1A; color: #fff; border: 2px solid #26304A; border-radius: var(--r-zacht); padding: 0 4px; }
 .sp-double { display: inline-flex; align-items: center; gap: 12px; }
 .sp-double-waarde { font-size: 34px; min-width: 80px; text-align: center; }
 .sp-pijl { width: 48px; height: 48px; border-radius: var(--r-zacht); border: 2px solid #26304A; background: #151B2B; color: #fff; display: grid; place-items: center; cursor: pointer; }
@@ -44,7 +44,7 @@
 .sp-wiz-raster { display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
 .sp-stappen { display: flex; flex-direction: column; gap: 6px; }
 .sp-stap { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 10px; background: #151B2B; border: 2px solid #26304A; border-radius: var(--r-zacht); color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.sp-stap:disabled { opacity: .5; cursor: default; }
+.sp-stap:disabled { opacity: var(--uit); cursor: default; }
 .sp-stap-nu { border-color: #4C8DFF; }
 .sp-stap-nr { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #26304A; font-weight: 700; flex: none; }
 .sp-stap-klaar { background: #3DDC84; color: #0B0F1A; }

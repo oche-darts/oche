@@ -8,7 +8,7 @@
 .gedempt { color: var(--gedempt); }
 .rij { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
 .knop { color: var(--tekst); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-.knop:disabled { opacity: 0.5; cursor: default; }
+.knop:disabled { opacity: var(--uit); cursor: default; }
 .knop-gevaar { border-color: var(--rood); color: var(--rood); }
 .balk { border-radius: var(--r-zacht); padding: var(--s3) var(--s4); display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; border: 2px solid; }
 .balk p { margin: 0; }
