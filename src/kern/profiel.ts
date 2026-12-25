@@ -1,6 +1,6 @@
 // Gegevens voor de spelersprofielpagina (ontwerp "Spelersprofielpagina D · Combinatie").
 import { maakKaartData, type KaartData } from './kaart';
-import { bouwSessie, type Sessie } from './sessie';
+import { bouwSessie, nieuweSessieCache, type Sessie } from './sessie';
 import { db } from './systeem';
 import type { Speler } from './typen';
 import { niveauVan, titelVan, totaalXp, volgendeTitel, type Niveau, type XpOnderdelen } from './xp';
@@ -47,8 +47,9 @@ export async function laadProfiel(spelerId: string, max = 30): Promise<Profiel |
     .slice(0, max);
   const xpGebeurtenissen = await db().spelgebeurtenissen.filter((e) => e.soort === 'xp').toArray();
   const kaarten: ProfielKaart[] = [];
+  const cache = nieuweSessieCache();
   for (const w of wedstrijden) {
-    const sessie = await bouwSessie(w.id);
+    const sessie = await bouwSessie(w.id, cache);
     if (!sessie) continue;
     const plek = sessie.spel.eenheden.findIndex((e) => e.leden.some((li) => sessie.spel.deelnemers[li].id === spelerId));
     if (plek < 0) continue;
