@@ -475,3 +475,117 @@
   .spel-veel .kaart-actief .kaart-rest { font-size: min(14dvh, 28vw, calc(100cqh / 1.1)); text-align: right; margin-top: 12px; }
   .spel-veel .kaart-wacht .kaart-rest { font-size: min(9dvh, 20vw, calc(100cqh / 1.1)); }
 }
+
+/* ---------- Stap 5: invoer per pijl en checkout ---------- */
+/* Route in het groen onder de restscore; het alternatief kleiner en gedempt tot een pijl van de route afweek. */
+.route { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; min-height: 3.3em; justify-content: flex-start; font-size: var(--t-m); }
+.route-hoofd { color: var(--groen); font-size: 1.5em; line-height: 1.1; letter-spacing: 0.5px; }
+.route-geen { color: var(--rood); }
+.route-alt { font-size: 0.85em; color: var(--gedempt); opacity: 0.55; transition: opacity 0.3s ease, color 0.3s ease; }
+.route-alt b { font-weight: 700; }
+.route-alt-fel { opacity: 1; color: #cfe9d9; }
+.route-leeg { visibility: hidden; }
+
+.pijlenrij { display: flex; gap: 6px; justify-content: center; list-style: none; margin: 4px 0 0; padding: 0; }
+.pijlchip {
+  min-width: 4.2em; padding: 2px 10px; border-radius: 999px; border: 2px dashed var(--rand); text-align: center;
+  font-size: var(--t-s); color: var(--gedempt); font-family: var(--kop); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+}
+.pijlchip-vol { border: 2px solid var(--kleur); color: var(--tekst); background: color-mix(in srgb, var(--kleur) 18%, transparent); }
+.pijlchip-nu { border-color: var(--amber); color: var(--amber); }
+.pijlchip-mis { color: var(--gedempt); border-color: var(--rand); background: none; }
+
+/* Toetsen die geen cijfers zijn, als knoppen. */
+.hulpknoppen { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.hk {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; min-height: 36px; border-radius: var(--r-scherp);
+  border: 1px solid var(--rand); background: var(--kaart); color: var(--gedempt); font-size: var(--t-s); touch-action: manipulation;
+}
+.hk b { font-family: var(--kop); font-size: 1.35em; color: var(--tekst); min-width: 1ch; text-align: center; }
+.hk:hover { border-color: var(--gedempt); color: var(--tekst); }
+.hk-aan { border-color: var(--amber); color: var(--amber); }
+
+/* Klikbaar bord (concept A). */
+.klikbord { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 0; height: 100%; width: 100%; }
+.klikbord svg { flex: 1; min-height: 0; max-width: 100%; aspect-ratio: 1; cursor: pointer; touch-action: manipulation; }
+.klikbord svg path:hover, .klikbord svg circle:hover { filter: brightness(1.4); }
+.klikbord-naam { font-size: var(--t-s); color: var(--gedempt); min-height: 1.3em; }
+.kaart-bordslot { display: none; }
+.kaart-cijfers-uit { display: none !important; }
+.invoer-bord { display: flex; justify-content: center; height: min(40dvh, 100vw - 28px); }
+
+/* Vensters met routes en alle toetsen. */
+.venster-breed { width: min(1100px, 94vw); max-height: 92dvh; overflow-y: auto; }
+.routelijst { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.routelijst li { display: grid; grid-template-columns: 2ch 1fr; gap: 2px 12px; align-items: baseline; padding: 8px 12px; border-radius: var(--r-scherp); background: rgba(255, 255, 255, 0.04); }
+.routelijst-top { outline: 2px solid var(--groen); }
+.routelijst-route { font-size: var(--t-xl); }
+.routelijst li > span:last-child { grid-column: 2; font-size: var(--t-s); }
+.routelijst-goed { color: var(--groen); }
+.routelijst-slecht { color: var(--rood); }
+.toetsgroepen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.toetsgroep h3 { margin: 0 0 8px; font-size: var(--t-l); color: var(--amber); }
+.toetsrij { display: grid; grid-template-columns: minmax(7.5em, auto) 1fr; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid var(--rand); font-size: var(--t-s); }
+.toetsrij small { display: block; color: var(--gedempt); font-size: 0.85em; }
+.toetsrij-toetsen { display: flex; gap: 4px; flex-wrap: wrap; }
+.toetsrij kbd {
+  font-family: var(--kop); font-weight: 700; font-size: 1.1em; min-width: 1.9em; text-align: center; padding: 2px 8px;
+  border-radius: var(--r-scherp); background: #1b2440; border: 1px solid var(--rand); border-bottom-width: 3px; color: var(--tekst);
+}
+
+@media (min-width: 760px) and (orientation: landscape) {
+  .kaart-actief .kaart-rest { font-size: min(30vh, 22vw); }
+  .route { font-size: max(15px, 2.6vh); min-height: 3.2em; }
+  .pijlchip { font-size: max(13px, 2.1vh); }
+  .kaart-bordslot { display: block; flex: 1; min-height: 0; margin-top: 0.6vh; position: relative; }
+  .invoer-bord { display: none; }
+  .invoer { flex-wrap: wrap; }
+  .hulpknoppen { justify-content: flex-start; padding: 0; }
+  .hk { font-size: max(14px, 2vh); min-height: 4.4vh; }
+}
+@media (max-width: 759px), (orientation: portrait) {
+  .toetsgroepen { grid-template-columns: 1fr; }
+  .route { font-size: var(--t-s); min-height: 3em; }
+  .route-hoofd { font-size: 1.45em; }
+  .hulpknoppen { gap: 4px; }
+  .hk { padding: 2px 8px; min-height: 34px; }
+  .hk span { display: none; }
+  .hk b { font-size: 1.15em; }
+  .pijlenrij { margin-top: 2px; gap: 4px; }
+  .pijlchip { min-width: 3.6em; padding: 0 6px; }
+  .kaart-bordslot { display: none; }
+}
+
+/* Telefoon, invoer per pijl: alles moet in beeld blijven. De wachtende spelers worden smalle rijen, de tekst van Oche verdwijnt
+   (die blijft bij invoer per beurt), de toetsen worden iets lager en de actieve kaart krijgt de rest van het scherm. */
+@media (max-width: 759px), (orientation: portrait) {
+  .spel-pijl { gap: 6px; }
+  .spel-pijl .kaart-wacht { flex: 0 0 auto !important; min-height: 56px; padding: 6px 12px; flex-direction: row; align-items: center; justify-content: space-between; }
+  .spel-pijl .kaart-wacht .kaart-naam { margin-top: 0; font-size: var(--t-m); }
+  .spel-pijl .kaart-wacht .kaart-rest { font-size: 6.4dvh; }
+  .spel-pijl .kaart-wacht .kaart-leden, .spel-pijl .kaart-legs { display: none !important; }
+  .spel-pijl .kaart-actief { flex: 1 1 0 !important; padding: 10px 12px 8px; }
+  .spel-pijl .kaart-actief .kaart-naam { margin-top: 2px; font-size: var(--t-m); }
+  .spel-pijl .kaart-actief .kaart-rest { font-size: min(16dvh, 38vw); }
+  .spel-pijl .invoer-slot-tekst { display: none; }
+  .spel-pijl .invoer-pijlnr { display: none; }
+  .spel-pijl .invoer-vak { min-height: 48px; }
+  .spel-pijl .toets { height: clamp(44px, 6.2dvh, 56px); }
+  .spel-pijl .invoer { gap: 5px; }
+  .spel-pijl .menu-knop { padding: 0; }
+}
+@media (max-width: 759px), (orientation: portrait) {
+  .spel-pijl.spel-veel .kaart-actief { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; }
+  .spel-pijl.spel-veel .kaart-actief .kaart-naam { min-width: 0; }
+  .spel-pijl.spel-veel .kaart-actief .kaart-rest { font-size: min(14dvh, 34vw); text-align: center; margin-top: 0; }
+  .spel-pijl .kaart-actief { min-height: 190px; }
+  .spel-pijl .invoer-bord { height: min(33dvh, 100vw - 28px); }
+}
+@media (max-width: 759px), (orientation: portrait) {
+  .spel-pijl.spel-veel .kaart-wacht { min-height: 42px; padding: 4px 12px; }
+  .spel-pijl.spel-veel .kaart-wacht .kaart-rest { font-size: 5.2dvh; }
+  .spel-pijl.spel-veel .kaart-wacht .kaart-balk { height: 5px; }
+  .spel-pijl.spel-veel .kaart-actief { min-height: 214px; }
+  .spel-pijl.spel-veel .kaart-actief .kaart-rest { font-size: min(11dvh, 30vw); }
+  .spel-pijl.spel-veel .invoer-bord { height: min(27dvh, 100vw - 28px); }
+}

@@ -19,7 +19,7 @@ Een nieuwe versie haalt Oche vanzelf op bij de volgende start met internet. Je g
 
 ## Huidige stand
 
-Stap 3 (v.1.03): X01 met spelers, gasten en teams, een caller met de stem Michael en Oche als mascotte.
+Stap 5 (v.1.05): X01 met spelers, gasten en teams, een caller met de stem Michael en Oche als mascotte, invoer per pijl en checkout-routes onder de restscore.
 
 ## Voor ontwikkelaars
 

@@ -11,7 +11,7 @@ import '../../ui/stijl.css';
 import './nieuw.css';
 
 // Spelers kiezen (ontwerp "Spelers kiezen"): vaste spelers en gasten, individueel of in teams, speelvolgorde en invoer.
-// ELO en winkans, de bot en invoer per pijl komen met hun eigen stappen en staan hier nog niet.
+// ELO en winkans en de bot komen met hun eigen stappen en staan hier nog niet.
 
 const teamNaamVoor = (c: Concept, t: number) => c.teamNamen[t].trim() || `Team ${TEAMLETTERS[t]}`;
 
@@ -61,7 +61,11 @@ export function SpelersKiezen() {
     if (gekozen(s.id)) {
       setMelding('');
       zetConcept({ deelnemers: c.deelnemers.filter((d) => d.id !== s.id) });
-    } else voegToe({ id: s.id, naam: s.naam, soort: 'speler', uitspraak: s.uitspraak, bijnaam: s.bijnaam });
+    } else voegToe({ id: s.id, naam: s.naam, soort: 'speler', uitspraak: s.uitspraak, bijnaam: s.bijnaam, invoer: s.invoerX01 ?? 'beurt' });
+  }
+
+  function zetInvoer(id: string, invoer: 'beurt' | 'pijl') {
+    zetConcept({ deelnemers: c.deelnemers.map((d) => (d.id === id ? { ...d, invoer } : d)) });
   }
 
   function voegGastToe(e: React.FormEvent) {
@@ -75,7 +79,7 @@ export function SpelersKiezen() {
   function laatstSamen() {
     const l = spelers.filter((s) => laatste.includes(s.naam));
     zetConcept({
-      deelnemers: l.map((s) => ({ id: s.id, naam: s.naam, soort: 'speler', uitspraak: s.uitspraak, bijnaam: s.bijnaam })),
+      deelnemers: l.map((s) => ({ id: s.id, naam: s.naam, soort: 'speler', uitspraak: s.uitspraak, bijnaam: s.bijnaam, invoer: s.invoerX01 ?? 'beurt' })),
       teamVan: Object.fromEntries(l.map((s, i) => [s.id, i % c.aantalTeams])),
     });
   }
@@ -223,8 +227,8 @@ export function SpelersKiezen() {
                   {d.soort === 'gast' && <span className="tag">Gast</span>}
                   <span className="kiezen-spacer" />
                   <div className="seg seg-zacht kiezen-invoerkeuze" role="group" aria-label={`Invoer van ${d.naam}`}>
-                    <button type="button" aria-pressed="true">Per beurt</button>
-                    <button type="button" disabled title="Invoer per pijl komt in stap 5">Per pijl</button>
+                    <button type="button" aria-pressed={(d.invoer ?? 'beurt') === 'beurt'} onClick={() => zetInvoer(d.id, 'beurt')}>Per beurt</button>
+                    <button type="button" aria-pressed={d.invoer === 'pijl'} onClick={() => zetInvoer(d.id, 'pijl')}>Per pijl</button>
                   </div>
                   <button type="button" className="kiezen-pijl" disabled={i === 0} onClick={() => verplaats(i, -1)} aria-label={`${d.naam} eerder`}>
                     <IcoOmhoog />
@@ -260,8 +264,8 @@ export function SpelersKiezen() {
                       {d.soort === 'gast' && <span className="tag">Gast</span>}
                       <span className="kiezen-spacer" />
                       <div className="seg seg-zacht kiezen-invoerkeuze" role="group" aria-label={`Invoer van ${d.naam}`}>
-                        <button type="button" aria-pressed="true">Per beurt</button>
-                        <button type="button" disabled title="Invoer per pijl komt in stap 5">Per pijl</button>
+                        <button type="button" aria-pressed={(d.invoer ?? 'beurt') === 'beurt'} onClick={() => zetInvoer(d.id, 'beurt')}>Per beurt</button>
+                        <button type="button" aria-pressed={d.invoer === 'pijl'} onClick={() => zetInvoer(d.id, 'pijl')}>Per pijl</button>
                       </div>
                       <button type="button" className="kiezen-pijl" onClick={() => zetConcept({ teamVan: { ...c.teamVan, [d.id]: (t + 1) % c.aantalTeams } })} aria-label={`${d.naam} naar een ander team`}>
                         <IcoWissel />

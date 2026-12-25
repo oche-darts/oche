@@ -87,3 +87,33 @@ describe('teamspel in de opslag', () => {
     expect(await db().legs.where('wedstrijd').equals(id).count()).toBe(3);
   });
 });
+
+describe('invoer per pijl in de opslag', () => {
+  it('bewaart de pijlen bij een beurt, laadt ze terug en ruimt ze op als de beurt weggaat', async () => {
+    const twee: SpelDeelnemer[] = [
+      { id: 'gast-A', naam: 'A', soort: 'gast', invoer: 'pijl' },
+      { id: 'gast-B', naam: 'B', soort: 'gast', invoer: 'beurt' },
+    ];
+    const id = await maakSpel({ start: 130, in: 'straight', uit: 'double' }, twee, 0);
+    const spel = (await laadSpel(id))!;
+    expect(spel.deelnemers.map((d) => d.invoer)).toEqual(['pijl', 'beurt']);
+    const tijd = new Date().toISOString();
+    const invoer = [
+      { id: 'p1', tijdstip: tijd, totaal: 60, pijlCodes: ['T20', '0', '0'] },
+      { id: 'p2', tijdstip: tijd, totaal: 45 },
+      { id: 'p3', tijdstip: tijd, totaal: 70, pijlCodes: ['T20', '5', 'D5'] },
+    ];
+    const stand = await bewaarLeg(spel, invoer);
+    expect(stand.rest[0]).toBe(0);
+    const beurten = await db().beurten.where('wedstrijd').equals(id).sortBy('volgnummer');
+    expect(beurten.map((b) => b.invoermodus)).toEqual(['pijl', 'beurt', 'pijl']);
+    const pijlen = await db().pijlen.where('beurt').anyOf(['p1', 'p2', 'p3']).toArray();
+    expect(pijlen.filter((p) => p.beurt === 'p3').sort((a, b) => a.volgnummer - b.volgnummer).map((p) => [p.segment, p.waarde])).toEqual([['T20', 60], ['5', 5], ['D5', 10]]);
+    expect((await laadSpel(id))!.invoer.map((b) => b.pijlCodes)).toEqual([['T20', '0', '0'], undefined, ['T20', '5', 'D5']]);
+    // Een beurt terugzetten haalt ook zijn pijlen weg.
+    await bewaarLeg(spel, invoer.slice(0, 2));
+    expect(await db().pijlen.where('beurt').equals('p3').count()).toBe(0);
+    expect(await db().pijlen.where('beurt').equals('p1').count()).toBe(3);
+  });
+});
+

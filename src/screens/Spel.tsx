@@ -11,7 +11,11 @@ import { useSchermAan } from '../kern/schermAan';
 import { voorkeuren } from '../kern/voorkeuren';
 import { eenheidKleuren } from '../kern/kleuren';
 import { beoordeel, cijfers, cijfersOverLegs, maxPijlenOpDouble, minPijlen, speelLeg, type Invoer, type Stand } from '../kern/x01';
+import { isAfgeweken, routeWeergave } from '../kern/checkout';
+import { pijlenNaarBeurt } from '../kern/beurtPijlen';
+import { leesPijl, waardeVan } from '../kern/pijlen';
 import { Oche } from '../oche/Oche';
+import { KlikBord, PijlenRij, PijlKnoppen, RouteBlok, RoutesVenster, ToetsenVenster, type PijlToets } from './PijlPaneel';
 import type { Uitdrukking } from '../oche/uitdrukkingen';
 import './spel.css';
 
@@ -32,7 +36,7 @@ type Vraag =
   /** Beurt zonder uitgooi bij een rest van 50 of lager: hoeveel pijlen gingen er op een double? */
   | { stap: 'dubbel'; totaal: number; tekst: string; index?: number; max: number; speler: number; restVoor: number; bust: boolean; uitBust?: boolean };
 
-type Venster = null | 'pauze' | 'stoppen' | 'hulp' | 'heropen';
+type Venster = null | 'pauze' | 'stoppen' | 'hulp' | 'heropen' | 'routes';
 
 /** Wat Oche tijdens een omroepmoment laat zien: groot in beeld, met tekstballon en een uitdrukking. */
 interface OmroepToon {
@@ -56,6 +60,12 @@ export function Spel({ id }: { id: string }) {
   const [vraag, setVraag] = useState<Vraag | null>(null);
   const [bewerk, setBewerk] = useState<number | null>(null);
   const [venster, setVenster] = useState<Venster>(null);
+  /** Pijlen van de beurt die nu bezig is (invoer per pijl). Ze worden pas een beurt na de derde pijl, een uitgooi of een bust. */
+  const [pijlNu, setPijlNu] = useState<string[]>([]);
+  /** Beurtnummer waarvoor je met + de andere invoerwijze koos dan de standaard van de speler. */
+  const [wissel, setWissel] = useState<number | null>(null);
+  /** Klikbaar dartbord in plaats van de statistieken (concept A). */
+  const [bord, setBord] = useState(false);
   /** Teruggezette beurten, om opnieuw te kunnen doen. Leeg zodra je iets nieuws invoert of bewerkt. */
   const [opnieuwLijst, setOpnieuwLijst] = useState<IngevoerdeBeurt[]>([]);
   /** Eerste Backspace op een leeg veld: het vak kleurt rood en wacht op een tweede Backspace. */
@@ -72,6 +82,8 @@ export function Spel({ id }: { id: string }) {
   useEffect(() => {
     setSpel(undefined);
     setOpnieuwLijst([]);
+    setPijlNu([]);
+    setWissel(null);
     setTerugOp(false);
     void laadSpel(id).then((s) => {
       setSpel(s ?? null);
@@ -211,7 +223,7 @@ export function Spel({ id }: { id: string }) {
   }
 
   /** Zet een beurt in de lijst: aan het eind, of op de plek die je bewerkt. */
-  function zetBeurt(beurt: Invoer, index?: number, tekst = '') {
+  function zetBeurt(beurt: Invoer & { pijlCodes?: string[] }, index?: number, tekst = '') {
     setOpnieuwLijst([]);
     ontwapen();
     if (index === undefined) {
@@ -346,6 +358,11 @@ export function Spel({ id }: { id: string }) {
       setVeldWaarde(veldWaarde.slice(0, -1));
       return;
     }
+    if (pijlNu.length > 0) {
+      setPijlNu(pijlNu.slice(0, -1));
+      setMelding('');
+      return;
+    }
     if (invoer.length === 0) return;
     if (klaar) {
       setVenster('heropen');
@@ -362,12 +379,13 @@ export function Spel({ id }: { id: string }) {
     slaOmroepOver();
     telUitkomst(huidigeStand.beurten[huidigeStand.beurten.length - 1], huidigeStand.beurten.length - 1, -1);
     setOpnieuwLijst((l) => [...l, invoer[invoer.length - 1]]);
+    herstelPijlen(invoer[invoer.length - 1]);
     void bewaar(invoer.slice(0, -1));
   }
 
   /** Opnieuw: de laatst teruggezette beurt komt terug. Vraagt geen bevestiging, want er gaat niets verloren. */
   function opnieuw() {
-    if (opnieuwLijst.length === 0 || veldWaarde !== '' || vraag || bewerk !== null) return;
+    if (opnieuwLijst.length === 0 || veldWaarde !== '' || pijlNu.length > 0 || vraag || bewerk !== null) return;
     ontwapen();
     const beurt = opnieuwLijst[opnieuwLijst.length - 1];
     setOpnieuwLijst(opnieuwLijst.slice(0, -1));
@@ -386,9 +404,78 @@ export function Spel({ id }: { id: string }) {
     return laatste ? `Beurt ${naam(laatste.speler)}: ${laatste.totaal}` : 'Nog niets om terug te zetten';
   }
 
+  /** Een teruggezette beurt per pijl komt terug zonder haar laatste pijl, zodat je alleen die opnieuw hoeft in te voeren. */
+  function herstelPijlen(b: IngevoerdeBeurt | undefined) {
+    if (b?.pijlCodes?.length) setPijlNu(b.pijlCodes.slice(0, -1));
+  }
+
+  /** Een pijl is ingevoerd: de beurt loopt door, of is klaar na de derde pijl, een uitgooi of een bust. */
+  function voegPijl(code: string) {
+    if (klaar || bewerk !== null) return;
+    ontwapen();
+    slaOmroepOver();
+    const codes = [...pijlNu, code];
+    const b = pijlenNaarBeurt(huidig.inst, restAan, huidigeStand.binnen[aanBeurt], codes);
+    setVeldWaarde('');
+    setMelding('');
+    if (!b.klaar) {
+      setPijlNu(codes);
+      return;
+    }
+    setPijlNu([]);
+    zetBeurt({ ...b.invoer, pijlCodes: codes }, undefined, b.bust && b.reden ? `Bust: ${b.reden.charAt(0).toLowerCase()}${b.reden.slice(1)}` : '');
+  }
+
+  function bevestigPijl() {
+    if (veldWaarde === '') {
+      setMelding('Typ een pijl, bijvoorbeeld *20, en dan Enter.');
+      return;
+    }
+    const p = leesPijl(veldWaarde);
+    if (!p.ok) {
+      setMelding(p.melding);
+      setVeldWaarde('');
+      return;
+    }
+    voegPijl(p.code);
+  }
+
+  /** Met + wissel je voor deze beurt tussen invoer per pijl en per beurt. */
+  function wisselInvoer() {
+    if (klaar || bewerk !== null || vraag) return;
+    if (pijlNu.length > 0) {
+      setMelding('Zet eerst de pijlen van deze beurt terug met –.');
+      return;
+    }
+    const nu = wissel === invoer.length ? null : invoer.length;
+    setWissel(nu);
+    setVeldWaarde('');
+    const wordtPijl = (aanWerper_invoer === 'pijl') !== (nu === invoer.length);
+    setMelding(wordtPijl ? 'Per pijl: typ elke pijl met een code, bijvoorbeeld *20.' : 'Per beurt: typ de score van drie pijlen.');
+  }
+
+  function pijlToets(k: PijlToets) {
+    if (k === '+') wisselInvoer();
+    else if (k === 'c') setVenster('routes');
+    else if (k === '?') setVenster('hulp');
+    else if (k === 'b') setBord((b) => !b);
+    else if (k === '-') terug();
+    else if (k === '0') voegPijl('0');
+    else if (k === '.') voegPijl('Bull');
+    else typ(k);
+  }
+
   function typ(c: string) {
     if (vraag) {
       beantwoord(Number(c));
+      return;
+    }
+    if (perPijl) {
+      ontwapen();
+      slaOmroepOver();
+      setMelding('');
+      if (c === '/' || c === '*') setVeldWaarde(c);
+      else if (veldWaarde.replace(/\D/g, '').length < 2) setVeldWaarde(veldWaarde + c);
       return;
     }
     ontwapen();
@@ -407,6 +494,8 @@ export function Spel({ id }: { id: string }) {
     await volgendeLeg(huidig);
     const s = await laadSpel(huidig.wedstrijd.id);
     setOpnieuwLijst([]);
+    setPijlNu([]);
+    setWissel(null);
     setMelding('');
     setSpel(s ?? null);
     setInvoer(s?.invoer ?? []);
@@ -432,7 +521,7 @@ export function Spel({ id }: { id: string }) {
       setVenster('pauze');
       return;
     }
-    if (k === 'Escape' || (venster === 'hulp' && k === '?') || (venster === 'pauze' && (k === 'p' || k === 'P'))) {
+    if (k === 'Escape' || (venster === 'hulp' && k === '?') || (venster === 'routes' && (k === 'c' || k === 'C')) || (venster === 'pauze' && (k === 'p' || k === 'P'))) {
       e.preventDefault();
       setVenster(null);
     }
@@ -442,6 +531,7 @@ export function Spel({ id }: { id: string }) {
     setVenster(null);
     noteerActie('leg heropend');
     setOpnieuwLijst((l) => [...l, invoer[invoer.length - 1]]);
+    herstelPijlen(invoer[invoer.length - 1]);
     void bewaar(invoer.slice(0, -1));
   }
 
@@ -488,6 +578,7 @@ export function Spel({ id }: { id: string }) {
         return;
       }
       if (klaar && bewerk === null) verder();
+      else if (perPijl) bevestigPijl();
       else bevestig();
       return;
     }
@@ -503,6 +594,31 @@ export function Spel({ id }: { id: string }) {
     if (k === '?') {
       e.preventDefault();
       setVenster('hulp');
+      return;
+    }
+    if (perPijl && (k === '/' || k === '*')) {
+      e.preventDefault();
+      typ(k);
+      return;
+    }
+    if (perPijl && (k === '.' || k === ',' || k === 'Decimal')) {
+      e.preventDefault();
+      voegPijl('Bull');
+      return;
+    }
+    if (k === '+' || k === 'Add') {
+      e.preventDefault();
+      wisselInvoer();
+      return;
+    }
+    if (k === 'c' || k === 'C') {
+      e.preventDefault();
+      if (!klaar) setVenster('routes');
+      return;
+    }
+    if ((k === 'b' || k === 'B') && perPijl) {
+      e.preventDefault();
+      setBord((b) => !b);
       return;
     }
     if (k === 'f' || k === 'F') {
@@ -531,9 +647,21 @@ export function Spel({ id }: { id: string }) {
 
   const restAan = huidigeStand.rest[aanBeurt];
 
+  // Invoer per pijl: de speler kiest zijn standaard in het profiel, met + wissel je voor deze beurt.
+  const aanWerper_invoer = werper(aanBeurt, invoer.length).invoer ?? 'beurt';
+  const perPijl = !klaar && bewerk === null && !vraag && (wissel === invoer.length ? aanWerper_invoer !== 'pijl' : aanWerper_invoer === 'pijl');
+  const pijlen = perPijl ? pijlNu : [];
+  const pijlLive = pijlenNaarBeurt(huidig.inst, restAan, huidigeStand.binnen[aanBeurt], pijlen);
+  const restOnderweg = pijlen.length ? pijlLive.rest : restAan;
+  const voorkeurDouble = werper(aanBeurt, invoer.length).voorkeursdouble;
+  const toonRouteBlok = !klaar && huidig.inst.uit === 'double' && huidigeStand.binnen[aanBeurt];
+  const routeNu = toonRouteBlok ? routeWeergave(restOnderweg, 3 - pijlen.length, voorkeurDouble) : { soort: 'niets' as const };
+  const afgeweken = isAfgeweken(restAan, pijlen, waardeVan, voorkeurDouble);
+
   // Voorbeeld van de restscore terwijl je typt; pas bij Enter wordt de beurt opgeslagen.
   let voorbeeld: { speler: number; rest: number; was: number; soort: 'score' | 'uit' | 'bust' | 'fout'; getal: number } | null = null;
-  if (veldWaarde !== '' && !vraag && (bewerk !== null || !klaar)) {
+  if (pijlen.length > 0) voorbeeld = { speler: aanBeurt, rest: pijlLive.rest, was: restAan, soort: 'score', getal: pijlLive.invoer.totaal };
+  else if (veldWaarde !== '' && !vraag && !perPijl && (bewerk !== null || !klaar)) {
     const getal = Number(veldWaarde);
     const voorStand = bewerk === null ? huidigeStand : speelLeg(huidig.inst, n, invoer.slice(0, bewerk), huidig.beginner);
     const sp = bewerk === null ? aanBeurt : huidigeStand.beurten[bewerk].speler;
@@ -575,6 +703,7 @@ export function Spel({ id }: { id: string }) {
   else if (terugOp) hulp = 'Backspace of Enter = ja, terugzetten · Esc = nee';
   else if (bewerk !== null) hulp = 'Typ de nieuwe score · Enter = opslaan · Esc = annuleren';
   else if (klaar) hulp = `Enter = ${wedstrijdKlaar ? 'sessieoverzicht' : 'verder'} · Backspace = leg weer openen · Esc = menu`;
+  else if (perPijl) hulp = voorkeuren().hulpregel ? 'Typ een pijl, bijvoorbeeld *20, en Enter' : '';
   else hulp = voorkeuren().hulpregel ? 'Numpad + Enter · ? = sneltoetsen' : '';
 
   const antwoorden =
@@ -598,7 +727,7 @@ export function Spel({ id }: { id: string }) {
   const leg = klaar ? cijfers(huidigeStand, winnaar!) : undefined;
 
   return (
-    <main className={`spel ${n === 1 ? 'spel-solo' : ''} ${n > 2 ? 'spel-veel' : ''}`} onClick={() => !venster && focus()}>
+    <main className={`spel ${n === 1 ? 'spel-solo' : ''} ${n > 2 ? 'spel-veel' : ''} ${perPijl ? 'spel-pijl' : ''}`} onClick={() => !venster && focus()}>
       <h1 className="verborgen">
         X01 {huidig.inst.start}: {huidig.eenheden.map((d) => d.naam).join(' tegen ')}
       </h1>
@@ -666,7 +795,18 @@ export function Spel({ id }: { id: string }) {
               >
                 {voorbeeld?.speler === s ? voorbeeld.rest : huidigeStand.rest[s]}
               </span>
-              <span className="kaart-cijfers">
+              {actief && (
+                <>
+                  <RouteBlok weergave={routeNu} afgeweken={afgeweken} />
+                  {perPijl && <PijlenRij codes={pijlen} />}
+                </>
+              )}
+              {actief && perPijl && bord && (
+                <div className="kaart-bordslot">
+                  <KlikBord onPijl={voegPijl} />
+                </div>
+              )}
+              <span className={`kaart-cijfers ${actief && perPijl && bord ? 'kaart-cijfers-uit' : ''}`}>
                 {tegels.map((t) => (
                   <span key={t.naam} className="tegel">
                     <span className="tegel-naam">{t.naam}</span>
@@ -801,7 +941,12 @@ export function Spel({ id }: { id: string }) {
                     ? `Beurt ${bewerk + 1} van ${naam(huidigeStand.beurten[bewerk].speler)} (was ${huidigeStand.beurten[bewerk].totaal})`
                     : klaar
                       ? `${naam(winnaar!)} wint`
-                      : `${wie(aanBeurt, invoer.length)} gooit`}
+                      : (
+                          <>
+                            {wie(aanBeurt, invoer.length)} gooit
+                            {perPijl && <span className="invoer-pijlnr"> · pijl {pijlen.length + 1}</span>}
+                          </>
+                        )}
                 </label>
                 <span className="invoer-hulp" id="invoer-hulp">
                   {melding ? <span className="invoer-melding-tekst">{melding}</span> : hulp}
@@ -835,7 +980,7 @@ export function Spel({ id }: { id: string }) {
                 inputMode="none"
                 autoComplete="off"
                 value={veldWaarde}
-                onChange={(e) => setVeldWaarde(e.target.value.replace(/\D/g, '').slice(0, 3))}
+                onChange={(e) => setVeldWaarde(e.target.value.replace(perPijl ? /[^\d/*]/g : /\D/g, '').slice(0, 3))}
                 onKeyDown={opToets}
                 aria-describedby="invoer-hulp"
               />
@@ -850,6 +995,7 @@ export function Spel({ id }: { id: string }) {
           </div>
         </div>
         {melding && <p className="invoer-melding">{melding}</p>}
+        {!klaar && bewerk === null && !vraag && <PijlKnoppen perPijl={perPijl} bord={bord} optie={pijlToets} />}
         {vraag && (
           <div className="venster-achter vraag-achter">
             <div className="venster vraag-venster" role="dialog" aria-modal="true" aria-labelledby="vraag-titel">
@@ -892,7 +1038,12 @@ export function Spel({ id }: { id: string }) {
             </div>
           </div>
         )}
-        {!vraag && (
+        {perPijl && bord && !vraag && (
+          <div className="invoer-bord">
+            <KlikBord onPijl={voegPijl} />
+          </div>
+        )}
+        {!vraag && !(perPijl && bord) && (
           <div className="toetsen" aria-label="Cijfertoetsen">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((c) => (
               <button key={c} type="button" className="toets cijfer" onClick={() => typ(c)}>
@@ -908,7 +1059,7 @@ export function Spel({ id }: { id: string }) {
             <button
               type="button"
               className="toets toets-enter kop"
-              onClick={() => (klaar && bewerk === null ? verder() : bevestig())}
+              onClick={() => (klaar && bewerk === null ? verder() : perPijl ? bevestigPijl() : bevestig())}
             >
               Enter
             </button>
@@ -922,7 +1073,7 @@ export function Spel({ id }: { id: string }) {
       {venster && (
         <div className={`venster-achter ${venster === 'pauze' || venster === 'stoppen' ? 'venster-achter-pauze' : ''}`} onClick={() => setVenster(null)} onKeyDown={vensterToets}>
           <div
-            className={`venster ${venster === 'pauze' || venster === 'stoppen' ? 'venster-pauze' : ''} ${venster === 'stoppen' ? 'venster-stoppen' : ''}`}
+            className={`venster ${venster === 'pauze' || venster === 'stoppen' ? 'venster-pauze' : ''} ${venster === 'stoppen' ? 'venster-stoppen' : ''} ${venster === 'hulp' || venster === 'routes' ? 'venster-breed' : ''}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="venster-titel"
@@ -970,40 +1121,10 @@ export function Spel({ id }: { id: string }) {
                 </button>
               </div>
             )}
-            {venster === 'hulp' && (
-              <>
-                <h2 className="kop" id="venster-titel">
-                  Sneltoetsen
-                </h2>
-                <table className="tabel">
-                  <tbody>
-                    {[
-                      ['0–9, Enter', 'Score van de beurt invoeren'],
-                      ['Backspace', 'Laatste cijfer wissen. Op een leeg veld wordt het vak rood: nog een keer Backspace zet de laatste beurt terug, ook van de vorige speler'],
-                      ['– (numpad)', 'Zelfde als Backspace'],
-                      ['Ctrl+Y of Ctrl+Shift+Z', 'Teruggezette beurt opnieuw doen'],
-                      ['Klik op een beurt', 'Die beurt bewerken; alles daarna wordt opnieuw berekend'],
-                      ['F', 'Volledig scherm aan of uit'],
-                      ['M', 'Caller tijdelijk stil of weer aan'],
-                      ['Enter tijdens de omroep', 'Omroep overslaan'],
-                      ['Esc of P', 'Pauzemenu'],
-                      ['?', 'Deze hulp'],
-                      ['Ctrl+B', 'Bug melden'],
-                    ].map(([t, w]) => (
-                      <tr key={t}>
-                        <td>
-                          <strong>{t}</strong>
-                        </td>
-                        <td>{w}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <button type="button" className="knop" autoFocus onClick={() => setVenster(null)}>
-                  Sluiten (Esc)
-                </button>
-              </>
+            {venster === 'routes' && (
+              <RoutesVenster rest={restOnderweg} links={3 - pijlen.length} voorkeursdouble={voorkeurDouble} onSluit={() => setVenster(null)} />
             )}
+            {venster === 'hulp' && <ToetsenVenster onSluit={() => setVenster(null)} />}
             {venster === 'heropen' && (
               <>
                 <h2 className="kop" id="venster-titel">
