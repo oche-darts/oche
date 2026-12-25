@@ -1,10 +1,10 @@
 /* Spelersprofiel, ontwerp D · Combinatie */
 .pf { max-width: 1280px; margin: 0 auto; padding: 18px clamp(14px, 3vw, 44px) 40px; min-height: 100dvh; }
 .pf-balk { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-.pf-bewerk { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 2px solid #26304a; border-radius: 6px; background: transparent; color: #fff; text-decoration: none; font-size: 16px; }
+.pf-bewerk { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 2px solid #26304a; border-radius: var(--r-scherp); background: transparent; color: #fff; text-decoration: none; font-size: 16px; }
 .pf-bewerk:hover { border-color: #fff; }
 .pf-raster { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 22px; align-items: start; }
-.pf-paneel { display: flex; flex-direction: column; gap: 14px; padding: 22px 20px; border-radius: 6px; background: #141a2c; border: 3px solid var(--kleur); box-shadow: 0 0 28px color-mix(in srgb, var(--kleur) 30%, transparent); position: sticky; top: 14px; }
+.pf-paneel { display: flex; flex-direction: column; gap: 14px; padding: 22px 20px; border-radius: var(--r-scherp); background: #141a2c; border: 3px solid var(--kleur); box-shadow: 0 0 28px color-mix(in srgb, var(--kleur) 30%, transparent); position: sticky; top: 14px; }
 .pf-wie { display: flex; align-items: center; gap: 14px; }
 .pf-naam { margin: 0; font-size: 44px; line-height: 1; }
 .pf-bijnaam { margin: 2px 0 0; color: var(--gedempt); font-size: 14px; font-style: italic; }
@@ -15,7 +15,7 @@
 .pf-titel { margin: 4px 0 0; font-size: 34px; line-height: 1; }
 .pf-xp { margin: 6px 0 0; font-size: 22px; }
 .pf-nog { margin: 2px 0 0; color: var(--gedempt); font-size: 15px; }
-.pf-volgende { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 6px; background: #0b0f1a; border: 1px solid #26304a; margin-top: 8px; }
+.pf-volgende { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: var(--r-scherp); background: #0b0f1a; border: 1px solid #26304a; margin-top: 8px; }
 .pf-volgende span, .pf-volgende small { color: var(--gedempt); font-size: 14px; }
 .pf-volgende b { font-size: 26px; color: var(--amber); }
 .pf-totaal { margin: 0; text-align: center; color: var(--gedempt); font-size: 13px; }
@@ -25,12 +25,12 @@
 .pf-chip-aan { background: var(--blauw); border-color: var(--blauw); color: #0b0f1a; font-weight: 600; }
 .pf-kaarten { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .pf-leeg { color: var(--gedempt); padding: 20px 4px; }
-.pf-tegel { position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 14px; border-radius: 6px; border: 1px solid #26304a; background: var(--kaart); color: #fff; text-align: left; cursor: pointer; font: inherit; overflow: hidden; }
+.pf-tegel { position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 14px; border-radius: var(--r-scherp); border: 1px solid #26304a; background: var(--kaart); color: #fff; text-align: left; cursor: pointer; font: inherit; overflow: hidden; }
 .pf-tegel::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 7px; background: var(--streep); }
 .pf-tegel:hover { border-color: #fff; }
 .pf-tegel-kop { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
 .pf-datum { color: var(--gedempt); font-size: 14px; }
-.pf-soort { font-size: 13px; padding: 2px 8px; border: 1px solid #5b6580; border-radius: 4px; letter-spacing: 1px; }
+.pf-soort { font-size: 13px; padding: 2px 8px; border: 1px solid #5b6580; border-radius: var(--r-scherp); letter-spacing: 1px; }
 .pf-tegel-score { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pf-speler { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 56px; }
 .pf-speler small { font-size: 15px; color: #fff; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -47,7 +47,7 @@
 .pf-stippen i { width: 9px; height: 9px; border-radius: 50%; background: #3a4560; }
 .pf-stippen i.aan { width: 24px; border-radius: 5px; background: var(--blauw); }
 .pf-vakken { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
-.pf-vak { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border: 2px dashed #26304a; border-radius: 6px; }
+.pf-vak { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border: 2px dashed #26304a; border-radius: var(--r-scherp); }
 .pf-vak p { margin: 4px 0 0; color: var(--gedempt); font-size: 14px; }
 .pf-vak b { font-size: 18px; }
 .pf-vak-icoon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #26304a; font-size: 20px; flex-shrink: 0; }
