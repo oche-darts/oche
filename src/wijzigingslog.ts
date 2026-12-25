@@ -10,6 +10,13 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.04.013',
+    datum: '2026-12-25',
+    nieuw: ['Bull-off: onderaan staat nu "? = sneltoetsen"; met ? open of sluit je een lijstje met de toetsen.'],
+    verbeterd: ['Sessieoverzicht: de lijn heeft minimaal 2 en maximaal 5 hulplijnen, zodat de as niet vol staat bij een groot bereik.'],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.04.012',
     datum: '2026-12-25',
     nieuw: [
