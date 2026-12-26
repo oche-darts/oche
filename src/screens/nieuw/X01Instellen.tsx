@@ -232,6 +232,16 @@ export function X01Instellen() {
           <IcoAfspelen /> Start potje
         </button>
       </aside>
+
+      {/* Alleen op de telefoon: de startknop blijft onderaan in beeld, met in één regel wat je gaat starten. */}
+      <div className="x01-balk">
+        <span className="kop x01-balk-tekst">
+          {eigenFout ? '–' : startscore} · {REGEL_NAMEN[c.inst.uit]} uit · {vormTekst(c.vorm)}
+        </span>
+        <button type="button" className="ok ok-hoofd x01-balk-start" disabled={eigenFout || bezig} onClick={() => void start()}>
+          <IcoAfspelen /> Start potje
+        </button>
+      </div>
     </main>
   );
 }
