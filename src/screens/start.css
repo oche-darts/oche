@@ -81,3 +81,14 @@ a.start-navknop:hover { border-color: var(--blauw); }
   .start-onder { display: flex; justify-content: space-around; border-top: 1px solid var(--rand); padding: 10px 0 6px; margin-top: auto; }
   .start-onder a, .start-onder span { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--gedempt); font-size: 13px; text-decoration: none; }
 }
+
+/* Telefoon: compacte statusbalken, zodat "Nieuwe wedstrijd" direct zichtbaar blijft. De uitleg verdwijnt, de kop en de knop blijven. */
+@media (max-width: 759px), (orientation: portrait) {
+  .statusbalken .balk { flex-wrap: nowrap; padding: var(--s2) var(--s3); gap: var(--s2); }
+  .statusbalken .balk p { flex: 1; min-width: 0; font-size: var(--t-s); }
+  .statusbalken .balk-meer { display: none; }
+  .statusbalken .knop, .statusbalken .ok { padding: 0 var(--s3); font-size: var(--t-s); white-space: nowrap; }
+  .statusbalken .herinnering { flex-wrap: wrap; }
+  .statusbalken .herinnering-icoon { display: none; }
+  .statusbalken .herinnering p { flex-basis: 100%; }
+}

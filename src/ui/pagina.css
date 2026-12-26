@@ -34,7 +34,6 @@
 .spelerlijst li:last-child { border-bottom: 0; }
 .spelerlijst-naam { font-size: 18px; font-weight: 600; }
 .knop-hoofd { background: var(--blauw); border-color: var(--blauw); color: var(--achtergrond); font-weight: 600; }
-.start-spel { align-self: flex-start; min-height: 60px; font-size: 22px; padding: var(--s3) var(--s6); }
 .blok-team { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) var(--s3); border: 1px solid var(--rand); border-radius: var(--r-zacht); }
 .profiel-form { display: flex; flex-direction: column; gap: var(--s3); width: 100%; }
 .keuzes-lijst { flex-direction: column; }
