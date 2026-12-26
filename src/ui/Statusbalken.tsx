@@ -20,7 +20,7 @@ export function Statusbalken() {
       {modus() === 'test' && (
         <div className="balk balk-blauw">
           <p>
-            <strong>Testmodus.</strong> Je werkt met Test Bas en Test Din. Je echte gegevens blijven onaangeroerd.
+            <strong>Testmodus.</strong> <span className="balk-meer">Je werkt met Test Bas en Test Din. Je echte gegevens blijven onaangeroerd.</span>
           </p>
           <a className="knop" href="#/instellingen">
             Naar instellingen
@@ -52,7 +52,7 @@ export function Statusbalken() {
           </span>
           <p>
             <strong>{dagen === undefined ? 'Je hebt nog geen back-up gemaakt.' : `Je laatste back-up is ${dagen} dagen oud.`}</strong>{' '}
-            <span className="gedempt">Bewaar je spellen en spelers veilig.</span>
+            <span className="gedempt balk-meer">Bewaar je spellen en spelers veilig.</span>
           </p>
           <span className="rij">
             <button

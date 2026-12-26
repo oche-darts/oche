@@ -10,6 +10,16 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.05.005',
+    datum: '2026-12-26',
+    nieuw: [],
+    verbeterd: [
+      'Startscherm: de kaartjes bij "Recente spellen" hebben nu allemaal dezelfde breedte en de ontworpen opmaak (ze waren breder en hoger door een verdwaalde stijlregel).',
+      'Startscherm op de telefoon: de meldingen over de testmodus en de back-up zijn compacter (kop en knop, zonder de uitleg), zodat "Nieuwe wedstrijd" direct zichtbaar blijft.',
+    ],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.05.004',
     datum: '2026-12-26',
     nieuw: [
