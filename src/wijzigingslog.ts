@@ -10,6 +10,17 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.05.004',
+    datum: '2026-12-26',
+    nieuw: [
+      'X01 instellen op de telefoon: onderaan staat een vaste balk met wat je gaat starten (bijvoorbeeld "501 · Double uit · Best of 5") en de knop Start potje, zodat je niet naar beneden hoeft te scrollen.',
+    ],
+    verbeterd: [
+      'Aantal legs op de telefoon: Best of en First to staan samen op één regel en de aantallen eronder, zodat de "1" niet meer bij de keuze lijkt te horen.',
+    ],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.05.003',
     datum: '2026-12-25',
     nieuw: [],
