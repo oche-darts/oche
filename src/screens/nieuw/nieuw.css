@@ -112,6 +112,7 @@
 .x01-stip { width: 12px; height: 12px; border-radius: 50%; background: var(--kleur); flex-shrink: 0; }
 .x01-ini { display: none; }
 .x01-start { margin-top: 10px; width: 100%; min-height: 64px; font-size: 26px; }
+.x01-balk { display: none; }
 
 @media (max-width: 759px), (orientation: portrait) {
   .nieuw-families { grid-template-columns: 1fr; min-height: 0; }
@@ -129,4 +130,16 @@
   .x01-tegels-4 { grid-template-columns: repeat(2, 1fr); }
   .x01-tegels-3 { grid-template-columns: 1fr; }
   .x01-potje { position: static; border-width: 2px; }
+  /* Aantal legs: Best of en First to vullen samen één regel, de aantallen staan eronder. */
+  .x01-legs .x01-tegel-regel { flex: 1 1 calc(50% - 4px); }
+  /* Vaste startbalk onderaan; de knop in de samenvattingskaart is dan dubbel en verdwijnt. */
+  .x01 { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .x01-start { display: none; }
+  .x01-balk {
+    display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--kaart); border-top: 1px solid var(--rand);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .x01-balk-tekst { flex: 1; min-width: 0; font-size: 16px; line-height: 1.15; color: var(--gedempt); }
+  .x01-balk-start { min-height: 52px; padding: 0 18px; flex-shrink: 0; font-size: 20px; }
 }
