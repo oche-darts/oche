@@ -10,6 +10,25 @@ export interface Versie {
 
 export const WIJZIGINGSLOG: Versie[] = [
   {
+    versie: 'v.1.05.007',
+    datum: '2026-12-29',
+    nieuw: [],
+    verbeterd: [
+      'Startscherm op de laptop: de begroeting, de tegels en "Hervat opgeslagen spel" staan nu onder elkaar met vaste ruimte ertussen, en de tegels vullen de vrije hoogte.',
+      'Startscherm: de regel "Hervat opgeslagen spel · geen opgeslagen spel" verschijnt alleen nog als er echt een spel te hervatten is.',
+    ],
+    opgelost: [],
+  },
+  {
+    versie: 'v.1.05.006',
+    datum: '2026-12-27',
+    nieuw: [],
+    verbeterd: [
+      'Spelers: elke speler in de lijst heeft nu een pijltje aan de rechterkant, zodat je ziet dat je erop kunt tikken om het profiel te openen.',
+    ],
+    opgelost: [],
+  },
+  {
     versie: 'v.1.05.005',
     datum: '2026-12-26',
     nieuw: [],

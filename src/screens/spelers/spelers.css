@@ -74,3 +74,6 @@
 }
 
 .sp-profiel-link { align-self: flex-start; }
+
+/* Pijltje achteraan de tikbare spelerrijen (Apple HIG: disclosure indicator), zoals in Instellingen. */
+button.sp-rij::after { content: ''; flex: none; width: 10px; height: 10px; margin-right: 4px; border-top: 2px solid var(--gedempt); border-right: 2px solid var(--gedempt); transform: rotate(45deg); }
