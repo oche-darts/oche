@@ -115,14 +115,7 @@ export function Start({ meldBug }: { meldBug: () => void }) {
               </span>
               <span className="start-hervat-tag kop">{g!.hervatten.length > 1 ? `${g!.hervatten.length} spellen` : 'Verder'}</span>
             </a>
-          ) : (
-            <span className="start-hervat" aria-disabled="true">
-              <span className="start-hervat-tekst">
-                <b>Hervat opgeslagen spel</b>
-                <span className="gedempt"> · geen opgeslagen spel</span>
-              </span>
-            </span>
-          )}
+          ) : null}
           {g && g.hervatten.length > 1 && (
             <ul className="start-meer" aria-label="Meer opgeslagen spellen">
               {g.hervatten.slice(1, 4).map((s) => (

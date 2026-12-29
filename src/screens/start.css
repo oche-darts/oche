@@ -92,3 +92,10 @@ a.start-navknop:hover { border-color: var(--blauw); }
   .statusbalken .herinnering-icoon { display: none; }
   .statusbalken .herinnering p { flex-basis: 100%; }
 }
+
+/* Laptop: vaste tussenruimte in het linkerpaneel; de tegels vullen de overgebleven hoogte (tot 280 px) in plaats van losse leegte. */
+@media (min-width: 760px) and (orientation: landscape) {
+  .start-links { justify-content: flex-start; gap: var(--s5); }
+  .start-tegels { flex: 1; max-height: 280px; min-height: 150px; }
+  .start-tegel { height: auto; min-height: 150px; }
+}
